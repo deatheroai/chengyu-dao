@@ -60,6 +60,11 @@ p { margin: 0; line-height: 1.6; }
 .today { width: min(460px, 100%); display: grid; gap: 10px; }
 .today .k { font-size: .9rem; color: var(--ink-dim); }
 
+.record { color: var(--ink-dim); font-size: .9rem; display: flex; gap: 6px 10px; flex-wrap: wrap; justify-content: center; align-items: baseline; font-variant-numeric: tabular-nums; }
+.link { font: inherit; color: var(--ink-dim); background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link.danger { color: var(--danger); }
+.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 /* Learn card */
 .card {
   width: min(400px, 100%); background: var(--panel); border-radius: 28px; padding: 14px 14px 20px;
