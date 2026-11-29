@@ -350,8 +350,10 @@ Designed with you on 2026-11-28/29 (see `DECISIONS.md`).
 - [ ] `todo` — **Speed choice.** If the battle is still too fast or
       too slow for the child, offer 慢 / 中 / 快 before launch (`spawn()` and
       the spawn interval in `update()`).
-- [ ] `todo` — **Remember progress.** Nothing is saved yet; words seen
-      and best scores could go in `localStorage` like the other pages.
+- [x] `done` — **Remember progress (2026-11-29).** `progress.ts`: words
+      dealt, plays, best score and per-word caught/missed/hit counts in
+      `localStorage`. Return visits deal unseen words, then tricky ones;
+      新纪录！ on a new best; 清除记录 on the intro.
 
 ## Chinese Idiom Discovery Game
 

@@ -99,9 +99,15 @@ export function shuffle<T>(a: T[], rng: () => number = Math.random): T[] {
 
 /**
  * Picks one session's 10 words, feeling and scenery words interleaved.
- * The first session is FIRST_SET; later ones prefer words not in `seen`.
+ * The first session is FIRST_SET; later ones prefer words not in `seen`,
+ * then seen words the child found tricky (most `mistakes` first).
  */
-export function pickSession(first: boolean, seen: ReadonlySet<string>, rng: () => number = Math.random): Word[] {
+export function pickSession(
+  first: boolean,
+  seen: ReadonlySet<string>,
+  rng: () => number = Math.random,
+  mistakes: Readonly<Record<string, number>> = {},
+): Word[] {
   let feel: Word[], scene: Word[];
   if (first) {
     feel = FIRST_SET.map((t) => byT[t]).filter((w) => w.kind === "feel");
@@ -110,7 +116,7 @@ export function pickSession(first: boolean, seen: ReadonlySet<string>, rng: () =
     const pickN = (kind: WordKind, n: number) => {
       const all = BANK.filter((w) => w.kind === kind);
       const fresh = shuffle(all.filter((w) => !seen.has(w.t)), rng);
-      const old = shuffle(all.filter((w) => seen.has(w.t)), rng);
+      const old = shuffle(all.filter((w) => seen.has(w.t)), rng).sort((a, b) => (mistakes[b.t] ?? 0) - (mistakes[a.t] ?? 0));
       return [...fresh, ...old].slice(0, n);
     };
     feel = pickN("feel", SESSION_FEEL);

@@ -35,3 +35,27 @@ test("learn ten words with pinyin and English, then launch the battle", async ({
   await expect(page.locator("#countdown")).toBeHidden({ timeout: 5000 });
   await expect(page.locator("#hudLives svg")).toHaveCount(3);
 });
+
+test("remembers words, plays and the best score after a reload, and can forget them", async ({ page }) => {
+  await page.clock.install(); // so a 60 s game can be fast-forwarded
+  await page.goto("/feelings-star.html");
+  const first = await page.locator("#todayChips .chip").allTextContents();
+  await expect(page.locator("#record")).toBeHidden(); // nothing to show on a first visit
+
+  await page.getByRole("button", { name: "直接出发" }).click();
+  await page.getByRole("button", { name: "发射！" }).click();
+  await page.clock.runFor(65_000); // countdown + the whole game
+  await expect(page.locator("#results")).toBeVisible();
+  await expect(page.locator("#resStat")).toContainText("最高分");
+
+  await page.reload();
+  const second = await page.locator("#todayChips .chip").allTextContents();
+  expect(second).toHaveLength(10);
+  expect(second.some((t) => first.includes(t)), "a return visit deals new words").toBe(false);
+  await expect(page.locator("#recordText")).toContainText("已认识 20 / 25 个好词 · 玩了 1 次");
+
+  await page.getByRole("button", { name: "清除记录" }).click();
+  await page.getByRole("button", { name: "清除", exact: true }).click();
+  await expect(page.locator("#record")).toBeHidden();
+  expect(await page.locator("#todayChips .chip").allTextContents()).toEqual(first);
+});

@@ -7,6 +7,7 @@
 import "./style.css";
 import { BANK, EN, PY, pickSession, rubyText, shuffle, termRuby, type Word } from "./words";
 import { HEART_D, PICS } from "./pictures";
+import { clearProgress, emptyProgress, loadProgress, markSeen, mistakesOf, recordGame, saveProgress } from "./progress";
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -29,13 +30,26 @@ interface Battle {
 const FX_KINDS: FxKind[] = ['shield', 'magnet', 'double', 'laser', 'slow'];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const seen = new Set<string>();
+let progress = loadProgress();
 let SESSION: Word[] = [];
+/** Deals 10 words (the first set on a first visit, unseen or tricky words after that) and remembers them. */
 function makeSession(first: boolean) {
-  SESSION = pickSession(first, seen);
-  SESSION.forEach(w => seen.add(w.t));
+  SESSION = pickSession(first, new Set(progress.seen), Math.random, mistakesOf(progress));
+  progress = markSeen(progress, SESSION.map(w => w.t));
+  saveProgress(progress);
   $('todayChips').innerHTML = SESSION.map(w => `<span class="chip ${w.kind}">${w.t}</span>`).join('');
+  renderRecord();
 }
+/** The 已认识 / 最高分 line on the intro screen, with its two-step 清除记录. */
+function renderRecord() {
+  const box = $('record');
+  box.hidden = progress.plays === 0 && progress.seen.length <= SESSION.length;
+  $('recordText').textContent = `已认识 ${progress.seen.length} / ${BANK.length} 个好词 · 玩了 ${progress.plays} 次 · 最高分 ${progress.best}`;
+  $('clearAsk').hidden = false; $('clearConfirm').hidden = true;
+}
+$('clearAsk').onclick = () => { $('clearAsk').hidden = true; $('clearConfirm').hidden = false; };
+$('clearNo').onclick = () => renderRecord();
+$('clearYes').onclick = () => { clearProgress(); progress = emptyProgress(); makeSession(true); };
 
 /* ================= Sound & speech ================= */
 let audio: AudioContext | null = null;
@@ -544,10 +558,13 @@ function endBattle() {
   const good = B.caught.length, bad = B.oops.length;
   const acc = good + bad ? good / (good + bad) : 0;
   const nStars = B.lives <= 0 ? 1 : acc >= 0.85 && bad <= 1 ? 3 : 2;
-  $('resTitle').textContent = B.lives <= 0 ? '护盾用完了！再接再厉' : '任务完成！';
+  const saved = recordGame(progress, { score: B.score, caught: B.caught, missed: B.missed, oops: B.oops });
+  progress = saved.progress;
+  saveProgress(progress);
+  $('resTitle').textContent = saved.newBest ? '新纪录！' : B.lives <= 0 ? '护盾用完了！再接再厉' : '任务完成！';
   $('resStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${i < nStars ? '#ffd166' : '#2e3680'}"/></svg>`).join('');
   $('resScore').textContent = String(B.score);
-  $('resStat').textContent = `最高连击 ${B.best} · 道具 ${B.powers} 个 · 撞到炸弹 ${B.bombs} 次`;
+  $('resStat').textContent = `最高分 ${progress.best} · 最高连击 ${B.best} · 道具 ${B.powers} 个 · 撞到炸弹 ${B.bombs} 次`;
   const count = (a: string[]) => { const m = new Map<string, number>(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m]; };
   const chips = (a: string[], cls: string) => count(a).map(([x, n]) => `<span class="chip ${cls}">${x}${n > 1 ? ` ×${n}` : ''}</span>`).join('');
   let html = '';
@@ -586,7 +603,8 @@ gc.addEventListener('pointermove', (e) => { if (dragX !== null) dragX = e.offset
 function pick<T>(a: T[]): T { return a[Math.floor(Math.random() * a.length)]; }
 
 addEventListener('resize', () => { sizeStars(); if (!$('battle').hidden) sizeGame(); });
-makeSession(true);
+// a returning child gets new (or tricky) words straight away
+makeSession(progress.seen.length === 0);
 sizeStars();
 let last = performance.now();
 function frame(now: number) {

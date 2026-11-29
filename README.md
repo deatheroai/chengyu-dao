@@ -204,8 +204,15 @@ To add or change words, edit `src/feelings-star/words.ts`: the word
 between characters: generate with pinyin-pro, then check 地/得, 多音字
 and neutral tones by hand) and its English (`EN`). Each word needs a
 picture in `src/feelings-star/pictures.ts`. `words.test.ts` catches a
-word missing any of these, or pinyin that doesn't line up. Nothing is
-saved between visits.
+word missing any of these, or pinyin that doesn't line up.
+
+Progress is saved in this browser's `localStorage` only
+(`src/feelings-star/progress.ts`; `?test` keeps a separate save): the
+words dealt so far, games played, the best score (新纪录！ when beaten),
+and per word how often it was caught, missed or flown into by mistake.
+A returning child is dealt unseen words first; once all 25 are seen,
+the ones they found tricky come back first. The intro shows 已认识 /
+玩了 / 最高分 with a two-step 清除记录.
 
 ## Project structure
 
