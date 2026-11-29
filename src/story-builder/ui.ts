@@ -40,13 +40,45 @@ export function ruby(text: string, cls = ""): HTMLElement {
   return span;
 }
 
+/** A Chinese voice: Mandarin (China) first, then any Chinese one (zh-SG, zh-TW, cmn…). */
+export function chineseVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const lang = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-").toLowerCase();
+  return (
+    voices.find((v) => lang(v) === "zh-cn") ??
+    voices.find((v) => lang(v).startsWith("zh") && !lang(v).includes("hk")) ??
+    voices.find((v) => lang(v).startsWith("cmn") || lang(v).startsWith("zh"))
+  );
+}
+
+/** Kept so the browser doesn't drop an utterance that's still playing (a Safari/Chrome quirk). */
+let speaking: SpeechSynthesisUtterance | null = null;
+
+/**
+ * Reads `text` aloud with the device's own Chinese voice. Only cancels
+ * when something is already speaking, and then waits a moment before
+ * starting: Safari can drop speech started straight after cancel().
+ * (On an iPhone, the silent switch also mutes this.)
+ */
 export function speak(text: string): void {
   if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "zh-CN";
-  u.rate = 0.8;
-  speechSynthesis.speak(u);
+  const synth = window.speechSynthesis;
+  const go = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = chineseVoice(synth.getVoices());
+    u.lang = voice?.lang ?? "zh-CN";
+    if (voice) u.voice = voice;
+    u.rate = 0.8;
+    u.onend = u.onerror = () => {
+      if (speaking === u) speaking = null;
+    };
+    speaking = u;
+    if (synth.paused) synth.resume();
+    synth.speak(u);
+  };
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    setTimeout(go, 80);
+  } else go();
 }
 
 export function speakButton(text: string): HTMLButtonElement {

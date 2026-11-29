@@ -89,6 +89,26 @@ describe("火眼金睛 notes", () => {
     expect(len(writtenText(parseNote(s)))).toBeLessThanOrEqual(25);
   });
 
+  it("never show a mistake's right character elsewhere in its sentence (我包着小狗，小狗抱着骨头 gave 抱 away)", () => {
+    const sentenceOf = (chars: string[], at: number): number[] => {
+      let a = at;
+      let b = at;
+      while (a > 0 && !/[。！？]/.test(chars[a - 1])) a--;
+      while (b < chars.length - 1 && !/[。！？]/.test(chars[b])) b++;
+      return Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((i) => i !== at);
+    };
+    for (const n of NOTES) {
+      const p = parseNote(n);
+      const written = Array.from(writtenText(p));
+      const fixed = Array.from(correctText(p));
+      for (const m of p.mistakes) {
+        const others = sentenceOf(written, m.cell);
+        expect(others.map((i) => written[i]), `${n.id}: 「${m.right}」 as she sees it`).not.toContain(m.right);
+        expect(others.map((i) => fixed[i]), `${n.id}: 「${m.right}」 once fixed`).not.toContain(m.right);
+      }
+    }
+  });
+
   it("read correctly once fixed: no common slip left in", () => {
     for (const n of NOTES) {
       const fixed = correctText(parseNote(n));
