@@ -31,12 +31,6 @@ describe("默写 prompts", () => {
     }
   });
 
-  it("never show the answer elsewhere in the sentence", () => {
-    const p = promptFor({ noteId: "p3-q-crawl", mistake: 0 })!;
-    expect(p.char).toBe("爬");
-    expect(p.before + "（）" + p.after).toBe("小弟弟在地上（）来＿去");
-  });
-
   it("ignore unknown notes", () => {
     expect(promptFor({ noteId: "nope", mistake: 0 })).toBeNull();
     expect(promptFor({ noteId: "p3-play", mistake: 5 })).toBeNull();

@@ -294,7 +294,21 @@ lands with its tests.
       and a 🏆 fastest-time record per level (`fastest` in progress):
       shown beside the counter, cheered when beaten, and on the end and
       report cards.
-- [ ] `todo` — **🔊 didn't play on the preview (2026-11-28).** Reported
+- [x] `done` — **The answer was in the same sentence (2026-11-29).**
+      我包着小狗，小狗抱着骨头 showed the right 抱 right there; also
+      doubled words (吹跑泡, 巴爸) and swapped pairs in one sentence
+      (以经…已前). Eight notes rewritten; `content.test.ts` now checks
+      that no mistake's right character appears elsewhere in its
+      sentence, as written or once fixed.
+- [ ] `in-progress` — **🔊 didn't play (2026-11-28, again 2026-11-29 on
+      the 教团团写字 card).** `speak()` (shared by all three pages) now
+      picks a Chinese voice explicitly, only cancels when something is
+      playing and then waits 80 ms (Safari can drop speech started
+      straight after cancel()), and keeps the utterance referenced.
+      Needs checking on her device; if still silent, check the iPhone
+      silent switch and Settings → Accessibility → Spoken Content →
+      Voices (a Chinese voice installed).
+      Original note: Reported
       on the Vercel preview; not tested yet. Check: does 🔊 work on the
       story builder and sentence grower on the same device (all three
       use `speak()` in `src/story-builder/ui.ts`, the browser's
