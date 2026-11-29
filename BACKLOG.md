@@ -338,6 +338,21 @@ lands with its tests.
       notes prove the format; AI notes need checking for false alarms
       (蓝球 can be a blue ball).
 
+## Feelings Star Patrol (心情星际巡逻队)
+
+Designed with you on 2026-11-28/29 (see `DECISIONS.md`).
+
+- [x] `done` — **First version (2026-11-29).** `feelings-star.html`,
+      code in `src/feelings-star/`: 10 animated word cards per session
+      (pinyin, 意思, 好句 with pinyin, 🔊, optional English), then a
+      60 s battle with combos, bombs and seven power-ups. Unit tests for
+      the word data (`words.test.ts`) and an e2e smoke test.
+- [ ] `todo` — **Speed choice.** If the battle is still too fast or
+      too slow for the child, offer 慢 / 中 / 快 before launch (`spawn()` and
+      the spawn interval in `update()`).
+- [ ] `todo` — **Remember progress.** Nothing is saved yet; words seen
+      and best scores could go in `localStorage` like the other pages.
+
 ## Chinese Idiom Discovery Game
 
 - [x] `done` — **Fix: the "each jump costs HP..." e2e test assumed

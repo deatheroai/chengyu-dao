@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f2e" />
+    <meta name="description" content="心情星际巡逻队：先认识十个好词，再驾驶飞船接住心情词、躲开景色词和炸弹。" />
+    <title>心情星际巡逻队</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans:wght@500;600&display=swap" />
+  </head>
+  <body>
+<div id="stage">
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <!-- INTRO -->
+  <section class="screen" id="intro">
+    <div class="en">Feelings Star Patrol</div>
+    <h1><span class="f">心情</span><span class="s">星际巡逻队</span></h1>
+    <p class="lede">先认识今天的十个好词，再驾驶飞船冲进星际战场：接住描写<b style="color:var(--feel)">心情</b>的词，躲开描写<b style="color:var(--scene)">景色</b>的词和炸弹！</p>
+    <div class="today">
+      <div class="k">今天的好词</div>
+      <div class="chips" id="todayChips"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="startLearn">开始学习</button>
+      <button class="btn ghost" id="skipToBattle">直接出发</button>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="screen" id="learn" hidden>
+    <div class="eyebrow" id="learnLabel">好词 1 / 10</div>
+    <div class="card" id="learnCard"></div>
+    <div class="dots" id="learnDots"></div>
+    <div class="row">
+      <button class="btn ghost" id="learnBack">上一个</button>
+      <button class="btn" id="learnNext">下一个</button>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="screen" id="battle" hidden>
+    <canvas id="game" aria-label="战场：左右移动飞船，接住心情词，躲开景色词和炸弹。"></canvas>
+    <div class="hud">
+      <div class="top">
+        <div class="score" id="hudScore">0</div>
+        <div class="timebar" aria-hidden="true"><i id="hudTime"></i></div>
+        <div class="lives" id="hudLives"></div>
+      </div>
+      <div class="sub" id="hudSub"></div>
+    </div>
+    <div class="pads">
+      <button class="pad" id="padLeft" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pad" id="padRight" aria-label="向右"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="overlay" id="countdown">
+      <div id="briefing" style="display:grid;gap:14px;justify-items:center">
+        <h2 style="font-size:1.9rem">战场规则</h2>
+        <div class="legend" id="legend"></div>
+        <p class="keys">用方向键、圆形按钮，或手指拖动来驾驶飞船。</p>
+        <button class="btn" id="launch">发射！</button>
+      </div>
+      <div class="big" id="countNum" hidden>3</div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results" hidden>
+    <div class="eyebrow" id="resTitle">任务完成</div>
+    <div class="stars" id="resStars"></div>
+    <div class="scorebig" id="resScore">0</div>
+    <div class="statline" id="resStat"></div>
+    <div class="reslist" id="resList"></div>
+    <div class="row">
+      <button class="btn" id="again">再飞一次</button>
+      <button class="btn ghost" id="newSet">换一组新词</button>
+      <button class="btn ghost" id="relearn">复习好词</button>
+    </div>
+  </section>
+</div>
+    <script type="module" src="/src/feelings-star/main.ts"></script>
+  </body>
+</html>
