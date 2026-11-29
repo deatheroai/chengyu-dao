@@ -180,6 +180,33 @@ data. Progress (the best stamp per note) is kept on the device only;
 `?test` keeps a separate copy. `?level=4` or `?note=p5-garden` opens a
 level or a note directly.
 
+## Feelings Star Patrol (`feelings-star.html`)
+
+心情星际巡逻队: learn ten 好词 that describe feelings (乐陶陶, 七窍生烟…)
+mixed with a few that describe scenery (波光粼粼…), then fly a ship and
+catch the feeling words while dodging the scenery words.
+
+- **Learn:** one card per word, with an animated picture acting it out,
+  pinyin over the term, its 意思 and a 好句 (pinyin over every
+  character), 🔊 read-aloud, and an optional 「看英文 English」 box that
+  stays hidden until the child taps it. Each session is 7 feeling words
+  and 3 scenery words, interleaved; the first session is fixed
+  (`FIRST_SET`), and 换一组新词 deals words not yet seen.
+- **Battle (60 s):** catch feeling words (+10, combo ×2 after 5, ×3
+  after 10), dodge scenery words and 💣 bombs (3 hearts). Power-ups:
+  护盾 shield, 磁铁 magnet, 双倍 double points, 激光 laser, 慢动作
+  slow-mo, 加命 extra heart, 冲击波 clears the screen; 星星币 coins are
+  +5. A rules screen shows every icon before launch. The results list
+  the words caught, the scenery words hit (with why), and those missed.
+
+To add or change words, edit `src/feelings-star/words.ts`: the word
+(`BANK`), its per-character pinyin for 意思 and 好句 (`PY`, `|`
+between characters: generate with pinyin-pro, then check 地/得, 多音字
+and neutral tones by hand) and its English (`EN`). Each word needs a
+picture in `src/feelings-star/pictures.ts`. `words.test.ts` catches a
+word missing any of these, or pinyin that doesn't line up. Nothing is
+saved between visits.
+
 ## Project structure
 
 `index.html` (the site root) is a static redirect to `idiom-door.html`, the
@@ -196,6 +223,7 @@ src/
   reading/     # story-writer.html: read, practise and 默写 characters
   story-builder/ # story-builder.html: collaborative story writing
   sentence-grower/ # sentence-grower.html: grow a sentence one sense at a time
+  feelings-star/ # feelings-star.html: learn feeling 好词, then catch them in a space battle
   idiom-door/  # match/door/balloon scenes, level content, session flow
   shared/      # shared helpers: ruby text (pinyin), player-position DOM
                # hook, application-check distractor builder, session

@@ -41,6 +41,19 @@ None open right now.
 
 ## Resolved
 
+- **2026-11-29 — New game: 心情星际巡逻队 (feelings-star.html).** Your
+  calls while trying the prototype:
+  1. **Chinese 好词好句, not English words:** feeling words to catch
+     (乐陶陶, 悲伤, 七窍生烟…), scenery words to dodge. Ten words per
+     session, with pictures that act them out.
+  2. **No practice step** between learning and the battle.
+  3. **Battle with power-ups and bombs**, first faster, then slowed down
+     so words and power-ups can be read (power-ups fall slower than words).
+  4. **Pinyin over the 意思 and 好句** too, not just the term.
+  5. **English on request:** a 看英文 button per card, hidden by default.
+  6. 波光粼粼 and 白雪皑皑 stay in the first session (fine for P5 as
+     words to recognise, not to write).
+
 - **2026-11-28 — 火眼金睛: much less writing.** Your call after trying
   it: simple characters like 场 were asked to be written too often,
   writing on a screen is fiddly, and the timed 快手改 was the most fun.
