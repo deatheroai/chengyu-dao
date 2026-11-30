@@ -10,7 +10,22 @@ these.
 
 ## Pending Decisions
 
-None open right now.
+- **心情星际巡逻队: 一 and 不 tone marks (2026-11-29).** The pinyin over
+  the 意思 and 好句 marks 一 and 不 in their original tones (一样 yī yàng,
+  闷闷不乐 bù lè), to match the term cards. If the child's textbook marks the
+  changed tones (yí yàng, bú lè), switch both: the 一/不 rules in
+  `scripts/gen-feelings-pinyin.mjs` (then `npm run gen:feelings-pinyin`),
+  plus the `py` of any term containing 一/不 (only 闷闷不乐,
+  忐忑不安 today). `words.test.ts` checks 闷闷不乐 reads bù.
+- **心情星际巡逻队: English sentences, simple or literal? (2026-11-29).**
+  The 看英文 box gives the idiom's picture in the Meaning ("as if your
+  heart is hanging on a string") but plain English in the Sentence
+  ("I was very scared"). Keep, or carry the picture into the sentences
+  too (`EN` in `src/feelings-star/words.ts`)?
+- **心情星际巡逻队: where to link it from (2026-11-29).** Nothing on the
+  site links to `/feelings-star.html` yet (the root redirects to
+  `idiom-door.html`). Add a link from another page, or leave it as a
+  page you open directly?
 
 ## Needs Your Action (not decisions — steps only you can take)
 
@@ -53,6 +68,9 @@ None open right now.
   5. **English on request:** a 看英文 button per card, hidden by default.
   6. 波光粼粼 and 白雪皑皑 stay in the first session (fine for P5 as
      words to recognise, not to write).
+  7. **Remember progress on the device** (merged as PR #115): words
+     dealt, plays, best score, per-word mistakes; tricky words come back
+     once all 25 are seen; 清除记录 asks before erasing.
 
 - **2026-11-28 — 火眼金睛: much less writing.** Your call after trying
   it: simple characters like 场 were asked to be written too often,

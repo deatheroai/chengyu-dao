@@ -354,7 +354,16 @@ lands with its tests.
 
 ## Feelings Star Patrol (心情星际巡逻队)
 
-Designed with you on 2026-11-28/29 (see `DECISIONS.md`).
+Designed with you on 2026-11-28/29 (see `DECISIONS.md`, including
+three pending questions). Merged as PR #113 (game) and #115 (saving).
+The first prototype was a single-page artifact built in that chat; the
+repo version (`src/feelings-star/`) is now the one to change.
+
+How it got here, in order: English words → Chinese 好词好句 with
+pictures; the 认一认 sort-practice step was dropped; the battle was made
+much faster with power-ups and bombs, then slowed ~40% because words and
+power-ups were hard to read; pinyin added over the 意思 and 好句; the
+看英文 button added; saving added.
 
 - [x] `done` — **First version (2026-11-29).** `feelings-star.html`,
       code in `src/feelings-star/`: 10 animated word cards per session
@@ -362,8 +371,20 @@ Designed with you on 2026-11-28/29 (see `DECISIONS.md`).
       60 s battle with combos, bombs and seven power-ups. Unit tests for
       the word data (`words.test.ts`) and an e2e smoke test.
 - [ ] `todo` — **Speed choice.** If the battle is still too fast or
-      too slow for the child, offer 慢 / 中 / 快 before launch (`spawn()` and
-      the spawn interval in `update()`).
+      too slow for the child, offer 慢 / 中 / 快 before launch. Current
+      tuning, all in `src/feelings-star/main.ts`: fall speed
+      `H * (0.2 + elapsed * 0.0028)` in `spawn()` (a word crosses the
+      screen in ~4.5 s at the start, ~2.7 s at 60 s), power-ups ×0.75,
+      coins ×0.85, bombs ×1.05; spawn interval
+      `max(0.65, 1.15 - elapsed * 0.009)` s in `update()`; slow-mo
+      halves both; `GAME_TIME` = 60 s, 3 hearts (max 5).
+- [ ] `todo` — **Check the Chinese content.** The 意思 and 好句 for all
+      25 words were written in that chat, not taken from the school's
+      materials. Review them (`BANK` in `src/feelings-star/words.ts`)
+      and swap in the school's own wording or word lists where they
+      differ; run `npm run gen:feelings-pinyin` after any change and recheck
+      地/得, 多音字 and neutral tones by hand (`words.test.ts` checks the
+      pinyin lines up, not that it's right).
 - [x] `done` — **Remember progress (2026-11-29).** `progress.ts`: words
       dealt, plays, best score and per-word caught/missed/hit counts in
       `localStorage`. Return visits deal unseen words, then tricky ones;

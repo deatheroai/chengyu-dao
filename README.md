@@ -201,8 +201,9 @@ catch the feeling words while dodging the scenery words.
 
 To add or change words, edit `src/feelings-star/words.ts`: the word
 (`BANK`), its per-character pinyin for 意思 and 好句 (`PY`, `|`
-between characters: generate with pinyin-pro, then check 地/得, 多音字
-and neutral tones by hand) and its English (`EN`). Each word needs a
+between characters: run `npm run gen:feelings-pinyin`, then read its
+printed output for 地/得, 多音字 and neutral tones and add any fix to
+`scripts/gen-feelings-pinyin.mjs`) and its English (`EN`). Each word needs a
 picture in `src/feelings-star/pictures.ts`. `words.test.ts` catches a
 word missing any of these, or pinyin that doesn't line up.
 
