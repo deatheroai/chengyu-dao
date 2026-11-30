@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "gen:story-strokes": "node scripts/gen-story-strokes.mjs",
-    "gen:stroke-counts": "node scripts/gen-stroke-counts.mjs"
+    "gen:stroke-counts": "node scripts/gen-stroke-counts.mjs",
+    "gen:feelings-pinyin": "node scripts/gen-feelings-pinyin.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
