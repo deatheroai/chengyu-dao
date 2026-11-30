@@ -42,6 +42,15 @@ h1 .s { color: var(--gold); }
 p { margin: 0; line-height: 1.6; }
 .en { font-family: var(--latin); font-weight: 700; color: var(--ink-dim); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; }
 .lede { max-width: 30em; color: var(--ink-dim); font-size: 1.02rem; }
+.lede b.catch { color: var(--feel); }
+.lede b.dodge { color: var(--scene); }
+.missions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.missions button {
+  font: 400 1.05rem/1 var(--zh-display); color: var(--ink-dim); background: transparent; border: 0; cursor: pointer;
+  padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--panel-edge);
+}
+.missions button[aria-pressed="true"] { color: var(--space); background: var(--feel); box-shadow: none; }
+.missions button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .eyebrow { font-weight: 700; letter-spacing: 0.12em; font-size: 0.9rem; color: var(--gold); }
 
 .btn {
@@ -133,6 +142,8 @@ p { margin: 0; line-height: 1.6; }
 .a-drift { animation: drift 3s ease-in-out infinite alternate; }
 .a-waves { animation: waves 2.6s linear infinite; }
 .a-flap { transform-origin: center; animation: flap .3s ease-in-out infinite alternate; }
+.a-hover { animation: hover 1.6s ease-in-out infinite alternate; }
+.a-fan { animation: fan 1.4s ease-in-out infinite alternate; }
 @keyframes sway { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
 @keyframes up { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
 @keyframes drip { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(26px); opacity: 1 } 100% { transform: translateY(30px); opacity: 0 } }
@@ -157,6 +168,8 @@ p { margin: 0; line-height: 1.6; }
 @keyframes spin { to { transform: rotate(360deg) } }
 @keyframes drift { 0% { transform: translateX(-14px) } 100% { transform: translateX(14px) } }
 @keyframes waves { 0% { transform: translateX(0) } 100% { transform: translateX(-40px) } }
+@keyframes hover { 0% { transform: translateY(0) } 100% { transform: translateY(-6px) } }
+@keyframes fan { 0% { transform: scale(.88) } 100% { transform: scale(1.02) } }
 @keyframes flap { 0% { transform: scaleY(1) } 100% { transform: scaleY(-.5) } }
 
 /* Battle HUD */

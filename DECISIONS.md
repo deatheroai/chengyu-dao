@@ -41,6 +41,19 @@ None open right now.
 
 ## Resolved
 
+- **2026-11-30 — 心情星际巡逻队: second mission, 美食 vs 动物.** Your
+  calls:
+  1. **Pick a mission on the intro:** 心情 vs 景色 or 美食 vs 动物. Each
+     mission keeps its own progress and best score; the last one picked
+     is remembered. The 心情 mission keeps its old save.
+  2. **Catch food, dodge animals** ("飞船肚子饿了").
+  3. **Claude drafts the words, you review them:** 12 food words and 12
+     animal words, chosen to describe only one or the other (not words
+     like 胖乎乎 that fit both). Two are borderline and worth a look:
+     威风凛凛 and 憨态可掬 can also describe people.
+  Same shape as the first mission: 13 cards (7 to catch, 6 to dodge),
+  pictures, pinyin, 意思, 好句 and English for every word.
+
 - **2026-11-30 — 心情星际巡逻队: every battle word is taught first.**
   You noticed words in the battle that weren't on the cards: the battle
   added 3 random extra scenery words to dodge. Those are now dealt as

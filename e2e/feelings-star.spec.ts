@@ -60,3 +60,37 @@ test("remembers words, plays and the best score after a reload, and can forget t
   await expect(page.locator("#record")).toBeHidden();
   expect(await page.locator("#todayChips .chip").allTextContents()).toEqual(first);
 });
+
+test("the 美食 vs 动物 mission teaches food and animal words, remembered apart from 心情 vs 景色", async ({ page }) => {
+  await page.goto("/feelings-star.html");
+  await expect(page.getByRole("button", { name: "心情 vs 景色" })).toHaveAttribute("aria-pressed", "true");
+  const feelings = await page.locator("#todayChips .chip").allTextContents();
+
+  await page.getByRole("button", { name: "美食 vs 动物" }).click();
+  await expect(page.getByRole("button", { name: "美食 vs 动物" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lede")).toContainText("美食");
+  const food = await page.locator("#todayChips .chip").allTextContents();
+  expect(food).toHaveLength(13);
+  expect(food).toContain("香喷喷");
+  expect(food).toContain("毛茸茸");
+  expect(food.some((t) => feelings.includes(t))).toBe(false);
+
+  await page.getByRole("button", { name: "开始学习" }).click();
+  const card = page.locator("#learnCard");
+  expect(await textOf(card.locator(".term"))).toBe("香喷喷");
+  await expect(card.locator(".chip")).toHaveText("美食词 · 接住它");
+  await page.locator("#learnNext").click();
+  await expect(card.locator(".chip")).toHaveText("动物词 · 躲开它");
+  for (let i = 0; i < 11; i++) await page.locator("#learnNext").click();
+  await page.locator("#learnNext").click();
+  await expect(page.locator("#legend")).toContainText("美食词");
+  await expect(page.locator("#legend")).toContainText("动物词");
+  await expect(page.locator("#legend")).toContainText("把美食词吸过来");
+
+  // the chosen mission is remembered, and each mission counts only its own words:
+  // back on 心情 vs 景色, the first set (13) plus the next deal (11 new) are known
+  await page.reload();
+  await expect(page.getByRole("button", { name: "美食 vs 动物" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "心情 vs 景色" }).click();
+  await expect(page.locator("#recordText")).toContainText("已认识 24 / 25 个好词");
+});
