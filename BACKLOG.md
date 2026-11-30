@@ -354,8 +354,7 @@ lands with its tests.
 
 ## Feelings Star Patrol (心情星际巡逻队)
 
-Designed with you on 2026-11-28/29 (see `DECISIONS.md`, including
-three pending questions). Merged as PR #113 (game) and #115 (saving).
+Designed with you on 2026-11-28/29 (see `DECISIONS.md`). Merged as PR #113 (game) and #115 (saving).
 The first prototype was a single-page artifact built in that chat; the
 repo version (`src/feelings-star/`) is now the one to change.
 

@@ -10,22 +10,7 @@ these.
 
 ## Pending Decisions
 
-- **心情星际巡逻队: 一 and 不 tone marks (2026-11-29).** The pinyin over
-  the 意思 and 好句 marks 一 and 不 in their original tones (一样 yī yàng,
-  闷闷不乐 bù lè), to match the term cards. If the child's textbook marks the
-  changed tones (yí yàng, bú lè), switch both: the 一/不 rules in
-  `scripts/gen-feelings-pinyin.mjs` (then `npm run gen:feelings-pinyin`),
-  plus the `py` of any term containing 一/不 (only 闷闷不乐,
-  忐忑不安 today). `words.test.ts` checks 闷闷不乐 reads bù.
-- **心情星际巡逻队: English sentences, simple or literal? (2026-11-29).**
-  The 看英文 box gives the idiom's picture in the Meaning ("as if your
-  heart is hanging on a string") but plain English in the Sentence
-  ("I was very scared"). Keep, or carry the picture into the sentences
-  too (`EN` in `src/feelings-star/words.ts`)?
-- **心情星际巡逻队: where to link it from (2026-11-29).** Nothing on the
-  site links to `/feelings-star.html` yet (the root redirects to
-  `idiom-door.html`). Add a link from another page, or leave it as a
-  page you open directly?
+None open right now.
 
 ## Needs Your Action (not decisions — steps only you can take)
 
@@ -55,6 +40,22 @@ these.
   a prefix and update science-snake's code to read it (in that repo).
 
 ## Resolved
+
+- **2026-11-30 — 心情星际巡逻队: three follow-up questions.** Your call,
+  on the recommendations:
+  1. **一 and 不 keep their original tones** (yī, bù) in the pinyin over
+     the 意思 and 好句, matching the term cards and the dictionary. The
+     one exception: if the child's 华文 textbook prints the changed tones
+     (yí, bú), switch to match it (the 一/不 rules in
+     `scripts/gen-feelings-pinyin.mjs`, then `npm run
+     gen:feelings-pinyin`, plus the `py` of 闷闷不乐 and 忐忑不安).
+  2. **English sentences stay simple.** The idiom's picture stays in the
+     Meaning line only; literal images in the sentences would read as odd
+     English the child might copy.
+  3. **No link from the site for now.** Open `/feelings-star.html` from
+     a home-screen icon or bookmark. A 游戏目录 page listing all the games
+     is a possible later step, and would need its own decision since it
+     touches what the site root shows.
 
 - **2026-11-29 — New game: 心情星际巡逻队 (feelings-star.html).** Your
   calls while trying the prototype:
