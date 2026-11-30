@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { FAMILIES } from "../src/sharp-eyes/families";
 import { noteById } from "../src/sharp-eyes/notes";
 import { correctText, parseNote } from "../src/sharp-eyes/round";
-import { planSession } from "../src/sharp-eyes/session";
+import { ESSAY_AFTER, essayStage, planSession, quickRound } from "../src/sharp-eyes/session";
 import { isComplex } from "../src/sharp-eyes/writing";
 
 const require = createRequire(import.meta.url);
@@ -121,27 +121,30 @@ test("团团 asks for help with one note; the starter costs no ink, and a simple
   await expect(cell(page, 0)).toHaveClass(/ok/);
   await expect(page.locator("#tuan-line")).toContainText("是对的");
 
-  // The mistake: circled, the funny reveal, then pick from its family.
+  // The mistake: circled, 团团 says the funny reveal, and the family's characters are right under it.
   const m = starter.mistakes[0];
   await cell(page, m.cell).click();
   await expect(cell(page, m.cell)).toHaveClass(/found/);
   await expect(page.locator("#tuan-line")).toContainText("今天的第一个错字");
-  await expect(page.locator("#oops")).toContainText("操场变成工厂");
+  await expect(page.locator("#tuan-line")).toContainText("操场变成工厂");
+  await expect(page.locator("#fix .choice")).toHaveCount(2);
   await page.locator(".choice", { hasText: m.wrong }).click();
   await expect(page.locator("#tuan-line")).toContainText("工厂");
   await page.locator(".choice", { hasText: m.right }).click();
   await expect(cell(page, m.cell)).toHaveClass(/fixed/);
   expect(await textOf(page.locator("#note-text"))).toBe("妈妈，我去楼下的操场找小猫，它欠我一根竹子！");
 
-  // 场 is a simple character: no writing, straight to the stamp.
+  // 场 is a simple character: no writing, straight to the stamp, then on to ⚡ by itself (no button).
   await expect(page.locator("#end")).toBeVisible();
   await expect(page.locator("#write")).toBeHidden();
   await expect(page.locator("#stamp")).toHaveText("优");
   await expect(page.locator("#end-pens")).toBeHidden();
-  await expect(page.locator("#btn-dictate")).toBeHidden();
+  await expect(page.locator("#end-actions")).toBeHidden();
+  await expect(page.locator("#tuan-line")).toContainText("下一关：⚡ 快手改");
+  await expect(page.locator("#note-title")).toHaveText("快手改 1 / 4");
 
   // Back home, the next note is offered and the count shows.
-  await page.click("#btn-end-home");
+  await page.click("#btn-home");
   await expect(page.locator("#home-count")).toContainText("1 张");
   await expect(page.locator("#start-sub")).toContainText("电梯里的通告");
 });
@@ -159,7 +162,6 @@ test("a harder character is written once after the fix, and 默写 waits a few m
   await teach(page);
   await expect(page.locator("#end")).toBeVisible();
   await expect(page.locator("#end-pens")).toContainText("金笔");
-  await expect(page.locator("#btn-dictate")).toBeHidden();
   await page.click("#btn-end-home");
   await expect(page.locator("#home-count")).toContainText("1 个字过一会儿再默写");
   await expect(page.locator("#btn-home-dictate")).toBeHidden();
@@ -210,7 +212,6 @@ test("wrong taps use red ink; running out shows the rest and gives 加油", asyn
   await expect(page.locator("#stamp")).toHaveText("加油");
   await expect(page.locator(".cell.missed")).toHaveCount(p.mistakes.length);
   expect(await textOf(page.locator("#note-text"))).toBe(correctText(p));
-  await expect(page.locator("#btn-dictate")).toBeHidden();
 });
 
 test("🔍 提示 narrows down to the character and gives the family's clue, with no ink", async ({ page }) => {
@@ -241,56 +242,76 @@ test("an essay doesn't say how many and stays open until 改好了", async ({ pa
   await expect(page.locator("#stamp")).toHaveText("优");
 });
 
-test("a whole session: 📝 ⚡ 📝 ⚡ 📒, a fastest-time record, then the report card and 默写", async ({ page }) => {
-  test.setTimeout(180000);
+test("a whole session: 📝 ⚡ 🏅 with no stops in between, a fastest-time record, then 再来一轮 ⚡", async ({ page }) => {
+  test.setTimeout(120000);
   await allWrittenBefore(page, { "p3-play": "优" }, { fastest: { 3: 99 } });
   const plan = planSession({ stamps: { "p3-play": "优" } }, 3);
-  expect(plan.map((st) => st.kind)).toEqual(["find", "quick", "find", "quick", "essay"]);
+  expect(plan.map((st) => st.kind)).toEqual(["find", "quick"]);
 
   await page.goto("/sharp-eyes.html?test");
   await expect(page.locator("#home-level")).toContainText("现在是 P3");
+  await expect(page.locator("#btn-home-essay")).toBeDisabled();
+  await expect(page.locator("#btn-home-essay")).toContainText("再玩 3 轮");
   await page.click("#btn-start");
-  await expect(page.locator("#stage-strip li")).toHaveCount(6);
+  await expect(page.locator("#stage-strip li")).toHaveCount(3);
 
-  for (const [si, stage] of plan.entries()) {
-    const next = plan[si + 1];
-    if (stage.kind === "quick") {
-      // ⚡ 快手改: four sentences against the clock, no writing in between.
-      for (const [i, n] of stage.notes.entries()) {
-        await expect(page.locator("#note-title")).toHaveText(`快手改 ${i + 1} / 4`);
-        await expect(page.locator("#quick-timer")).toBeVisible();
-        await expect(page.locator("#found-label")).toContainText("🏆 最快");
-        const m = parseNote(n).mistakes[0];
-        await cell(page, m.cell).click();
-        await page.locator(".choice", { hasText: m.right }).click();
-        await expect(page.locator("#write")).toBeHidden();
-      }
-      await expect(page.locator("#end")).toBeVisible();
-      await expect(page.locator("#end-pens")).toContainText("4 句里有 4 句够快");
-      if (si === 1) await expect(page.locator("#end-pens")).toContainText("🏆 新纪录");
-    } else {
-      await expect(page.locator("#note-title")).toHaveText(stage.notes[0].title);
-      await fixAll(page, stage.notes[0].id);
-      if (stage.kind === "essay") await page.click("#btn-finish");
-      await expect(page.locator("#stamp")).toHaveText("优");
+  // 📝 one note, then ⚡ starts by itself.
+  await expect(page.locator("#note-title")).toHaveText(plan[0].notes[0].title);
+  await fixAll(page, plan[0].notes[0].id);
+  await expect(page.locator("#stamp")).toHaveText("优");
+  await expect(page.locator("#end-actions")).toBeHidden();
+
+  // ⚡ 快手改: four sentences against the clock, no writing in between, then the report card by itself.
+  const quickRun = async (notes: typeof plan[0]["notes"]) => {
+    for (const [i, n] of notes.entries()) {
+      await expect(page.locator("#note-title")).toHaveText(`快手改 ${i + 1} / ${notes.length}`);
+      await expect(page.locator("#quick-timer")).toBeVisible();
+      await expect(page.locator("#found-label")).toContainText("🏆 最快");
+      const m = parseNote(n).mistakes[0];
+      await cell(page, m.cell).click();
+      await page.locator(".choice", { hasText: m.right }).click();
+      await expect(page.locator("#write")).toBeHidden();
     }
-    await expect(page.locator("#btn-next")).toHaveText(
-      !next ? "看成绩单 🏅" : next.kind === "quick" ? "下一关：⚡ 快手改" : next.kind === "essay" ? "最后一关：团团的作文 📒" : "再来一张 📝",
-    );
-    await page.click("#btn-next");
-  }
+    await expect(page.locator("#end-pens")).toContainText(`${notes.length} 句里有 ${notes.length} 句够快`);
+  };
+  await quickRun(plan[1].notes);
+  await expect(page.locator("#end-pens")).toContainText("🏆 新纪录");
 
   await expect(page.locator("#view-report")).toBeVisible();
-  await expect(page.locator("#report-rows li")).toHaveCount(5);
+  await expect(page.locator("#report-rows li")).toHaveCount(2);
   await expect(page.locator("#report-rows")).toContainText("🏆");
-  await expect(page.locator("#report-sum")).toContainText("“优” 11 / 11");
-  await expect(page.locator("#report-sum")).toContainText("⚡ 8");
+  await expect(page.locator("#report-sum")).toContainText("“优” 5 / 5");
+  await expect(page.locator("#report-sum")).toContainText("⚡ 4");
   await expect(page.locator("#report-line")).toContainText("全部都是");
-  const harder = new Set(plan.flatMap((st) => st.notes.flatMap((n) => parseNote(n).mistakes.map((m) => m.right))).filter(isComplex));
-  const due = Math.min(6, harder.size);
-  await expect(page.locator("#btn-report-dictate")).toHaveText(`✍️ 默写 ${due} 个字`);
-  await page.click("#btn-report-dictate");
-  await expect(page.locator("#dict-count")).toHaveText(`第 1 / ${due} 个`);
+
+  // 再来一轮 ⚡: four other sentences, then the report card again.
+  await page.click("#btn-report-more");
+  await expect(page.locator("#stage-strip li")).toHaveCount(2);
+  const more = quickRound({ stamps: { "p3-play": "优" } }, 3, plan.flatMap((st) => st.notes.map((n) => n.id)));
+  await quickRun(more[0].notes);
+  await expect(page.locator("#view-report")).toBeVisible();
+  await expect(page.locator("#report-rows li")).toHaveCount(1);
+
+  // 默写 is on the home screen, not in the session.
+  await page.click("#btn-report-home");
+  const harder = new Set([...plan, ...more].flatMap((st) => st.notes.flatMap((n) => parseNote(n).mistakes.map((m) => m.right))).filter(isComplex));
+  if (harder.size) await expect(page.locator("#btn-home-dictate")).toContainText(`${Math.min(6, harder.size)} 个字`);
+  await expect(page.locator("#btn-home-essay")).toContainText("再玩 2 轮");
+});
+
+test("团团's 作文 opens on the home screen after a few sessions", async ({ page }) => {
+  await allWrittenBefore(page, { "p3-play": "优" }, { sessions: ESSAY_AFTER });
+  await page.goto("/sharp-eyes.html?test");
+  await expect(page.locator("#btn-home-essay")).toBeEnabled();
+  await page.click("#btn-home-essay");
+  const essay = essayStage({ stamps: { "p3-play": "优" } }, 3)[0].notes[0];
+  await expect(page.locator("#note-title")).toHaveText(essay.title);
+  await expect(page.locator("#tuan-line")).toContainText("不知道错了几个");
+  await fixAll(page, essay.id);
+  await page.click("#btn-finish");
+  await expect(page.locator("#stamp")).toHaveText("优");
+  await expect(page.locator("#view-report")).toBeVisible();
+  await expect(page.locator("#report-rows li")).toHaveCount(1);
 });
 
 test("fixing a mistake unlocks its family's 字族卡", async ({ page }) => {
@@ -326,13 +347,12 @@ test("her own story-builder slip comes back in the first ⚡ round", async ({ pa
   await page.goto("/sharp-eyes.html?test");
   await page.click("#btn-start");
   await fixAll(page, plan[0].notes[0].id);
-  await page.click("#btn-next");
 
   await expect(page.locator("#tuan-line")).toContainText("团团学你以前写错的字了");
   expect(await textOf(page.locator("#note-text"))).toBe("我和妈妈去芭莎买鱼。");
   await expect(page.locator("#found-label")).toContainText("/ 2 个");
   await cell(page, 5).click();
-  await expect(page.locator("#oops")).toContainText("你以前也写过“芭莎”");
+  await expect(page.locator("#tuan-line")).toContainText("你以前也写过“芭莎”");
   await expect(page.locator(".choice")).toHaveCount(2);
   await page.locator(".choice", { hasText: "巴" }).click();
   await cell(page, 6).click();

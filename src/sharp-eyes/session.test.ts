@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { NOTES, starterNote } from "./notes";
 import type { Progress } from "./progress";
-import { currentLevel, fastest, isFast, withTime, levelProgress, nextStageLabel, pickNotes, planSession, report, toNextLevel } from "./session";
+import {
+  ESSAY_AFTER,
+  QUICK_COUNT,
+  currentLevel,
+  essayIn,
+  essayStage,
+  fastest,
+  isFast,
+  withTime,
+  levelProgress,
+  nextStageLine,
+  pickNotes,
+  planSession,
+  quickRound,
+  report,
+  toNextLevel,
+} from "./session";
 
 const none: Progress = { stamps: {} };
 const allBest = (level: number, share = 1): Progress => {
@@ -31,27 +47,40 @@ describe("levels", () => {
 });
 
 describe("planning a session", () => {
-  it("opens the first ever session with the starter", () => {
+  it("is short: the starter, then one ⚡ round, the first time", () => {
     const plan = planSession(none);
-    expect(plan.map((s) => s.kind)).toEqual(["find", "quick", "find", "quick", "essay"]);
+    expect(plan.map((s) => s.kind)).toEqual(["find", "quick"]);
     expect(plan[0].notes[0].id).toBe(starterNote().id);
-    expect(plan[2].notes[0].starter).toBeFalsy();
-    expect(plan[1].notes).toHaveLength(4);
-    expect(plan[3].notes).toHaveLength(4);
-    const quick = [...plan[1].notes, ...plan[3].notes].map((n) => n.id);
-    expect(new Set(quick).size).toBe(8);
+    expect(plan[1].notes).toHaveLength(QUICK_COUNT);
     expect(plan.flatMap((s) => s.notes).every((n) => n.level === 3)).toBe(true);
   });
 
-  it("then plays two notes, 快手改 and the essay at her level, new notes first", () => {
+  it("then one new note and one ⚡ round at her level; never an essay", () => {
     const p: Progress = { stamps: { [starterNote().id]: "优", "p3-lift": "优" } };
     const plan = planSession(p);
-    expect(plan.map((s) => s.kind)).toEqual(["find", "quick", "find", "quick", "essay"]);
-    const finds = plan.filter((s) => s.kind === "find").map((s) => s.notes[0].id);
-    expect(finds).not.toContain("p3-lift");
-    expect(finds).not.toContain(starterNote().id);
+    expect(plan.map((s) => s.kind)).toEqual(["find", "quick"]);
+    expect(plan[0].notes[0].id).not.toBe("p3-lift");
+    expect(plan[0].notes[0].starter).toBeFalsy();
     const p4 = planSession(p, 4);
     expect(p4.flatMap((s) => s.notes).every((n) => n.level === 4)).toBe(true);
+  });
+
+  it("再来一轮 ⚡ plays other sentences than the ones just played", () => {
+    const first = planSession(none)[1].notes.map((n) => n.id);
+    const more = quickRound(none, 3, first);
+    expect(more).toHaveLength(1);
+    expect(more[0].kind).toBe("quick");
+    expect(more[0].notes.length).toBeGreaterThanOrEqual(2);
+    expect(more[0].notes.some((n) => first.includes(n.id))).toBe(false);
+  });
+
+  it("opens 团团's 作文 after a few sessions, as a challenge of its own", () => {
+    expect(essayIn(none)).toBe(ESSAY_AFTER);
+    expect(essayIn({ stamps: {}, sessions: ESSAY_AFTER - 1 })).toBe(1);
+    expect(essayIn({ stamps: {}, sessions: ESSAY_AFTER })).toBe(0);
+    const essay = essayStage(none, 4);
+    expect(essay.map((s) => s.kind)).toEqual(["essay"]);
+    expect(essay[0].notes[0].level).toBe(4);
   });
 
   it("brings back missed notes first, then new ones, then ones already 优, never the same note twice", () => {
@@ -100,9 +129,8 @@ describe("快手改 and the report card", () => {
     expect(report([{ kind: "find", stamps: ["加油"] }], 2).line).toContain("幸好有你");
   });
 
-  it("names the next stage on the button", () => {
-    expect(nextStageLabel({ kind: "quick", notes: [] })).toContain("快手改");
-    expect(nextStageLabel({ kind: "essay", notes: [] })).toContain("作文");
-    expect(nextStageLabel(undefined)).toContain("成绩单");
+  it("团团 says what's next between stages", () => {
+    expect(nextStageLine({ kind: "quick", notes: [] })).toContain("快手改");
+    expect(nextStageLine({ kind: "essay", notes: [] })).toContain("作文");
   });
 });

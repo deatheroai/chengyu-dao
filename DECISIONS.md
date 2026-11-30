@@ -57,6 +57,20 @@ None open right now.
      is a possible later step, and would need its own decision since it
      touches what the site root shows.
 
+- **2026-11-30 — 火眼金睛: shorter sessions.** Your call: too many
+  stages, she lost patience before the end. This replaces the session
+  shape of 2026-11-26 (📝 ⚡ 📝 ⚡ 📒):
+  1. **A session is 📝 ⚡ 🏅** (about 4–5 minutes), ending on ⚡, her
+     favourite part.
+  2. **No stops between stages:** the stamp shows, 团团 says what's
+     next, and it starts by itself. All stamps are on the 🏅 card.
+  3. **再来一轮 ⚡** on the 🏅 card, for when she wants more.
+  4. **团团's 作文 moved to the home screen** as a 📒 challenge, opened
+     after 3 sessions.
+  5. **默写 only on the home screen**, not on the end or report cards.
+  6. **The funny reveal is 团团's line**, with the choices right under
+     it (no separate reveal box or "应该写成哪一个字？" label).
+
 - **2026-11-29 — New game: 心情星际巡逻队 (feelings-star.html).** Your
   calls while trying the prototype:
   1. **Chinese 好词好句, not English words:** feeling words to catch

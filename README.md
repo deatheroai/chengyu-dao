@@ -138,9 +138,9 @@ added characters count. The two pages link to each other and share
 
 火眼金睛: 团团 wrote notes, postcards and 作文 in everyday Singapore
 settings and got some characters wrong. The child taps a character she
-thinks is wrong, sees a funny reveal of what 团团 actually wrote (游永 →
-永远在游，停不下来！), and picks the right character from its family
-(晴/睛/清/情/请). A wrong tap uses one of 3 drops of red ink; running out
+thinks is wrong; 团团 says the funny reveal of what he actually wrote
+(游永 → 永远在游，停不下来！) and the right character's family is right
+under it to pick from (晴/睛/清/情/请). A wrong tap uses one of 3 drops of red ink; running out
 is never game over, 团团 just circles what's left. 🔍 提示 never costs
 ink. Each note ends with a stamp (优 / 良 / 加油). The first note is
 easy and uses no ink.
@@ -148,7 +148,7 @@ easy and uses no ink.
 Fixing a mistake unlocks its family's 🃏 字族卡 (`cards.ts`); the home
 screen shows the collection. Words 团团 corrected in her story-builder
 sentences come back as ⚡ sentences, her own sentence with the old
-mistake put back (`own.ts`): one opens the first ⚡ round. Notes she
+mistake put back (`own.ts`): one opens the ⚡ round. Notes she
 missed something in come back before new ones.
 
 Writing is kept short (`src/sharp-eyes/writing.ts`): only harder
@@ -156,17 +156,19 @@ characters (9+ strokes) are ever written, at most twice. The first time
 she fixes one, she teaches 团团 to write it (he watches the strokes,
 then she writes it alone). It comes back once more in a ✍️ 默写 at least
 3 minutes later, shown in its sentence with a blank and the pinyin
-over it. 默写 is offered on the end card, the report card or the home
-screen when some are due. Simple characters like 场 are only picked.
+over it. 默写 is offered on the home screen when some are due. Simple characters like 场 are only picked.
 Writing every character in a note with no wrong stroke earns a ✍️ 金笔.
 
-A session (`src/sharp-eyes/session.ts`) is 📝 ⚡ 📝 ⚡ 📒: a note where
-she's told how many mistakes there are, a ⚡ 快手改 round (four
-one-sentence fixes, 20 seconds each for ⚡; running over only loses the
-⚡), another note and ⚡ round, then 团团's 作文 where she isn't told,
-a 🏅 report card and 默写. Her fastest 快手改 sentence per level is kept
-as a 🏆 record to beat. She can stop after
-any note. She plays at P3 until she has 优 on 60% of its notes, then P4,
+A session (`src/sharp-eyes/session.ts`) is short, 📝 ⚡ 🏅 (about 4–5
+minutes): a note where she's told how many mistakes there are, then a ⚡
+快手改 round (four one-sentence fixes, 20 seconds each for ⚡; running
+over only loses the ⚡), then the 🏅 report card. There is no button
+between stages: the stamp shows, 团团 says what's next, and it starts.
+The report card offers 再来一轮 ⚡ (four other sentences) for days she
+wants more. Her fastest 快手改 sentence per level is kept as a 🏆
+record to beat. 团团's 作文 (she isn't told how many mistakes) is a 📒
+challenge on the home screen, opened after 3 sessions.
+She plays at P3 until she has 优 on 60% of its notes, then P4,
 then P5; the home screen shows how many more 优 she needs.
 `?level=4` starts a P4 session.
 
