@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { clearProgress, emptyProgress, loadProgress, markSeen, mistakesOf, recordGame, saveProgress } from "./progress";
-import { BANK, pickSession } from "./words";
+import { BANK, pickSession, MISSIONS } from "./words";
 
 const KEY = "chengyu-dao:feelings-star:v1";
 
@@ -18,6 +18,19 @@ describe("saving progress", () => {
     expect(loadProgress()).toEqual(p);
     clearProgress();
     expect(loadProgress()).toEqual(emptyProgress());
+  });
+
+  it("keeps each mission's progress apart, and the first mission keeps its old save", () => {
+    const feel = markSeen(emptyProgress(), ["悲伤"]);
+    const food = markSeen(emptyProgress(), ["香喷喷", "毛茸茸"]);
+    saveProgress(feel, "feelings");
+    saveProgress(food, "food");
+    expect(JSON.parse(localStorage.getItem(KEY)!).seen).toEqual(["悲伤"]);
+    expect(loadProgress("feelings")).toEqual(feel);
+    expect(loadProgress("food")).toEqual(food);
+    clearProgress("food");
+    expect(loadProgress("food")).toEqual(emptyProgress());
+    expect(loadProgress("feelings")).toEqual(feel);
   });
 
   it("reads broken or odd data as a fresh start or cleans it", () => {
@@ -50,7 +63,7 @@ describe("recordGame", () => {
 describe("tricky words come back", () => {
   it("once every word is seen, the most-missed words are dealt first", () => {
     const all = new Set(BANK.map((w) => w.t));
-    const s = pickSession(false, all, Math.random, { 七窍生烟: 4, 悲伤: 2, 白雪皑皑: 3 });
+    const s = pickSession(MISSIONS.feelings, false, all, Math.random, { 七窍生烟: 4, 悲伤: 2, 白雪皑皑: 3 });
     const terms = s.map((w) => w.t);
     expect(terms).toContain("七窍生烟");
     expect(terms).toContain("悲伤");

@@ -29,6 +29,7 @@ const WORD_FIXES = {
   长得: ["zhǎng", null],
   花儿: [null, "er"],
   鸟儿: [null, "er"],
+  舒服: [null, "fu"],
 };
 
 function convert(html) {

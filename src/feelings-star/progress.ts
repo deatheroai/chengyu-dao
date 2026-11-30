@@ -1,18 +1,19 @@
 import { isTestMode } from "../story-builder/library";
+import type { MissionId } from "./words";
 
 /**
  * What 心情星际巡逻队 remembers between visits, in this browser only:
  * which words the child has been dealt, the best score, how many games,
  * and per word how often it was caught, let slip past, or (for a scenery
- * word) flown into by mistake. `?test` keeps a separate save, as on the
- * other pages.
+ * word) flown into by mistake. Each mission keeps its own save; `?test`
+ * keeps a separate save, as on the other pages.
  */
 export interface WordStats {
-  /** Feeling word caught. */
+  /** Word to catch (feeling / food word) caught. */
   caught: number;
-  /** Feeling word that fell past the ship. */
+  /** Word to catch that fell past the ship. */
   missed: number;
-  /** Scenery word flown into (mistaken for a feeling word). */
+  /** Word to dodge (scenery / animal word) flown into by mistake. */
   hit: number;
 }
 
@@ -30,8 +31,12 @@ export interface GameResult {
   oops: string[];
 }
 
-const KEY = "chengyu-dao:feelings-star:v1";
-const progressKey = () => (isTestMode() ? `${KEY}:test` : KEY);
+/** The first mission keeps the key it had before missions existed, so earlier progress carries over. */
+const KEYS: Record<MissionId, string> = {
+  feelings: "chengyu-dao:feelings-star:v1",
+  food: "chengyu-dao:feelings-star:food:v1",
+};
+const progressKey = (m: MissionId) => (isTestMode() ? `${KEYS[m]}:test` : KEYS[m]);
 
 export const emptyProgress = (): Progress => ({ seen: [], best: 0, plays: 0, words: {} });
 
@@ -63,26 +68,26 @@ function storage(): Storage | undefined {
 }
 
 /** Saved progress; bad or missing data reads as a fresh start. */
-export function loadProgress(): Progress {
+export function loadProgress(m: MissionId = "feelings"): Progress {
   try {
-    const raw = storage()?.getItem(progressKey());
+    const raw = storage()?.getItem(progressKey(m));
     return raw ? clean(JSON.parse(raw)) : emptyProgress();
   } catch {
     return emptyProgress();
   }
 }
 
-export function saveProgress(p: Progress): void {
+export function saveProgress(p: Progress, m: MissionId = "feelings"): void {
   try {
-    storage()?.setItem(progressKey(), JSON.stringify(p));
+    storage()?.setItem(progressKey(m), JSON.stringify(p));
   } catch {
     /* storage full or blocked: the game still plays, it just won't remember */
   }
 }
 
-export function clearProgress(): void {
+export function clearProgress(m: MissionId = "feelings"): void {
   try {
-    storage()?.removeItem(progressKey());
+    storage()?.removeItem(progressKey(m));
   } catch {
     /* nothing to clear */
   }
@@ -107,7 +112,7 @@ export function recordGame(p: Progress, r: GameResult): { progress: Progress; ne
   return { progress: { ...p, plays: p.plays + 1, best: Math.max(p.best, r.score), words }, newBest };
 }
 
-/** How often each word tripped the child up (missed feeling words + scenery words flown into). */
+/** How often each word tripped the child up (missed words to catch + words to dodge flown into). */
 export function mistakesOf(p: Progress): Record<string, number> {
   return Object.fromEntries(Object.entries(p.words).map(([t, w]) => [t, w.missed + w.hit]));
 }

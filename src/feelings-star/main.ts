@@ -1,11 +1,12 @@
 /**
- * 心情星际巡逻队 (feelings-star.html): learn ten 好词 on animated cards
- * (pinyin, 意思, 好句, optional English), then fly a ship that catches
- * feeling words and dodges scenery words and bombs, with power-ups.
+ * 心情星际巡逻队 (feelings-star.html): pick a mission, learn today's 好词
+ * on animated cards (pinyin, 意思, 好句, optional English), then fly a
+ * ship that catches one kind of word (feeling / food words) and dodges
+ * the other (scenery / animal words) and bombs, with power-ups.
  * Word data and pure helpers live in words.ts; pictures in pictures.ts.
  */
 import "./style.css";
-import { BANK, EN, PY, pickSession, rubyText, shuffle, termRuby, type Word } from "./words";
+import { EN, MISSIONS, PY, missionBank, pickSession, rubyText, termRuby, type Mission, type MissionId, type Word } from "./words";
 import { HEART_D, PICS } from "./pictures";
 import { clearProgress, emptyProgress, loadProgress, markSeen, mistakesOf, recordGame, saveProgress } from "./progress";
 
@@ -30,26 +31,50 @@ interface Battle {
 const FX_KINDS: FxKind[] = ['shield', 'magnet', 'double', 'laser', 'slow'];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let progress = loadProgress();
+/* ================= Missions ================= */
+const MISSION_KEY = 'chengyu-dao:feelings-star:mission';
+function startMission(): MissionId {
+  const asked = new URLSearchParams(location.search).get('mission');
+  if (asked && asked in MISSIONS) return asked as MissionId;
+  try { const m = localStorage.getItem(MISSION_KEY); if (m && m in MISSIONS) return m as MissionId; } catch (e) {}
+  return 'feelings';
+}
+let M: Mission = MISSIONS[startMission()];
+/** Colour role of a word in the current mission: 'feel' = catch it (pink), 'scene' = dodge it (teal). */
+const role = (w: Word) => (w.kind === M.catchKind ? 'feel' : 'scene');
+
+let progress = loadProgress(M.id);
 let SESSION: Word[] = [];
-/** Deals 10 words (the first set on a first visit, unseen or tricky words after that) and remembers them. */
+/** Deals 13 words (the first set on a first visit, unseen or tricky words after that) and remembers them. */
 function makeSession(first: boolean) {
-  SESSION = pickSession(first, new Set(progress.seen), Math.random, mistakesOf(progress));
+  SESSION = pickSession(M, first, new Set(progress.seen), Math.random, mistakesOf(progress));
   progress = markSeen(progress, SESSION.map(w => w.t));
-  saveProgress(progress);
-  $('todayChips').innerHTML = SESSION.map(w => `<span class="chip ${w.kind}">${w.t}</span>`).join('');
+  saveProgress(progress, M.id);
+  $('todayChips').innerHTML = SESSION.map(w => `<span class="chip ${role(w)}">${w.t}</span>`).join('');
   renderRecord();
 }
+/** Switches mission: its own words, progress and intro text. */
+function setMission(id: MissionId) {
+  M = MISSIONS[id];
+  try { localStorage.setItem(MISSION_KEY, id); } catch (e) {}
+  document.querySelectorAll<HTMLButtonElement>('#missions button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === id)));
+  $('lede').innerHTML = M.lede;
+  $('game').setAttribute('aria-label', `战场：左右移动飞船，接住${M.catchName}，躲开${M.dodgeName}和炸弹。`);
+  progress = loadProgress(M.id);
+  makeSession(progress.seen.length === 0);
+}
+$('missions').innerHTML = Object.values(MISSIONS).map(m => `<button type="button" data-m="${m.id}" aria-pressed="false">${m.name}</button>`).join('');
+document.querySelectorAll<HTMLButtonElement>('#missions button').forEach(b => { b.onclick = () => { if (b.dataset.m !== M.id) setMission(b.dataset.m as MissionId); }; });
 /** The 已认识 / 最高分 line on the intro screen, with its two-step 清除记录. */
 function renderRecord() {
   const box = $('record');
   box.hidden = progress.plays === 0 && progress.seen.length <= SESSION.length;
-  $('recordText').textContent = `已认识 ${progress.seen.length} / ${BANK.length} 个好词 · 玩了 ${progress.plays} 次 · 最高分 ${progress.best}`;
+  $('recordText').textContent = `已认识 ${progress.seen.length} / ${missionBank(M).length} 个好词 · 玩了 ${progress.plays} 次 · 最高分 ${progress.best}`;
   $('clearAsk').hidden = false; $('clearConfirm').hidden = true;
 }
 $('clearAsk').onclick = () => { $('clearAsk').hidden = true; $('clearConfirm').hidden = false; };
 $('clearNo').onclick = () => renderRecord();
-$('clearYes').onclick = () => { clearProgress(); progress = emptyProgress(); makeSession(true); };
+$('clearYes').onclick = () => { clearProgress(M.id); progress = emptyProgress(); makeSession(true); };
 
 /* ================= Sound & speech ================= */
 let audio: AudioContext | null = null;
@@ -80,10 +105,10 @@ function renderLearn() {
   const w = SESSION[learnIdx];
   $('learnLabel').textContent = `今天的好词 ${learnIdx + 1} / ${SESSION.length}`;
   const card = $('learnCard');
-  card.className = 'card ' + w.kind;
+  card.className = 'card ' + role(w);
   card.innerHTML =
     `<svg class="pic" viewBox="0 0 200 150" role="img" aria-label="${w.t}的图画">${PICS[w.pic]()}</svg>` +
-    `<span class="chip ${w.kind}">${w.kind === 'feel' ? '心情词 · 接住它' : '景色词 · 躲开它'}</span>` +
+    `<span class="chip ${role(w)}">${role(w) === 'feel' ? `${M.catchName} · 接住它` : `${M.dodgeName} · 躲开它`}</span>` +
     `<div class="head"><div class="term">${termRuby(w)}</div>` +
     (canSpeak ? `<button class="say" id="sayBtn" aria-label="听一听"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>` : '') +
     `</div>` +
@@ -98,7 +123,7 @@ function renderLearn() {
     $('enBtn').setAttribute('aria-expanded', String(open));
   };
   if (canSpeak) $('sayBtn').onclick = () => say(w.t + '。' + w.line.replace(/<[^>]+>/g, ''));
-  $('learnDots').innerHTML = SESSION.map((d, i) => `<i class="${d.kind}${i < learnIdx ? ' done' : ''}${i === learnIdx ? ' on' : ''}"></i>`).join('');
+  $('learnDots').innerHTML = SESSION.map((d, i) => `<i class="${role(d)}${i < learnIdx ? ' done' : ''}${i === learnIdx ? ' on' : ''}"></i>`).join('');
   $('learnBack').style.visibility = learnIdx === 0 ? 'hidden' : 'visible';
   $('learnNext').textContent = learnIdx === SESSION.length - 1 ? '进入战场！' : '下一个';
 }
@@ -231,11 +256,11 @@ let FEEL_POOL: string[] = [], SCENE_POOL: string[] = [];
 
 function buildLegend() {
   const rows: [cls: string, kind: string, name: string, tip: string][] = [
-    ['catch', 'feel', '心情词', '接住！+10 分'],
-    ['avoid', 'scene', '景色词', '躲开！会被击中'],
+    ['catch', 'feel', M.catchName, '接住！+10 分'],
+    ['avoid', 'scene', M.dodgeName, '躲开！会被击中'],
     ['avoid', 'bomb', '炸弹', '躲开！会爆炸'],
     ['catch', 'coin', '星星币', '+5 分'],
-    ...(Object.keys(POWERS) as PowerKind[]).map((k): [string, string, string, string] => ['power', k, POWERS[k].name, POWERS[k].tip]),
+    ...(Object.keys(POWERS) as PowerKind[]).map((k): [string, string, string, string] => ['power', k, POWERS[k].name, POWERS[k].tip.replace('心情词', M.catchName).replace('景色词', M.dodgeName)]),
   ];
   $('legend').innerHTML = rows.map(([cls, kind, name, tip], i) => `<div class="${cls}"><canvas data-i="${i}" width="80" height="80"></canvas><p><b${kind in POWERS ? ` style="color:${POWERS[kind as PowerKind].color}"` : ''}>${name}</b><span>${tip}</span></p></div>`).join('');
   $('legend').querySelectorAll('canvas').forEach(cv => {
@@ -245,7 +270,7 @@ function buildLegend() {
       c.beginPath(); c.roundRect ? c.roundRect(2, 10, 36, 20, 10) : c.rect(2, 10, 36, 20);
       c.fillStyle = '#1c2258'; c.fill(); c.strokeStyle = '#ffd166'; c.lineWidth = 1.5; c.stroke();
       c.fillStyle = kind === 'feel' ? '#ff8fa3' : '#63d3bf'; c.font = `11px ${ZH_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(kind === 'feel' ? '悲伤' : '山水', 20, 20.5);
+      c.fillText(kind === 'feel' ? M.sample[0] : M.sample[1], 20, 20.5);
     } else if (kind === 'bomb') drawBomb(c, 20, 21, 15, 0.3);
     else if (kind === 'coin') drawCoin(c, 20, 20, 14, 0);
     else drawOrb(c, kind as PowerKind, 20, 20, 15, 0, false);
@@ -254,14 +279,13 @@ function buildLegend() {
 
 function goBattle() {
   show('battle');
-  FEEL_POOL = SESSION.filter(w => w.kind === 'feel').map(w => w.t);
-  const sessScene = SESSION.filter(w => w.kind === 'scene').map(w => w.t);
-  const extra = shuffle(BANK.filter(w => w.kind === 'scene' && !sessScene.includes(w.t))).slice(0, 3).map(w => w.t);
-  SCENE_POOL = [...sessScene, ...extra];
+  // only words taught on today's cards fall in the battle
+  FEEL_POOL = SESSION.filter(w => w.kind === M.catchKind).map(w => w.t);
+  SCENE_POOL = SESSION.filter(w => w.kind === M.dodgeKind).map(w => w.t);
   prepBattle();
   // make sure the Chinese display font is ready for the canvas
   if (document.fonts && document.fonts.load) {
-    const txt = [...FEEL_POOL, ...SCENE_POOL, ...Object.values(POWERS).map(p => p.name), '这是景色词炸弹护盾挡住了连击超级心情爆棚'].join('');
+    const txt = [...FEEL_POOL, ...SCENE_POOL, ...Object.values(POWERS).map(p => p.name), '这是炸弹护盾挡住了连击超级心情爆棚' + M.catchName + M.dodgeName + M.sample.join('')].join('');
     document.fonts.load(`20px "ZCOOL KuaiLe"`, txt).catch(() => {});
   }
 }
@@ -450,7 +474,7 @@ function update(dt: number) {
         if (B.combo === 5 || B.combo === 10) { floatText(W / 2, H * 0.4, `连击 ×${mult()}！`, '#ffd166', 1.4); arp([784, 988, 1175, 1568], 60); }
         else { beep(784, 0.08, 'triangle'); setTimeout(() => beep(1046, 0.1, 'triangle'), 60); }
       } else if (it.type === 'scene') {
-        B.oops.push(it.text); hurt(cx, shipT, '这是景色词！', false);
+        B.oops.push(it.text); hurt(cx, shipT, `这是${M.dodgeName}！`, false);
       } else if (it.type === 'bomb') {
         B.bombs++; hurt(cx, shipT, '炸弹！', true);
       } else if (it.type === 'coin') {
@@ -560,7 +584,7 @@ function endBattle() {
   const nStars = B.lives <= 0 ? 1 : acc >= 0.85 && bad <= 1 ? 3 : 2;
   const saved = recordGame(progress, { score: B.score, caught: B.caught, missed: B.missed, oops: B.oops });
   progress = saved.progress;
-  saveProgress(progress);
+  saveProgress(progress, M.id);
   $('resTitle').textContent = saved.newBest ? '新纪录！' : B.lives <= 0 ? '护盾用完了！再接再厉' : '任务完成！';
   $('resStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${i < nStars ? '#ffd166' : '#2e3680'}"/></svg>`).join('');
   $('resScore').textContent = String(B.score);
@@ -568,9 +592,9 @@ function endBattle() {
   const count = (a: string[]) => { const m = new Map<string, number>(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m]; };
   const chips = (a: string[], cls: string) => count(a).map(([x, n]) => `<span class="chip ${cls}">${x}${n > 1 ? ` ×${n}` : ''}</span>`).join('');
   let html = '';
-  if (B.caught.length) html += `<div><h3 style="color:var(--feel)">接住的心情词（${B.caught.length}）</h3><div class="chips">${chips(B.caught, 'feel')}</div></div>`;
-  if (B.oops.length) html += `<div><h3 style="color:var(--scene)">哎呀，这些是景色词</h3><div class="chips">${chips(B.oops, 'scene')}</div><p class="why">景色词描写我们看到的风景，心情词描写我们心里的感觉。</p></div>`;
-  if (B.missed.length) html += `<div><h3>溜走的心情词</h3><div class="chips">${chips(B.missed, 'feel')}</div></div>`;
+  if (B.caught.length) html += `<div><h3 style="color:var(--feel)">接住的${M.catchName}（${B.caught.length}）</h3><div class="chips">${chips(B.caught, 'feel')}</div></div>`;
+  if (B.oops.length) html += `<div><h3 style="color:var(--scene)">哎呀，这些是${M.dodgeName}</h3><div class="chips">${chips(B.oops, 'scene')}</div><p class="why">${M.why}</p></div>`;
+  if (B.missed.length) html += `<div><h3>溜走的${M.catchName}</h3><div class="chips">${chips(B.missed, 'feel')}</div></div>`;
   $('resList').innerHTML = html;
   arp([660, 880, 1320], 120);
   setTimeout(() => show('results'), 500);
@@ -604,7 +628,7 @@ function pick<T>(a: T[]): T { return a[Math.floor(Math.random() * a.length)]; }
 
 addEventListener('resize', () => { sizeStars(); if (!$('battle').hidden) sizeGame(); });
 // a returning child gets new (or tricky) words straight away
-makeSession(progress.seen.length === 0);
+setMission(M.id);
 sizeStars();
 let last = performance.now();
 function frame(now: number) {

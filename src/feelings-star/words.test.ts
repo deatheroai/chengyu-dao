@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANK, EN, FIRST_SET, PY, SESSION_FEEL, SESSION_SCENE, pickSession, rubyText, termRuby } from "./words";
+import { BANK, EN, MISSIONS, PY, SESSION_CATCH, SESSION_DODGE, missionBank, pickSession, rubyText, termRuby } from "./words";
 import { PICS } from "./pictures";
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, "");
@@ -14,11 +14,12 @@ function rng(seed: number): () => number {
 }
 
 describe("word bank", () => {
-  it("has enough feeling and scenery words for a session, with no duplicates", () => {
-    const feel = BANK.filter((w) => w.kind === "feel");
-    const scene = BANK.filter((w) => w.kind === "scene");
-    expect(feel.length).toBeGreaterThanOrEqual(SESSION_FEEL);
-    expect(scene.length).toBeGreaterThanOrEqual(SESSION_SCENE);
+  it.each(Object.values(MISSIONS).map((m) => [m.name, m] as const))("%s has enough words to catch and dodge for a session", (_, m) => {
+    expect(BANK.filter((w) => w.kind === m.catchKind).length).toBeGreaterThanOrEqual(SESSION_CATCH);
+    expect(BANK.filter((w) => w.kind === m.dodgeKind).length).toBeGreaterThanOrEqual(SESSION_DODGE);
+  });
+
+  it("has no duplicate words", () => {
     expect(new Set(BANK.map((w) => w.t)).size).toBe(BANK.length);
   });
 
@@ -59,24 +60,32 @@ describe("word bank", () => {
   });
 });
 
-describe("pickSession", () => {
-  it("starts with the first set, feeling and scenery words interleaved", () => {
-    const s = pickSession(true, new Set());
-    expect(s.map((w) => w.t).sort()).toEqual([...FIRST_SET].sort());
-    expect(s.map((w) => (w.kind === "feel" ? "F" : "S")).join("")).toBe("FFSFFSFFSF");
+describe.each(Object.values(MISSIONS).map((m) => [m.name, m] as const))("pickSession (%s)", (_, m) => {
+  const shape = (ws: { kind: string }[]) => ws.map((w) => (w.kind === m.catchKind ? "C" : "D")).join("");
+
+  it("starts with the first set, words to catch and dodge interleaved", () => {
+    expect(m.firstSet.every((t) => missionBank(m).some((w) => w.t === t)), "first set uses the mission's own words").toBe(true);
+    const s = pickSession(m, true, new Set());
+    expect(s.map((w) => w.t).sort()).toEqual([...m.firstSet].sort());
+    expect(shape(s)).toBe("CDCDCCDCDCDCD");
   });
 
-  it("deals 7 feeling and 3 scenery words, unseen ones first", () => {
-    const seen = new Set(FIRST_SET);
-    const s = pickSession(false, seen, rng(7));
-    expect(s.filter((w) => w.kind === "feel")).toHaveLength(SESSION_FEEL);
-    expect(s.filter((w) => w.kind === "scene")).toHaveLength(SESSION_SCENE);
-    expect(s.some((w) => seen.has(w.t))).toBe(false);
+  it("deals 7 words to catch and 6 to dodge, unseen ones first", () => {
+    const seen = new Set(m.firstSet);
+    const s = pickSession(m, false, seen, rng(7));
+    expect(shape(s)).toBe("CDCDCCDCDCDCD");
+    for (const kind of [m.catchKind, m.dodgeKind]) {
+      const unseen = BANK.filter((w) => w.kind === kind && !seen.has(w.t)).map((w) => w.t);
+      const dealt = s.filter((w) => w.kind === kind).map((w) => w.t);
+      // every unseen word is dealt before any seen one
+      if (unseen.length >= dealt.length) expect(dealt.every((t) => !seen.has(t))).toBe(true);
+      else expect(dealt).toEqual(expect.arrayContaining(unseen));
+    }
   });
 
   it("falls back to seen words once every word has been seen", () => {
-    const s = pickSession(false, new Set(BANK.map((w) => w.t)), rng(3));
-    expect(s).toHaveLength(SESSION_FEEL + SESSION_SCENE);
+    const s = pickSession(m, false, new Set(BANK.map((w) => w.t)), rng(3));
+    expect(s).toHaveLength(SESSION_CATCH + SESSION_DODGE);
   });
 });
 
