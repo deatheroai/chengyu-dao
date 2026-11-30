@@ -41,6 +41,14 @@ None open right now.
 
 ## Resolved
 
+- **2026-11-30 — 心情星际巡逻队: every battle word is taught first.**
+  You noticed words in the battle that weren't on the cards: the battle
+  added 3 random extra scenery words to dodge. Those are now dealt as
+  cards too, so a session is **13 cards (7 feeling + 6 scenery)**
+  instead of ten, and the battle uses only today's cards. This replaces
+  "Ten words per session" (2026-11-29, point 1). The first session adds
+  万里无云, 繁星点点 and 春暖花开.
+
 - **2026-11-30 — 心情星际巡逻队: three follow-up questions.** Your call,
   on the recommendations:
   1. **一 and 不 keep their original tones** (yī, bù) in the pinyin over

@@ -63,15 +63,19 @@ describe("pickSession", () => {
   it("starts with the first set, feeling and scenery words interleaved", () => {
     const s = pickSession(true, new Set());
     expect(s.map((w) => w.t).sort()).toEqual([...FIRST_SET].sort());
-    expect(s.map((w) => (w.kind === "feel" ? "F" : "S")).join("")).toBe("FFSFFSFFSF");
+    expect(s.map((w) => (w.kind === "feel" ? "F" : "S")).join("")).toBe("FSFSFFSFSFSFS");
   });
 
-  it("deals 7 feeling and 3 scenery words, unseen ones first", () => {
+  it("deals 7 feeling and 6 scenery words, unseen ones first", () => {
     const seen = new Set(FIRST_SET);
     const s = pickSession(false, seen, rng(7));
     expect(s.filter((w) => w.kind === "feel")).toHaveLength(SESSION_FEEL);
     expect(s.filter((w) => w.kind === "scene")).toHaveLength(SESSION_SCENE);
-    expect(s.some((w) => seen.has(w.t))).toBe(false);
+    expect(s.filter((w) => w.kind === "feel").some((w) => seen.has(w.t))).toBe(false);
+    // every scenery word not yet seen is dealt before any seen one
+    const unseenScene = BANK.filter((w) => w.kind === "scene" && !seen.has(w.t)).map((w) => w.t);
+    const dealtScene = s.filter((w) => w.kind === "scene").map((w) => w.t);
+    expect(dealtScene).toEqual(expect.arrayContaining(unseenScene));
   });
 
   it("falls back to seen words once every word has been seen", () => {

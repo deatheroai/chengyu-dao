@@ -388,6 +388,10 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       dealt, plays, best score and per-word caught/missed/hit counts in
       `localStorage`. Return visits deal unseen words, then tricky ones;
       新纪录！ on a new best; 清除记录 on the intro.
+- [x] `done` — **Only taught words in the battle (2026-11-30).** The
+      3 extra scenery decoys are now dealt as cards: 13 cards per
+      session (7 feeling + 6 scenery), and the battle's word pools are
+      exactly today's cards.
 
 ## Chinese Idiom Discovery Game
 

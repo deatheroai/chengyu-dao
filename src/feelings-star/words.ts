@@ -82,12 +82,16 @@ export const EN: Record<string, [string, string]> = {
 const byT: Record<string, Word> = Object.fromEntries(BANK.map((w) => [w.t, w]));
 
 /** The first session always uses these (includes the parent's own examples 乐陶陶, 悲伤, 七窍生烟). */
-export const FIRST_SET = ["乐陶陶", "悲伤", "七窍生烟", "心花怒放", "提心吊胆", "垂头丧气", "手舞足蹈", "鸟语花香", "波光粼粼", "白雪皑皑"];
+export const FIRST_SET = ["乐陶陶", "悲伤", "七窍生烟", "心花怒放", "提心吊胆", "垂头丧气", "手舞足蹈", "鸟语花香", "波光粼粼", "白雪皑皑", "万里无云", "繁星点点", "春暖花开"];
 
-/** Feeling and scenery words per session, and their order (F = feeling, S = scenery). */
+/**
+ * Feeling and scenery words per session, and their order (F = feeling,
+ * S = scenery). The battle uses exactly these words, so every word that
+ * falls in the battle has been taught on a card first.
+ */
 export const SESSION_FEEL = 7;
-export const SESSION_SCENE = 3;
-const ORDER = "FFSFFSFFSF";
+export const SESSION_SCENE = 6;
+const ORDER = "FSFSFFSFSFSFS";
 
 export function shuffle<T>(a: T[], rng: () => number = Math.random): T[] {
   for (let i = a.length - 1; i > 0; i--) {
@@ -98,7 +102,7 @@ export function shuffle<T>(a: T[], rng: () => number = Math.random): T[] {
 }
 
 /**
- * Picks one session's 10 words, feeling and scenery words interleaved.
+ * Picks one session's 13 words, feeling and scenery words interleaved.
  * The first session is FIRST_SET; later ones prefer words not in `seen`,
  * then seen words the child found tricky (most `mistakes` first).
  */

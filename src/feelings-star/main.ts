@@ -5,7 +5,7 @@
  * Word data and pure helpers live in words.ts; pictures in pictures.ts.
  */
 import "./style.css";
-import { BANK, EN, PY, pickSession, rubyText, shuffle, termRuby, type Word } from "./words";
+import { BANK, EN, PY, pickSession, rubyText, termRuby, type Word } from "./words";
 import { HEART_D, PICS } from "./pictures";
 import { clearProgress, emptyProgress, loadProgress, markSeen, mistakesOf, recordGame, saveProgress } from "./progress";
 
@@ -32,7 +32,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let progress = loadProgress();
 let SESSION: Word[] = [];
-/** Deals 10 words (the first set on a first visit, unseen or tricky words after that) and remembers them. */
+/** Deals 13 words (the first set on a first visit, unseen or tricky words after that) and remembers them. */
 function makeSession(first: boolean) {
   SESSION = pickSession(first, new Set(progress.seen), Math.random, mistakesOf(progress));
   progress = markSeen(progress, SESSION.map(w => w.t));
@@ -255,9 +255,8 @@ function buildLegend() {
 function goBattle() {
   show('battle');
   FEEL_POOL = SESSION.filter(w => w.kind === 'feel').map(w => w.t);
-  const sessScene = SESSION.filter(w => w.kind === 'scene').map(w => w.t);
-  const extra = shuffle(BANK.filter(w => w.kind === 'scene' && !sessScene.includes(w.t))).slice(0, 3).map(w => w.t);
-  SCENE_POOL = [...sessScene, ...extra];
+  // only words taught on today's cards fall in the battle
+  SCENE_POOL = SESSION.filter(w => w.kind === 'scene').map(w => w.t);
   prepBattle();
   // make sure the Chinese display font is ready for the canvas
   if (document.fonts && document.fonts.load) {
