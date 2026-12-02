@@ -402,7 +402,7 @@ lands with its tests.
       most one slip, 良 slips on at most half the gaps, 加油 more.
       Tests also check there's no 的/地/得 outside the gaps, and no 地
       in front of a word that can be a thing (学习, 笑, 叫…).
-- [ ] `todo` — **2. The page: ⚡ 分篮子, with help to get started.**
+- [x] `done` — **2. The page: ⚡ 分篮子, with help to get started (2026-12-02).**
       Phrases slide in one at a time; she taps a basket. A wrong basket
       shows a red arrow to the deciding word ("爬 is an action → 地")
       and the phrase comes back at the end, so every round ends all
@@ -413,25 +413,40 @@ lands with its tests.
       4 phrases, P3 的/地 only, untimed. The home screen says
       "只玩一篮？". `?level=4` for a grown-up; `?test` keeps a separate
       save.
-- [ ] `todo` — **3. 📝 团团的日记.** A short note with every 的/地/得
+- [x] `done` — **3. 📝 团团的日记 (2026-12-02).** A short note with every 的/地/得
       blank; she fills each gap by tapping 的 / 地 / 得, with the same
       🔍 hints. 🔊 reads the note, saying "de" for each gap. A stamp per
       note (优 / 良 / 加油, as in 火眼金睛; hints never lower it).
-- [ ] `todo` — **4. Session + 🏅 report card + levels.** A session is
+- [x] `done` — **4. Session + 🏅 report card + levels (2026-12-02).** A session is
       ⚡ 📝 🏅 with no button between stages (short from the start, as
       火眼金睛 learned on 2026-11-30), 再来一轮 ⚡ on the 🏅 card. The
       report card shows how she did on 的, 地 and 得 separately, ⚡ time
       against her best, and how close the next level is. The weakest of
       the three comes up more often next session. Levels open in turn
       (P3 → P4 → P5) on mostly-right rounds; a grown-up can pick any.
-- [ ] `todo` — **5. 📒 团团的作文 challenge.** On the home screen after
+- [x] `done` — **5. 📒 团团的作文 challenge (2026-12-02).** On the home screen after
       3 sessions: 团团 filled in every 的/地/得 and some are wrong. She
       taps the wrong ones (count not told, 改好了 when done); marking a
       right one costs a drop of red ink, then she picks the right
       character.
-- [ ] `todo` — **6. Links + e2e + README.** Link from the other pages'
+      Built (steps 2–5): `de-di-de.html`, `src/de-di-de/main.ts`,
+      `session.ts` (`planRound`: last round's misses first, 3 more of
+      her weakest kind, at least one of each kind; `afterRound`; levels
+      open after `UNLOCK_GOOD` = 3 rounds with at most one slip; P3
+      adds 得 after `P3_DE_AFTER` = 2 rounds), `progress.ts`. The clock
+      pauses while a wrong basket is explained (知道了 → resumes). The
+      starter never counts towards a level or a 🏆 time. 作文 🔍: first
+      the sentence with a wrong “de”, then the “de” itself; while
+      fixing, the rule card. A grown-up can open `?level=4` or
+      `?note=<id>`.
+- [x] `done` — **6. Links + e2e + README (2026-12-02).** Link from the other pages'
       homes; `e2e/de-di-de.spec.ts` (starter round, a wrong basket
       coming back, hints, a note, the report card); README section.
+- [ ] `todo` — **Check the content with a grown-up.** All 120
+      phrases and 30 notes in `src/de-di-de/content.ts` were written
+      here, not taken from her school's materials. Look for any gap
+      that could take two answers, and for how her school explains 得
+      after a feeling word (高兴得…).
 - [ ] `todo` — **Later: try it with the child.** Is the ⚡ pace right?
       Does the picture rule (📦🏃📏) stick, or does she guess? Does she
       want a name other than 的地得分篮子?

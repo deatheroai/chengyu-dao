@@ -848,6 +848,7 @@ function init(): void {
     $("saved-hint").textContent = "故事已经放进“测试故事书”里了。";
     $<HTMLAnchorElement>("link-grower").href = "/sentence-grower.html?test";
     $<HTMLAnchorElement>("link-eyes").href = "/sharp-eyes.html?test";
+    $<HTMLAnchorElement>("link-dedide").href = "/de-di-de.html?test";
     document.title = `🧪 ${document.title}`;
   }
   $("btn-pinyin").addEventListener("click", () => {

@@ -182,6 +182,34 @@ data. Progress (the best stamp per note) is kept on the device only;
 `?test` keeps a separate copy. `?level=4` or `?note=p5-garden` opens a
 level or a note directly.
 
+
+## Sort 的/地/得 (`de-di-de.html`)
+
+的地得分篮子: 团团's “de” are all mixed up and the child sorts them
+into three baskets, using one rule: look at the word next to the gap.
+的 + a thing 📦, 地 + an action 🏃, an action (or feeling) + 得 + how it
+went 📏. There is no handwriting: every answer is a tap. Every gap reads
+"de" in pinyin and 🔊, so neither gives the answer away.
+
+A session (`src/de-di-de/session.ts`) is ⚡ 📝 🏅: a ⚡ 分篮子 round of 8
+short phrases against the clock (🏆 fastest time per level; a wrong
+basket pauses the clock while 团团 explains and sends the phrase to the
+back, so every round ends all right), then one 📝 diary note with every
+“de” blank, then the 🏅 report card split by 的 / 地 / 得. Her weakest
+kind and last round's misses come up more next round. The first round
+is 4 untimed 的/地 phrases; P3 adds 得 after 2 rounds. 3 rounds with at
+most one slip open the next level (P3 → P4 → P5); the baskets show
+📦🏃📏 at P3 only, and 🔍 提示's last step brings them back. 团团's 📒
+作文 (he filled the “de” and some are wrong; tap them, red ink for right
+ones, 改好了 when done) opens on the home screen after 3 sessions.
+`?level=4` plays P4; `?note=p4-hawker` opens one note.
+
+Content is hand-written in `src/de-di-de/content.ts` (40 phrases, 8
+diary notes and 2 作文 per level), with markup that records each gap's
+deciding word (`{地:爬}`, `跑{得:跑}`, `{的:<我}`). `content.test.ts`
+checks every deciding word is next to its gap, there's no other 的/地/得
+in the text, and hint steps 1–2 never contain the answer.
+
 ## Feelings Star Patrol (`feelings-star.html`)
 
 心情星际巡逻队: learn ten 好词 that describe feelings (乐陶陶, 七窍生烟…)

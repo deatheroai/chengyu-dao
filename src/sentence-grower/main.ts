@@ -606,6 +606,7 @@ function init(): void {
     $("saved-hint").textContent = "句子已经放进“测试句子本”里了。";
     $<HTMLAnchorElement>("link-story").href = "/story-builder.html?test";
     $<HTMLAnchorElement>("link-eyes").href = "/sharp-eyes.html?test";
+    $<HTMLAnchorElement>("link-dedide").href = "/de-di-de.html?test";
     document.title = `🧪 ${document.title}`;
   }
   $("btn-pinyin").addEventListener("click", () => {
