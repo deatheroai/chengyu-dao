@@ -367,7 +367,7 @@ and reusing 团团, 🔊 and pinyin. No handwriting anywhere: every answer
 is a tap on 的 / 地 / 得. Built in pieces, top to bottom; each piece
 lands with its tests.
 
-- [ ] `todo` — **1. Content + core logic.** `phrases.ts`: about 40
+- [x] `done` — **1. Content + core logic (2026-12-02).** `phrases.ts`: about 40
       short basket phrases per level ("慢慢__爬", "团团__肚子",
       "睡__像猪"). `notes.ts`: 8 diary notes and 2 作文 per level, silly
       panda-life-in-Singapore sentences (团团偷偷地吃了邻居的榴莲, 他笑得
@@ -390,6 +390,18 @@ lands with its tests.
       (1. 看看后面/前面的词: the deciding word lights up; 2. 它是东西还是
       动作？; 3. the rule card with its picture). Hints never cost
       anything.
+      Built: `content.ts` holds it all (40 phrases per level, 8 diary
+      notes and 2 作文 per level, 3–7 gaps a note). Markup: `{地:爬}`
+      (the word after is written only in the braces), `跑{得:跑}` (the
+      word before is in the text), `{的:<我}` (的 ending a sentence),
+      `{地:吃:的}` (团团 wrote 的). `parse.ts` (cells, gaps, deciding
+      words; pinyin and 🔊 read every gap as "de"), `rules.ts` (rule
+      card, why-line, 🔍 steps; steps 1–2 never contain the answer),
+      `basket.ts` (⚡ round), `note.ts` (📝 fill in order; 📒 tap the
+      wrong ones, red ink, 改好了), `lines.ts`. Diary stamps: 优 at
+      most one slip, 良 slips on at most half the gaps, 加油 more.
+      Tests also check there's no 的/地/得 outside the gaps, and no 地
+      in front of a word that can be a thing (学习, 笑, 叫…).
 - [ ] `todo` — **2. The page: ⚡ 分篮子, with help to get started.**
       Phrases slide in one at a time; she taps a basket. A wrong basket
       shows a red arrow to the deciding word ("爬 is an action → 地")
