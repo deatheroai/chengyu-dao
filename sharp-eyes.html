@@ -35,6 +35,7 @@
         </button>
         <p class="level-badge" id="home-level"></p>
         <div class="actions center">
+          <button class="btn" id="btn-home-essay" type="button" hidden>📒 团团的作文</button>
           <button class="btn" id="btn-home-dictate" type="button" hidden>✍️ 默写</button>
           <button class="btn" id="btn-cards" type="button">🃏 我的字族卡</button>
         </div>
@@ -70,9 +71,7 @@
         </div>
 
         <div class="turn-card fix-card" id="fix" hidden>
-          <p class="oops" id="oops"></p>
-          <p class="turn-label" id="fix-ask"></p>
-          <div class="fix-choices" id="fix-choices"></div>
+          <div class="fix-choices" id="fix-choices" role="group" aria-label="应该写成哪一个字？"></div>
         </div>
 
         <!-- Teach 团团 the right character -->
@@ -99,9 +98,8 @@
           <p class="end-line" id="end-line"></p>
           <p class="hint" id="end-missed" hidden></p>
           <p class="end-pens" id="end-pens" hidden></p>
-          <div class="actions center">
+          <div class="actions center" id="end-actions">
             <button class="btn" id="btn-end-home" type="button">回首页</button>
-            <button class="btn" id="btn-dictate" type="button" hidden>✍️ 默写</button>
             <button class="btn btn-primary" id="btn-next" type="button">再来一张 📝</button>
           </div>
         </div>
@@ -128,7 +126,7 @@
           <p class="level-badge" id="report-level"></p>
           <div class="actions center">
             <button class="btn" id="btn-report-home" type="button">回首页</button>
-            <button class="btn btn-primary" id="btn-report-dictate" type="button">✍️ 默写</button>
+            <button class="btn btn-primary" id="btn-report-more" type="button">再来一轮 ⚡</button>
           </div>
         </div>
       </section>

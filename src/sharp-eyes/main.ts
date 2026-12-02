@@ -9,14 +9,18 @@ import { cardCount, cardList, cardName, withCard } from "./cards";
 import { nextSlip, slipNote, slipsFromLibrary, withOwnSeen } from "./own";
 import { FAMILIES } from "./families";
 import {
+  ESSAY_AFTER,
   QUICK_SECONDS,
   currentLevel,
   fastest,
   isFast,
   roundSeconds,
   withTime,
-  nextStageLabel,
+  essayIn,
+  essayStage,
+  nextStageLine,
   planSession,
+  quickRound,
   report,
   toNextLevel,
   type Stage,
@@ -26,7 +30,6 @@ import type { Level } from "./families";
 import type { Stamp } from "./round";
 import { LEVELS } from "./families";
 import {
-  askFix,
   firstOfDay,
   fixedLine,
   hintLine,
@@ -112,6 +115,8 @@ let play: Play | undefined;
 
 /** The session being played (none when a single note was opened by ?note=). */
 interface Run {
+  /** A session (📝 ⚡), 再来一轮 ⚡, or 团团's 作文 from the home screen. */
+  kind: "session" | "more" | "essay";
   level: Level;
   stages: Stage[];
   /** Stage index, and the sentence within a 快手改 stage. */
@@ -157,6 +162,11 @@ function renderHome(): void {
   $("home-count").textContent = `已经改了 ${done} 张，${best} 个“优”，${pens} 支✍️金笔` + (later ? `。还有 ${later} 个字过一会儿再默写。` : "");
   $("btn-home-dictate").hidden = due === 0;
   $("btn-home-dictate").textContent = `✍️ 团团想考你 ${Math.min(due, DICTATION_MAX)} 个字（默写）`;
+  const essayBtn = $("btn-home-essay") as HTMLButtonElement;
+  const wait = essayIn(progress);
+  essayBtn.hidden = essayStage(progress, level).length === 0;
+  essayBtn.disabled = wait > 0;
+  essayBtn.textContent = wait ? `📒 团团的作文（再玩 ${wait} 轮就打开）` : "📒 挑战团团的作文";
   show("home");
 }
 
@@ -225,15 +235,38 @@ function toast(text: string): void {
 
 function startSession(level?: Level): void {
   const lv = level ?? currentLevel(progress);
-  run = { level: lv, stages: planSession(progress, lv), si: 0, qi: 0, results: [], quickStamps: [], quickFast: 0, levelAtStart: currentLevel(progress) };
-  // One of her own story-builder slips opens the first ⚡ round.
+  startRun("session", lv, planSession(progress, lv));
+  // One of her own story-builder slips opens the ⚡ round.
   const slip = nextSlip(progress, slipsFromLibrary(loadLibrary()));
-  const quick = run.stages.find((st) => st.kind === "quick");
+  const quick = run?.stages.find((st) => st.kind === "quick");
   if (slip && quick) {
     quick.notes = [slipNote(slip, lv), ...quick.notes.slice(0, quick.notes.length - 1)];
     progress = withOwnSeen(progress, slip.id);
     saveProgress(progress);
   }
+  playStage();
+}
+
+function startRun(kind: Run["kind"], level: Level, stages: Stage[]): void {
+  run = { kind, level, stages, si: 0, qi: 0, results: [], quickStamps: [], quickFast: 0, levelAtStart: currentLevel(progress) };
+}
+
+/** 再来一轮 ⚡ from the report card: other sentences than the ones just played. */
+function startMore(): void {
+  const lv = run?.level ?? currentLevel(progress);
+  const played = run?.stages.flatMap((st) => st.notes.map((n) => n.id)) ?? [];
+  const stages = quickRound(progress, lv, played);
+  startRun("more", lv, stages.length ? stages : quickRound(progress, lv));
+  playStage();
+}
+
+/** 📒 团团的作文 on its own, from the home screen. */
+function startEssay(): void {
+  if (essayIn(progress) > 0) return;
+  const lv = currentLevel(progress);
+  const stages = essayStage(progress, lv);
+  if (!stages.length) return;
+  startRun("essay", lv, stages);
   playStage();
 }
 
@@ -250,6 +283,9 @@ function playStage(): void {
   }
   startNote(stage.notes[stage.kind === "quick" ? run.qi : 0]);
 }
+
+/** How long the stamp shows before the next stage starts by itself. */
+const STAGE_PAUSE = 2200;
 
 const STAGE_ICON = { find: "📝", quick: "⚡", essay: "📒" } as const;
 
@@ -341,6 +377,8 @@ function showReport(): void {
   if (!r) return;
   stopQuickTimer();
   renderStrip();
+  if (r.kind === "session") progress = { ...progress, sessions: (progress.sessions ?? 0) + 1 };
+  saveProgress(progress);
   const before = progress.bestSession ?? 0;
   const rep = report(r.results, before);
   if (rep.best > before) {
@@ -374,19 +412,15 @@ function showReport(): void {
   $("report-line").textContent = rep.line;
   const now = currentLevel(progress);
   $("report-level").textContent = now > r.levelAtStart ? `🎉 升级了！下次是 P${now} 的字！` : levelLine(now);
-  const toWrite = Math.min(DICTATION_MAX, dueNow(progress, Date.now()).length);
-  $("btn-report-dictate").hidden = toWrite === 0;
-  const later = waiting(progress, Date.now());
-  if (!toWrite && later) $("report-line").textContent += ` 刚写过的 ${later} 个字，过几分钟团团再考你。`;
-  $("btn-report-dictate").textContent = `✍️ 默写 ${toWrite} 个字`;
+  if (r.kind === "session" && essayIn(progress) === 0 && (progress.sessions ?? 0) === ESSAY_AFTER) {
+    $("report-level").textContent += " · 📒 团团的作文打开了！在首页挑战它吧！";
+  }
   show("report");
   if (rep.beatBest || rep.best === rep.total) burst($("report-sum"));
 }
 
 function nextAfterNote(): void {
-  if (!run) return startSession();
-  run.si++;
-  playStage();
+  startSession();
 }
 
 // ---------- the note ----------
@@ -562,9 +596,8 @@ function onTap(cell: number): void {
     const day = firstFindToday(progress);
     progress = day.progress;
     saveProgress(progress);
-    say(day.first ? firstOfDay : praise(pl.s.found.length), "🙀");
     if (day.first) burst(el);
-    openFix(pl, result.mistake);
+    openFix(pl, result.mistake, day.first ? firstOfDay : praise(pl.s.found.length));
   } else if (result.kind === "wrong") {
     el?.classList.add("ok");
     renderInk(pl);
@@ -574,12 +607,12 @@ function onTap(cell: number): void {
   renderDots(pl);
 }
 
-function openFix(pl: Play, mistake: number): void {
+/** The funny reveal is 团团's line, with the choices right under it: one thing to read, then pick. */
+function openFix(pl: Play, mistake: number, cheer: string): void {
   pl.fixing = mistake;
   const m = pl.p.mistakes[mistake];
-  const oops = $("oops");
-  oops.replaceChildren(m.oops, speakButton(m.oops.replace(/[\p{Extended_Pictographic}‍️]/gu, "")));
-  $("fix-ask").textContent = askFix;
+  say(`${cheer}${m.oops}`, "🙀");
+  $("tuan-line").append(speakButton(m.oops.replace(/[\p{Extended_Pictographic}‍️]/gu, "")));
   const box = $("fix-choices");
   box.replaceChildren();
   for (const c of choices(pl.p, mistake)) {
@@ -759,14 +792,23 @@ function endNote(pl: Play): void {
       stampEl.className = `stamp stamp-${stampEl.textContent === "优" ? "best" : stampEl.textContent === "良" ? "good" : "try"}`;
     } else r.results.push({ kind: pl.p.note.kind, stamps: [st], pen });
   }
-  $("btn-next").textContent = run ? nextStageLabel(run.stages[run.si + 1]) : "再来一张 📝";
-  const toWrite = Math.min(DICTATION_MAX, dueNow(progress, Date.now()).length);
-  $("btn-dictate").hidden = toWrite === 0;
-  $("btn-dictate").textContent = `✍️ 默写 ${toWrite} 个字`;
   $("play-actions").hidden = true;
   $("end").hidden = false;
-  say(st === "加油" ? "没关系，团团也常常写错！" : "谢谢你！🎉", st === "加油" ? "🐼" : "🥳");
+  // In a run there is no button between stages: the stamp shows for a
+  // moment, 团团 says what's next, and it starts (or the 🏅 card opens).
+  $("end-actions").hidden = run !== undefined;
+  const next = run?.stages[run.si + 1];
+  const thanks = st === "加油" ? "没关系，团团也常常写错！" : "谢谢你！🎉";
+  say(next ? `${thanks} ${nextStageLine(next)}` : run ? `${thanks} 来看看成绩单 🏅` : thanks, st === "加油" ? "🐼" : "🥳");
   if (st === "优") burst(stampEl);
+  if (run) {
+    const r = run;
+    setTimeout(() => {
+      if (run !== r || play !== pl) return;
+      r.si++;
+      playStage();
+    }, STAGE_PAUSE + (missed.length ? 1200 : 0));
+  }
   $("end").scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 }
 
@@ -922,7 +964,6 @@ function init(): void {
     writePad.again(written);
   });
   $("btn-write-next").addEventListener("click", writeNext);
-  $("btn-dictate").addEventListener("click", startDictation);
   $("btn-dict-show").addEventListener("click", dictShow);
   $("btn-dict-next").addEventListener("click", dictNext);
   $("btn-dict-home").addEventListener("click", renderHome);
@@ -930,7 +971,8 @@ function init(): void {
   $("btn-start").addEventListener("click", () => startSession());
   $("btn-next").addEventListener("click", nextAfterNote);
   $("btn-report-home").addEventListener("click", renderHome);
-  $("btn-report-dictate").addEventListener("click", startDictation);
+  $("btn-report-more").addEventListener("click", startMore);
+  $("btn-home-essay").addEventListener("click", startEssay);
   $("btn-home-dictate").addEventListener("click", startDictation);
   $("btn-cards").addEventListener("click", renderCards);
   $("btn-end-home").addEventListener("click", renderHome);

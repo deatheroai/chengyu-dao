@@ -335,6 +335,15 @@ lands with its tests.
 - [x] `done` — **6. Links + e2e + README.** Done along the way: links
       from both other pages, `e2e/sharp-eyes.spec.ts` (20 tests), README
       section.
+- [x] `done` — **7. Shorter sessions (2026-11-30).** She lost patience
+      before the end of 📝 ⚡ 📝 ⚡ 📒. A session is now 📝 ⚡ 🏅 with no
+      button between stages; 再来一轮 ⚡ on the 🏅 card; 团团's 作文 is
+      a 📒 challenge on the home screen after 3 sessions (`sessions` in
+      progress); 默写 only on the home screen. The funny reveal is now
+      团团's line, with the choices right under it.
+- [ ] `todo` — **Try the shorter session with her.** Does she finish it
+      now? Does she tap 再来一轮 ⚡? Does she open the 📒 作文 when it
+      unlocks, or does it need a nudge?
 - [ ] `todo` — **Later: try it with the child.** Is 3 ink drops right
       (does she freeze, or tap everything)? Are the funny reveals funny?
       Does writing a new family slow the game too much?

@@ -164,7 +164,7 @@
 }
 
 .paper .speak-btn,
-.oops .speak-btn {
+.tuan-bubble .speak-btn {
   position: static;
 }
 
@@ -282,16 +282,7 @@ body.no-pinyin .note-text {
   border-color: var(--red);
 }
 
-.oops {
-  margin: 0 0 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--red-soft);
-  font-size: 1.1rem;
-  line-height: 1.6;
-}
-
-.oops .speak-btn {
+.tuan-bubble .speak-btn {
   margin-left: 6px;
   padding: 0 4px;
 }

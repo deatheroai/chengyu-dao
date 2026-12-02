@@ -30,7 +30,7 @@ const PRAISE = [
 export const praise = (n: number): string => PRAISE[(n - 1) % PRAISE.length];
 
 /** Her first find of the day gets a bigger cheer. */
-export const firstOfDay = "今天的第一个错字！🎉 你一来，团团就不怕了！";
+export const firstOfDay = "今天的第一个错字！🎉";
 
 /** A tap on a character that was right. Never a telling-off. */
 export function wrongTapLine(free: boolean, ink: number): string {
@@ -38,8 +38,6 @@ export function wrongTapLine(free: boolean, ink: number): string {
   if (ink <= 0) return "哎呀，红笔没墨水了！没关系，我们一起看看还有哪几个。";
   return `这个字是对的哦～红笔还有 ${ink} 滴墨水，慢慢找。`;
 }
-
-export const askFix = "应该写成哪一个字？";
 
 /** A wrong pick: say what that character means, never "wrong". */
 export function wrongPickLine(char: string): string {

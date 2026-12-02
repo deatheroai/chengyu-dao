@@ -23,6 +23,8 @@ export interface Progress {
   ownSeen?: string[];
   /** 字族卡 unlocked: family ids (see cards.ts). */
   cards?: string[];
+  /** Sessions finished (report card reached); opens 团团's 作文. */
+  sessions?: number;
   /** Fastest 快手改 sentence per level, in seconds. */
   fastest?: Partial<Record<3 | 4 | 5, number>>;
 }
@@ -73,6 +75,7 @@ export function loadProgress(): Progress {
       if (typeof t === "number" && t > 0 && t < 3600) fast[l] = t;
     }
     if (Object.keys(fast).length) out.fastest = fast;
+    if (Number.isInteger(raw?.sessions) && (raw.sessions as number) > 0) out.sessions = raw.sessions;
     if (Number.isInteger(raw?.bestSession) && (raw.bestSession as number) > 0) out.bestSession = raw.bestSession;
     return out;
   } catch {
