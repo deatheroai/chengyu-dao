@@ -341,6 +341,16 @@ lands with its tests.
       a 📒 challenge on the home screen after 3 sessions (`sessions` in
       progress); 默写 only on the home screen. The funny reveal is now
       团团's line, with the choices right under it.
+- [x] `done` — **More P4 and P5 content (2026-12-02).** Each level
+      had 4 notes and 16 ⚡ sentences, so a session plus 再来一轮 used up
+      the new ones in a couple of days. Added 8 families (P4: 捡/检/险,
+      低/底, 像/象, 练/炼; P5: 须/需, 副/幅, 爆/暴, 详/祥), 4 notes per
+      level (P4: 小贩中心, 动物园, 钢琴老师, 地铁站; P5: 露营, 美术课,
+      国庆日烟花, 科学实验) and 17 ⚡ sentences per level, so P4 and P5
+      now have 8 notes and 33 sentences each. Pinyin checked sentence by
+      sentence; 坐在地上 read 地 as "de", so the pinyin helper now reads
+      地 after 在/到/了/的/从/往/向/把 as dì. P3 still has 3 notes and 16
+      sentences, and is next if she runs out there.
 - [ ] `todo` — **Try the shorter session with her.** Does she finish it
       now? Does she tap 再来一轮 ⚡? Does she open the 📒 作文 when it
       unlocks, or does it need a nudge?

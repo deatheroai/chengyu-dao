@@ -172,7 +172,7 @@ She plays at P3 until she has 优 on 60% of its notes, then P4,
 then P5; the home screen shows how many more 优 she needs.
 `?level=4` starts a P4 session.
 
-Content is in `src/sharp-eyes/`: `families.ts` (20 families of
+Content is in `src/sharp-eyes/`: `families.ts` (28 families of
 look-alike and sound-alike characters, P3–P5, each with meanings and a
 clue) and `notes.ts` (each mistake written `{wrong|right}` in the text,
 with one funny reveal per mistake). `content.test.ts` checks every note
