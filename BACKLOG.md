@@ -341,6 +341,16 @@ lands with its tests.
       a 📒 challenge on the home screen after 3 sessions (`sessions` in
       progress); 默写 only on the home screen. The funny reveal is now
       团团's line, with the choices right under it.
+- [x] `done` — **More P4 and P5 content (2026-12-02).** Each level
+      had 4 notes and 16 ⚡ sentences, so a session plus 再来一轮 used up
+      the new ones in a couple of days. Added 8 families (P4: 捡/检/险,
+      低/底, 像/象, 练/炼; P5: 须/需, 副/幅, 爆/暴, 详/祥), 4 notes per
+      level (P4: 小贩中心, 动物园, 钢琴老师, 地铁站; P5: 露营, 美术课,
+      国庆日烟花, 科学实验) and 17 ⚡ sentences per level, so P4 and P5
+      now have 8 notes and 33 sentences each. Pinyin checked sentence by
+      sentence; 坐在地上 read 地 as "de", so the pinyin helper now reads
+      地 after 在/到/了/的/从/往/向/把 as dì. P3 still has 3 notes and 16
+      sentences, and is next if she runs out there.
 - [ ] `todo` — **Try the shorter session with her.** Does she finish it
       now? Does she tap 再来一轮 ⚡? Does she open the 📒 作文 when it
       unlocks, or does it need a nudge?
@@ -493,6 +503,20 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       dealt, plays, best score and per-word caught/missed/hit counts in
       `localStorage`. Return visits deal unseen words, then tricky ones;
       新纪录！ on a new best; 清除记录 on the intro.
+- [x] `done` — **Second mission: 美食 vs 动物 (2026-11-30).** Mission
+      picker on the intro (`MISSIONS` in `words.ts`), 12 food + 12
+      animal words with pictures, per-mission saves in `progress.ts`.
+- [ ] `todo` — **Check the 美食 / 动物 words.** Drafted by Claude, not
+      from the school's lists. Food: 香喷喷, 热气腾腾, 酸甜可口,
+      色香味俱全, 美味可口, 脆生生, 甜丝丝, 外酥里嫩, 鲜美, 鲜嫩多汁,
+      金黄酥脆, 油而不腻. Animals: 毛茸茸, 摇头摆尾, 张牙舞爪,
+      展翅高飞, 憨态可掬, 膘肥体壮, 羽毛丰满, 毛色光亮, 鳞光闪闪,
+      尾巴蓬松, 爪子锋利, 威风凛凛. Swap any in `BANK`, then run
+      `npm run gen:feelings-pinyin` and give each new word a picture.
+- [x] `done` — **Only taught words in the battle (2026-11-30).** The
+      3 extra scenery decoys are now dealt as cards: 13 cards per
+      session (7 feeling + 6 scenery), and the battle's word pools are
+      exactly today's cards.
 
 ## Chinese Idiom Discovery Game
 
