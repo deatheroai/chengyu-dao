@@ -9,9 +9,9 @@ async function textOf(el: Locator): Promise<string> {
   });
 }
 
-test("learn ten words with pinyin and English, then launch the battle", async ({ page }) => {
+test("learn today's words with pinyin and English, then launch the battle", async ({ page }) => {
   await page.goto("/feelings-star.html");
-  await expect(page.locator("#todayChips .chip")).toHaveCount(10);
+  await expect(page.locator("#todayChips .chip")).toHaveCount(13);
 
   await page.getByRole("button", { name: "开始学习" }).click();
   const card = page.locator("#learnCard");
@@ -25,7 +25,7 @@ test("learn ten words with pinyin and English, then launch the battle", async ({
   await page.getByRole("button", { name: /收起英文/ }).click();
   await expect(card.locator(".enbox")).toBeHidden();
 
-  for (let i = 0; i < 9; i++) await page.locator("#learnNext").click();
+  for (let i = 0; i < 12; i++) await page.locator("#learnNext").click();
   await expect(page.locator("#learnNext")).toHaveText("进入战场！");
   await page.locator("#learnNext").click();
 
@@ -50,12 +50,47 @@ test("remembers words, plays and the best score after a reload, and can forget t
 
   await page.reload();
   const second = await page.locator("#todayChips .chip").allTextContents();
-  expect(second).toHaveLength(10);
-  expect(second.some((t) => first.includes(t)), "a return visit deals new words").toBe(false);
-  await expect(page.locator("#recordText")).toContainText("已认识 20 / 25 个好词 · 玩了 1 次");
+  expect(second).toHaveLength(13);
+  // a return visit deals new words: all 7 feeling words and the 4 unseen scenery words are new
+  expect(second.filter((t) => !first.includes(t)), "a return visit deals new words").toHaveLength(11);
+  await expect(page.locator("#recordText")).toContainText("已认识 24 / 25 个好词 · 玩了 1 次");
 
   await page.getByRole("button", { name: "清除记录" }).click();
   await page.getByRole("button", { name: "清除", exact: true }).click();
   await expect(page.locator("#record")).toBeHidden();
   expect(await page.locator("#todayChips .chip").allTextContents()).toEqual(first);
+});
+
+test("the 美食 vs 动物 mission teaches food and animal words, remembered apart from 心情 vs 景色", async ({ page }) => {
+  await page.goto("/feelings-star.html");
+  await expect(page.getByRole("button", { name: "心情 vs 景色" })).toHaveAttribute("aria-pressed", "true");
+  const feelings = await page.locator("#todayChips .chip").allTextContents();
+
+  await page.getByRole("button", { name: "美食 vs 动物" }).click();
+  await expect(page.getByRole("button", { name: "美食 vs 动物" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lede")).toContainText("美食");
+  const food = await page.locator("#todayChips .chip").allTextContents();
+  expect(food).toHaveLength(13);
+  expect(food).toContain("香喷喷");
+  expect(food).toContain("毛茸茸");
+  expect(food.some((t) => feelings.includes(t))).toBe(false);
+
+  await page.getByRole("button", { name: "开始学习" }).click();
+  const card = page.locator("#learnCard");
+  expect(await textOf(card.locator(".term"))).toBe("香喷喷");
+  await expect(card.locator(".chip")).toHaveText("美食词 · 接住它");
+  await page.locator("#learnNext").click();
+  await expect(card.locator(".chip")).toHaveText("动物词 · 躲开它");
+  for (let i = 0; i < 11; i++) await page.locator("#learnNext").click();
+  await page.locator("#learnNext").click();
+  await expect(page.locator("#legend")).toContainText("美食词");
+  await expect(page.locator("#legend")).toContainText("动物词");
+  await expect(page.locator("#legend")).toContainText("把美食词吸过来");
+
+  // the chosen mission is remembered, and each mission counts only its own words:
+  // back on 心情 vs 景色, the first set (13) plus the next deal (11 new) are known
+  await page.reload();
+  await expect(page.getByRole("button", { name: "美食 vs 动物" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "心情 vs 景色" }).click();
+  await expect(page.locator("#recordText")).toContainText("已认识 24 / 25 个好词");
 });
