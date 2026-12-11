@@ -442,11 +442,12 @@ lands with its tests.
 - [x] `done` — **6. Links + e2e + README (2026-12-02).** Link from the other pages'
       homes; `e2e/de-di-de.spec.ts` (starter round, a wrong basket
       coming back, hints, a note, the report card); README section.
-- [ ] `todo` — **Check the content with a grown-up.** All 120
-      phrases and 30 notes in `src/de-di-de/content.ts` were written
-      here, not taken from her school's materials. Look for any gap
-      that could take two answers, and for how her school explains 得
-      after a feeling word (高兴得…).
+- [x] `done` — **Check the content with a grown-up (2026-12-11).**
+      Read through together. Fixed: 牙刷得 (read as toothbrush) → 牙齿刷得;
+      惊讶地/得张大了嘴巴 (either works) → 惊讶地看着我; 一个接一个的哈欠
+      → 一阵又一阵的掌声. Kept, your call: 的 ending a sentence after an
+      adjective (这碗面是辣的, 结结巴巴的), 呼呼地睡着了, and 得 after a
+      feeling word at P5.
 - [ ] `todo` — **Later: try it with the child.** Is the ⚡ pace right?
       Does the picture rule (📦🏃📏) stick, or does she guess? Does she
       want a name other than 的地得分篮子?
