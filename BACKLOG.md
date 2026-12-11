@@ -412,11 +412,11 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       session (7 feeling + 6 scenery), and the battle's word pools are
       exactly today's cards.
 
-## 故事排排队 (put the jumbled story back in order) — designing
+## 故事排排队 (put the jumbled story back in order)
 
-Proposed 2026-12-11; open questions in `DECISIONS.md` (Pending). The
-working title, page name and every choice below can change until those
-are answered. Nothing is built yet.
+Designed with you on 2026-12-11 (see `DECISIONS.md`): new stories
+written for ordering, emoji scenes on the panels, comic-strip style
+(no exam-style round). Nothing is built yet.
 
 **Why:** 组句 (put word chunks into one sentence) and 排列句子 (number
 jumbled sentences into a paragraph) are standard P3–P4 exam formats.
@@ -466,7 +466,7 @@ those clues, not to guess and check.
   }
   interface Panel {
     text: string;
-    picture: string;       // see DECISIONS.md: emoji scene or image
+    picture: string;       // emoji scene, e.g. "🏫🎒🌧️"
     clues: Clue[];         // { word, kind: "time" | "connector" | "pronoun" }
   }
   interface ChunkSentence { chunks: string[]; alsoAccept?: number[][] }
