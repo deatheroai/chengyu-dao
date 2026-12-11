@@ -412,6 +412,110 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       session (7 feeling + 6 scenery), and the battle's word pools are
       exactly today's cards.
 
+## 故事排排队 (put the jumbled story back in order) — designing
+
+Proposed 2026-12-11; open questions in `DECISIONS.md` (Pending). The
+working title, page name and every choice below can change until those
+are answered. Nothing is built yet.
+
+**Why:** 组句 (put word chunks into one sentence) and 排列句子 (number
+jumbled sentences into a paragraph) are standard P3–P4 exam formats.
+What they practise is reading the clues that fix the order: time words
+(早上, 后来, 最后), connectors (先…然后, 因为…所以, 虽然…但是) and
+pronouns that point back (他 → 小明). The game should teach her to spot
+those clues, not to guess and check.
+
+### Design
+
+- **Page:** `story-order.html`, code in `src/story-order/`, same
+  pattern as the other games (plain DOM/CSS, touch-first, 团团 🐼 as the
+  guide, 🔊 via `speechSynthesis`, pinyin with `pinyin-pro` shown only
+  when she taps a word).
+- **One session (~5–8 min):**
+  1. **热身 · 组句:** 2 sentences cut into 3–5 *chunks* (never single
+     characters): 放学后 / 小明 / 在巴刹 / 买了一包 / 咖喱角. She taps
+     chunks into the slots. Where Chinese allows more than one order
+     (放学后，小明… / 小明放学后…), every natural order is accepted.
+  2. **主菜 · 排句:** 团团 dropped his comic strip. One story of 4–6
+     panels (a short sentence plus a picture each) is shuffled into a
+     tray; she taps a panel, then a slot, to place it (more reliable on
+     an iPad than dragging). The first panel starts locked in place on
+     the easiest level.
+  3. **检查:** a ✓ appears between every neighbouring pair already in
+     the right order, so a nearly-right strip gets credit for what's
+     right. For a wrong pair, 团团 reads the two panels in *her* order and
+     reacts ("咦？还没煮就吃完了？"), which shows why it's wrong. She can
+     try again any number of times; it is never game over.
+  4. **🔍 线索 (free, unlimited):** highlights the clue words on every
+     card in colour: time words in one colour, connectors in another,
+     pronouns in a third. It never moves a card for her.
+  5. **Finale:** the strip "plays" panel by panel while 团团 reads it all
+     aloud, then a stamp: 优 (right on the first 检查), 良 (2–3), 加油
+     (more). Connectors she placed correctly go into a 🃏 连接词卡
+     collection (like 火眼金睛's 字族卡), shown on the intro.
+- **Content shape** (`src/story-order/stories.ts`, a draft):
+
+  ```ts
+  interface OrderStory {
+    id: string;
+    title: string;
+    level: 1 | 2 | 3;      // 1: 4 panels, first locked; 3: 6, none locked
+    intro?: string;        // one line of setting, read aloud
+    panels: Panel[];       // in the right order
+    wrongReadings?: { first: number; then: number; line: string }[];
+  }
+  interface Panel {
+    text: string;
+    picture: string;       // see DECISIONS.md: emoji scene or image
+    clues: Clue[];         // { word, kind: "time" | "connector" | "pronoun" }
+  }
+  interface ChunkSentence { chunks: string[]; alsoAccept?: number[][] }
+  ```
+
+  A generic integrity test (like `stories.test.ts`) checks that every
+  clue word appears in its panel, panel texts are unique, every
+  `wrongReadings` index is real and not already in the right order,
+  and every `alsoAccept` order joins to a sentence using all the
+  chunks. It cannot check that a story has only one sensible order:
+  that's a read-aloud check by a grown-up when content is added.
+- **Wrong-order reactions:** written by hand for the likely wrong
+  swaps in each story; any other wrong pair gets a gentle generic line
+  ("这两格好像反了，找找时间词？") that points at 🔍. No AI in the first
+  version.
+- **Saving:** `localStorage` only, a new key
+  (`chengyu-dao:story-order:v1`): stories done, best stamp per story,
+  连接词卡 collected. No change to any other game's saves.
+
+### Build stages
+
+Each stage is shippable on its own; the order is the plan.
+
+- [ ] `todo` — **1. Content + logic.** `stories.ts` with 3 level-1
+      stories (Singapore everyday life) and 4 组句 sentences; `order.ts`
+      with shuffling (never the right order, never the same as last
+      time), the per-pair check, and chunk-order acceptance. Unit tests
+      plus the integrity test. No UI yet.
+- [ ] `todo` — **2. Playable 排句.** `story-order.html`: one story, tap to
+      place, 检查 with ✓ per pair, generic wrong-pair line, 🔊, stamp.
+      Added to `vite.config.ts` inputs and to the README; e2e smoke test
+      (finish a story with the right order).
+- [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
+      reactions for each story and the colour-coded clue hunt.
+- [ ] `todo` — **4. 热身 · 组句 round** before the story.
+- [ ] `todo` — **5. Comic-strip finale + 连接词卡 + saving.** The strip
+      plays with read-aloud; collection on the intro; progress kept on
+      the device; story picker for return visits.
+- [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels, fewer or
+      no locked panels; the game picks the next level from her stamps.
+- [ ] `todo` — **7. Variety rounds**, one per session, rotating:
+      *找不同* (one panel doesn't belong; she throws it out),
+      *补中间* (one blank panel; she picks, or writes, what happened),
+      *选结局* (two possible endings; no wrong answer, 团团 reacts).
+- [ ] `todo` — **8. Her own stories.** Offer stories from 一起编故事's
+      我的故事书 (the corrected lines, never the parent-written turn) as
+      jumbled strips. Clue words there are found automatically from a
+      word list, since nobody hand-writes them.
+
 ## Chinese Idiom Discovery Game
 
 - [x] `done` — **Fix: the "each jump costs HP..." e2e test assumed

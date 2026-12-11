@@ -10,7 +10,19 @@ these.
 
 ## Pending Decisions
 
-None open right now.
+- **故事排排队 (jumbled story game): four calls before building
+  (raised 2026-12-11).** Design and build stages are in `BACKLOG.md`.
+  1. **Stories:** write new short stories made for ordering (clear
+     clue words, one sensible order), or cut up the 7 story-writer
+     stories she already read? *Suggested: new ones first; the read
+     stories weren't written to have only one order.*
+  2. **Pictures on the panels:** emoji scenes (cheap, consistent with
+     the other games), real photos (like story-writer's), or text only?
+     *Suggested: emoji scenes.*
+  3. **Difficulty:** which level should it start at, and should it
+     follow the exam format closely (numbering 1–5 in boxes) or stay
+     comic-strip style?
+  4. **Name:** keep the working title 故事排排队, or another one?
 
 ## Needs Your Action (not decisions — steps only you can take)
 
