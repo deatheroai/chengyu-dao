@@ -41,6 +41,39 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-02 — New game: 的地得分篮子 (的/地/得 practice).** Designed
+  in chat; your call: go with the recommendations.
+  1. **A separate page,** `de-di-de.html` (code in `src/de-di-de/`),
+     built on 火眼金睛's patterns (rounds, stamps, report card, levels).
+     Working name 的地得分篮子; she can pick another name.
+  2. **One rule, shown as pictures:** 的 + a thing 📦, 地 + an action
+     🏃, an action + 得 + how it went 📏. Every hint points at the word
+     next to the gap that decides it.
+  3. **No handwriting at all:** every answer is a tap on 的 / 地 / 得.
+     The gap's pinyin and 🔊 are always "de", so they can't give the
+     answer away.
+  4. **⚡ 分篮子 is the main course:** short phrases against the clock,
+     with a combo streak and a 🏆 fastest time per level. A wrong basket
+     only brings the phrase back at the end of the round (no time
+     penalty).
+  5. **Short sessions from the start** (learned from 火眼金睛's
+     2026-11-30 change): ⚡ 📝 🏅, with 再来一轮 ⚡ on the report card.
+     团团's 作文 (find his wrong 的/地/得, count not told, red ink) is a
+     📒 challenge on the home screen after 3 sessions.
+  6. **Report card split by 的 / 地 / 得,** and the weakest one comes up
+     more often next session.
+  7. **Pictures on the baskets at P3; from P4 the baskets show only the
+     character,** and the last hint step brings the picture back.
+  8. **Levels P3–P5:** P3 的/地 first, then simple 得; P4 all three with
+     longer descriptions and two gaps in a sentence; P5 得 after
+     feelings, 的 at the end of a sentence, three or more gaps.
+  9. **Hand-written content only,** about 40 phrases, 8 notes and 2
+     作文 per level. Gaps that could take two answers (认真的/地学习)
+     are left out; tests check every gap's deciding word is next to it.
+  10. **Her own story-builder sentences come later,** not in the first
+     version: they may have gaps with two possible answers.
+  Plan in `BACKLOG.md`'s 的地得分篮子 section.
+
 - **2026-11-30 — 心情星际巡逻队: second mission, 美食 vs 动物.** Your
   calls:
   1. **Pick a mission on the intro:** 心情 vs 景色 or 美食 vs 动物. Each

@@ -357,19 +357,115 @@ lands with its tests.
 - [ ] `todo` — **Later: try it with the child.** Is 3 ink drops right
       (does she freeze, or tap everything)? Are the funny reveals funny?
       Does writing a new family slow the game too much?
-- [ ] `todo` — **Later: a separate 的/地/得 game.** Kept out of
-      火眼金睛 because it's grammar, not wrong characters: the child
-      decides which 的/地/得 goes in each gap from what comes next
-      (的 + thing, 地 + action, 得 after an action). Needs its own design
-      discussion first: idea is 团团 sorting words into three baskets,
-      then fixing 的/地/得 in his notes, P3–P5. Could later link to the
-      sentence grower's …的 / …地 hint words.
+- [x] `done` — **Later: a separate 的/地/得 game (designed 2026-12-02).**
+      Now its own game: see the 的地得分篮子 section below.
 - [ ] `todo` — **Later: detective variant.** The same notes framed as a
       detective case (clues, suspects), as a second mode if the 团团
       version works.
 - [ ] `todo` — **Later: AI-made notes.** Only once the hand-written
       notes prove the format; AI notes need checking for false alarms
       (蓝球 can be a blue ball).
+
+## 的地得分篮子 (的/地/得 practice)
+
+Designed 2026-12-02, see `DECISIONS.md`. 团团's 的/地/得 are all mixed
+up ("老师说我的 de 全乱了！") and the child sorts them out. One rule
+throughout: look at the word next to the gap. 的 + a thing 📦, 地 + an
+action 🏃, an action + 得 + how it went 📏. A separate page,
+`de-di-de.html` (code in `src/de-di-de/`), built on 火眼金睛's patterns
+and reusing 团团, 🔊 and pinyin. No handwriting anywhere: every answer
+is a tap on 的 / 地 / 得. Built in pieces, top to bottom; each piece
+lands with its tests.
+
+- [x] `done` — **1. Content + core logic (2026-12-02).** `phrases.ts`: about 40
+      short basket phrases per level ("慢慢__爬", "团团__肚子",
+      "睡__像猪"). `notes.ts`: 8 diary notes and 2 作文 per level, silly
+      panda-life-in-Singapore sentences (团团偷偷地吃了邻居的榴莲, 他笑得
+      从树上掉下来). Every gap records its answer and its deciding word
+      (the word after for 的/地, the word before for 得), so hints know
+      what to light up. 作文 gaps also record what 团团 wrote. Some
+      wrong answers get a funny reveal ("团团的跑？跑 can't go in a
+      box! 📦"); the rest use one line per answer type.
+      Levels: P3 的/地 first, then simple 得 (跑得快, 吃得很饱); P4 all
+      three, longer descriptions (又香又甜的, 一步一步地), two gaps in a
+      sentence; P5 得 after feelings (热得满头大汗, 高兴得跳起来), 的 at
+      the end of a sentence (这是我的), three or more gaps.
+      Generic integrity tests: each gap's deciding word is right next
+      to it on the correct side; any other 的/地/得 in the text is part
+      of a listed word (地方, 觉得, 记得, 目的…), never a stray particle;
+      the gap's pinyin is "de" (pinyin tools tend to give dì / dé);
+      no gap could take two answers (hand-checked; avoid 认真的/地学习
+      and friends). `round.ts`: answer, a wrong answer brings the item
+      back at the end of the round, combo streak, time, and 🔍 hints
+      (1. 看看后面/前面的词: the deciding word lights up; 2. 它是东西还是
+      动作？; 3. the rule card with its picture). Hints never cost
+      anything.
+      Built: `content.ts` holds it all (40 phrases per level, 8 diary
+      notes and 2 作文 per level, 3–7 gaps a note). Markup: `{地:爬}`
+      (the word after is written only in the braces), `跑{得:跑}` (the
+      word before is in the text), `{的:<我}` (的 ending a sentence),
+      `{地:吃:的}` (团团 wrote 的). `parse.ts` (cells, gaps, deciding
+      words; pinyin and 🔊 read every gap as "de"), `rules.ts` (rule
+      card, why-line, 🔍 steps; steps 1–2 never contain the answer),
+      `basket.ts` (⚡ round), `note.ts` (📝 fill in order; 📒 tap the
+      wrong ones, red ink, 改好了), `lines.ts`. Diary stamps: 优 at
+      most one slip, 良 slips on at most half the gaps, 加油 more.
+      Tests also check there's no 的/地/得 outside the gaps, and no 地
+      in front of a word that can be a thing (学习, 笑, 叫…).
+- [x] `done` — **2. The page: ⚡ 分篮子, with help to get started (2026-12-02).**
+      Phrases slide in one at a time; she taps a basket. A wrong basket
+      shows a red arrow to the deciding word ("爬 is an action → 地")
+      and the phrase comes back at the end, so every round ends all
+      right (no time penalty). 🏆 fastest time per level, shown beside
+      the counter and cheered when beaten. Baskets show 📦🏃📏 at P3;
+      from P4 only the character (hint 3 brings the picture back).
+      Help to get started: 团团 asks for help; the very first round is
+      4 phrases, P3 的/地 only, untimed. The home screen says
+      "只玩一篮？". `?level=4` for a grown-up; `?test` keeps a separate
+      save.
+- [x] `done` — **3. 📝 团团的日记 (2026-12-02).** A short note with every 的/地/得
+      blank; she fills each gap by tapping 的 / 地 / 得, with the same
+      🔍 hints. 🔊 reads the note, saying "de" for each gap. A stamp per
+      note (优 / 良 / 加油, as in 火眼金睛; hints never lower it).
+- [x] `done` — **4. Session + 🏅 report card + levels (2026-12-02).** A session is
+      ⚡ 📝 🏅 with no button between stages (short from the start, as
+      火眼金睛 learned on 2026-11-30), 再来一轮 ⚡ on the 🏅 card. The
+      report card shows how she did on 的, 地 and 得 separately, ⚡ time
+      against her best, and how close the next level is. The weakest of
+      the three comes up more often next session. Levels open in turn
+      (P3 → P4 → P5) on mostly-right rounds; a grown-up can pick any.
+- [x] `done` — **5. 📒 团团的作文 challenge (2026-12-02).** On the home screen after
+      3 sessions: 团团 filled in every 的/地/得 and some are wrong. She
+      taps the wrong ones (count not told, 改好了 when done); marking a
+      right one costs a drop of red ink, then she picks the right
+      character.
+      Built (steps 2–5): `de-di-de.html`, `src/de-di-de/main.ts`,
+      `session.ts` (`planRound`: last round's misses first, 3 more of
+      her weakest kind, at least one of each kind; `afterRound`; levels
+      open after `UNLOCK_GOOD` = 3 rounds with at most one slip; P3
+      adds 得 after `P3_DE_AFTER` = 2 rounds), `progress.ts`. The clock
+      pauses while a wrong basket is explained (知道了 → resumes). The
+      starter never counts towards a level or a 🏆 time. 作文 🔍: first
+      the sentence with a wrong “de”, then the “de” itself; while
+      fixing, the rule card. A grown-up can open `?level=4` or
+      `?note=<id>`.
+- [x] `done` — **6. Links + e2e + README (2026-12-02).** Link from the other pages'
+      homes; `e2e/de-di-de.spec.ts` (starter round, a wrong basket
+      coming back, hints, a note, the report card); README section.
+- [x] `done` — **Check the content with a grown-up (2026-12-11).**
+      Read through together. Fixed: 牙刷得 (read as toothbrush) → 牙齿刷得;
+      惊讶地/得张大了嘴巴 (either works) → 惊讶地看着我; 一个接一个的哈欠
+      → 一阵又一阵的掌声. Kept, your call: 的 ending a sentence after an
+      adjective (这碗面是辣的, 结结巴巴的), 呼呼地睡着了, and 得 after a
+      feeling word at P5.
+- [ ] `todo` — **Later: try it with the child.** Is the ⚡ pace right?
+      Does the picture rule (📦🏃📏) stick, or does she guess? Does she
+      want a name other than 的地得分篮子?
+- [ ] `todo` — **Later: her own sentences.** Her story-builder
+      sentences that use 的/地/得 come back as gaps ("团团学你写的句子！"),
+      only where the gap has one right answer.
+- [ ] `todo` — **Later: link to the sentence grower,** whose hint
+      words already use …的 / …地.
 
 ## Feelings Star Patrol (心情星际巡逻队)
 
