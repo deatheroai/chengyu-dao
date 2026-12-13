@@ -58,7 +58,9 @@ None open right now.
   unnatural (我和姐姐星期六下午在厨房里…): sentences with both teach
   the time first (星期六下午，我和姐姐在厨房里做蛋糕。), with plenty of
   them to practise, since it tripped us up too. For those sentences
-  only that order counts. Content fixes the same day: a vet clinic
+  only that order counts, except where who-then-time is just as
+  natural (外婆每天早上都在楼下打太极: accepted after you tried it).
+  Content fixes the same day: a vet clinic
   (兽医诊所) for the kitten, kites at 滨海堤坝, the bus to the zoo, no
   curry puffs at the market.
 

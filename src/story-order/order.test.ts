@@ -132,6 +132,15 @@ describe("chunks", () => {
   });
 });
 
+describe("time-first sentences", () => {
+  const find = (id: string) => chunkSentences.find((s) => s.id === id)!;
+  it("accept who-then-time only where it's listed", () => {
+    expect(chunkSolved(find("taichi"), [1, 0, 2, 3])).toBe(true);
+    expect(chunkSentenceText(find("taichi"), [1, 0, 2, 3])).toBe("外婆每天早上都在楼下打太极。");
+    expect(chunkSolved(find("baking"), [1, 0, 2, 3, 4])).toBe(false);
+  });
+});
+
 describe("chunk commas", () => {
   const find = (id: string) => chunkSentences.find((s) => s.id === id)!;
   it("go after commaAfter chunks, in every accepted order", () => {

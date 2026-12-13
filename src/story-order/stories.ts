@@ -74,7 +74,8 @@ export interface ChunkSentence {
   /** For 时间–人物–地点–事情 sentences: each chunk's role, so 🔍 can
    * show the pattern. The time comes first, then who, and the 事情 last;
    * an optional "how" chunk (一起) goes before or after the place, and
-   * `alsoAccept` lists the other spot. */
+   * `alsoAccept` lists the other spot. Where who-then-time sounds just
+   * as natural (外婆每天早上都…), `alsoAccept` can list that too. */
   roles?: ChunkRole[];
   picture: string;
 }
@@ -528,6 +529,8 @@ export const chunkSentences: ChunkSentence[] = [
     id: "taichi",
     chunks: ["每天早上", "外婆", "都在楼下", "打太极"],
     roles: W,
+    // 外婆每天早上都在楼下打太极 is natural too (a daily habit, with 都).
+    alsoAccept: [[1, 0, 2, 3]],
     level: 1,
     picture: "👵🌅🏢",
   },

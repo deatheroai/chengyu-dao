@@ -108,15 +108,22 @@ describe("story-order 组句 sentences", () => {
           expect(roles.length).toBe(s.chunks.length);
           for (const order of acceptedOrders(s)) {
             const inOrder = order.map((i) => roles[i]);
-            expect(inOrder.filter((r) => r !== "how")).toEqual(ROLE_ORDER);
-            expect(inOrder[0]).toBe("when");
-            expect(inOrder[1]).toBe("who");
+            // Time first, or (where it's natural) who then time.
+            const main = inOrder.filter((r) => r !== "how");
+            expect([ROLE_ORDER, ["who", "when", "where", "what"]]).toContainEqual(main);
+            expect(inOrder.slice(0, 2).sort()).toEqual(["when", "who"]);
           }
         });
-        it("accepts the how chunk on both sides of the place, else one order", () => {
-          const hows = roles.filter((r) => r === "how").length;
-          expect(hows).toBeLessThanOrEqual(1);
-          expect(acceptedOrders(s).length).toBe(hows + 1);
+        it("has the time first in the main answer, and at most one how chunk", () => {
+          expect(roles[0]).toBe("when");
+          expect(roles.filter((r) => r === "how").length).toBeLessThanOrEqual(1);
+        });
+
+        it("accepts the how chunk on both sides of the place", () => {
+          if (!roles.includes("how")) return;
+          const orders = acceptedOrders(s).map((o) => o.map((i) => roles[i]).join(","));
+          expect(orders).toContain("when,who,how,where,what");
+          expect(orders).toContain("when,who,where,how,what");
         });
       }
     });
