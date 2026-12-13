@@ -1,88 +1,63 @@
 /**
- * One play of a story strip, without any DOM: which panel is in which
- * slot, what's left in the tray, which empty slot the next tapped panel
- * goes to, and the result of the last 检查.
+ * One play of a story strip, without any DOM. The strip always holds
+ * every panel; she reorders it by dragging one panel to a new spot
+ * (`move`) or by tapping two panels to swap them (`tap`).
  */
 
-import { startTray, storyGaps, storySolved, type GapState, type Placement } from "./order";
-import { lockedPanels, type OrderStory } from "./stories";
+import { startOrder, storyGaps, storySolved, type GapState } from "./order";
+import type { OrderStory } from "./stories";
 
 export interface PlayState {
   story: OrderStory;
-  slots: Placement;
-  /** Loose panels, in the order they show in the tray. */
-  tray: number[];
-  /** The empty slot the next tapped panel goes into, or null when full. */
-  target: number | null;
+  /** The panel (index in the right order) in each slot. */
+  slots: number[];
+  /** The slot tapped first, waiting for a second tap to swap. */
+  selected: number | null;
   checks: number;
   /** The last 检查's gaps; null once anything has moved since. */
   gaps: GapState[] | null;
-  /** The shuffle this play started from, to avoid next time. */
+  /** The order this play started in, to avoid next time. */
   shuffle: number[];
-}
-
-function firstEmpty(slots: Placement, from = 0): number | null {
-  for (let k = 0; k < slots.length; k++) {
-    const i = (from + k) % slots.length;
-    if (slots[i] === null) return i;
-  }
-  return null;
 }
 
 export function newPlay(
   story: OrderStory,
   opts: { previous?: number[]; rand?: () => number } = {},
 ): PlayState {
-  const shuffle = startTray(story, opts);
-  const locked = new Set(lockedPanels(story));
-  const slots: Placement = story.panels.map((_, i) => (locked.has(i) ? i : null));
-  return {
-    story,
-    slots,
-    tray: shuffle.filter((i) => !locked.has(i)),
-    target: firstEmpty(slots),
-    checks: 0,
-    gaps: null,
-    shuffle,
-  };
+  const shuffle = startOrder(story, opts);
+  return { story, slots: [...shuffle], selected: null, checks: 0, gaps: null, shuffle };
 }
 
-export function isLocked(state: PlayState, slot: number): boolean {
-  return lockedPanels(state.story).includes(slot);
-}
-
-/** Put a tray panel into the target slot. */
-export function place(state: PlayState, panel: number): PlayState {
-  if (state.target === null || !state.tray.includes(panel)) return state;
+/** Drag the panel in slot `from` to slot `to`; the ones between shift. */
+export function move(state: PlayState, from: number, to: number): PlayState {
+  const n = state.slots.length;
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) {
+    return state.selected === null ? state : { ...state, selected: null };
+  }
   const slots = [...state.slots];
-  slots[state.target] = panel;
-  return {
-    ...state,
-    slots,
-    tray: state.tray.filter((p) => p !== panel),
-    target: firstEmpty(slots, state.target + 1),
-    gaps: null,
-  };
+  const [panel] = slots.splice(from, 1);
+  slots.splice(to, 0, panel);
+  return { ...state, slots, selected: null, gaps: null };
 }
 
-/** Tap a slot: a placed panel goes back to the tray, and that slot
- * becomes the target; an empty slot just becomes the target. */
-export function tapSlot(state: PlayState, slot: number): PlayState {
-  if (isLocked(state, slot)) return state;
-  const panel = state.slots[slot];
-  if (panel === null) return { ...state, target: slot };
+/** Tap a panel: the first tap selects it, a second tap on another
+ * panel swaps the two, a second tap on the same one lets go. */
+export function tap(state: PlayState, slot: number): PlayState {
+  if (slot < 0 || slot >= state.slots.length) return state;
+  if (state.selected === null) return { ...state, selected: slot };
+  if (state.selected === slot) return { ...state, selected: null };
   const slots = [...state.slots];
-  slots[slot] = null;
-  return { ...state, slots, tray: [...state.tray, panel], target: slot, gaps: null };
-}
-
-export function canCheck(state: PlayState): boolean {
-  return !state.slots.includes(null);
+  [slots[state.selected], slots[slot]] = [slots[slot], slots[state.selected]];
+  return { ...state, slots, selected: null, gaps: null };
 }
 
 export function check(state: PlayState): PlayState {
-  if (!canCheck(state)) return state;
-  return { ...state, checks: state.checks + 1, gaps: storyGaps(state.story, state.slots) };
+  return {
+    ...state,
+    selected: null,
+    checks: state.checks + 1,
+    gaps: storyGaps(state.story, state.slots),
+  };
 }
 
 export function solved(state: PlayState): boolean {
@@ -93,7 +68,7 @@ export function solved(state: PlayState): boolean {
 export function firstWrongPair(state: PlayState): [number, number] | null {
   const i = state.gaps?.indexOf("wrong") ?? -1;
   if (i < 0) return null;
-  return [state.slots[i] as number, state.slots[i + 1] as number];
+  return [state.slots[i], state.slots[i + 1]];
 }
 
 export function rightCount(state: PlayState): number {

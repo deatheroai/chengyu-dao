@@ -7,7 +7,7 @@
  */
 
 import type { ChunkSentence, OrderStory } from "./stories";
-import { acceptedOrders, lockedPanels } from "./stories";
+import { acceptedOrders } from "./stories";
 
 export type Placement = (number | null)[];
 export type GapState = "right" | "wrong" | "empty";
@@ -31,11 +31,17 @@ const same = (a: readonly number[], b: readonly number[]) =>
 /**
  * Shuffle `n` items, keeping `locked` indices where they are. The result
  * is never one of `avoid` (the right order(s), and last time's shuffle)
- * when any other order exists.
+ * and passes `ok` (if given) whenever such an order exists; failing
+ * that, it only avoids `avoid`.
  */
 export function shuffleOrder(
   n: number,
-  opts: { locked?: number[]; avoid?: number[][]; rand?: () => number } = {},
+  opts: {
+    locked?: number[];
+    avoid?: number[][];
+    ok?: (order: number[]) => boolean;
+    rand?: () => number;
+  } = {},
 ): number[] {
   const locked = new Set(opts.locked ?? []);
   const avoid = opts.avoid ?? [];
@@ -46,12 +52,14 @@ export function shuffleOrder(
     return [...Array(n).keys()].map((i) => (locked.has(i) ? i : moved[k++]));
   };
   const allowed = (order: number[]) => !avoid.some((a) => same(a, order));
+  const good = (order: number[]) => allowed(order) && (opts.ok?.(order) ?? true);
   for (let tries = 0; tries < 200; tries++) {
     const order = place(shuffleInPlace([...free], rand));
-    if (allowed(order)) return order;
+    if (good(order)) return order;
   }
-  // Tiny cases (or bad luck): take the first allowed order, if any.
-  return permutations(free).map(place).find(allowed) ?? place(free);
+  // Tiny cases (or bad luck): search every order (n is at most 6 here).
+  const all = permutations(free).map(place);
+  return all.find(good) ?? all.find(allowed) ?? place(free);
 }
 
 function permutations(xs: number[]): number[][] {
@@ -61,15 +69,22 @@ function permutations(xs: number[]): number[][] {
   );
 }
 
-/** The tray order a story starts with (locked panels excluded). */
-export function startTray(
+/** Right neighbouring pairs a jumbled strip may start with: enough
+ * that it's not a wall of ✗, few enough that it's really jumbled. */
+export const MAX_START_RIGHT_PAIRS = 1;
+
+/** The order a story's strip starts in: all panels jumbled, never the
+ * right order or last time's, and at most one pair already right. */
+export function startOrder(
   story: OrderStory,
   opts: { previous?: number[]; rand?: () => number } = {},
 ): number[] {
   const n = story.panels.length;
   const right = [...Array(n).keys()];
   const avoid = opts.previous ? [right, opts.previous] : [right];
-  return shuffleOrder(n, { locked: lockedPanels(story), avoid, rand: opts.rand });
+  const ok = (o: number[]) =>
+    storyGaps(story, o).filter((g) => g === "right").length <= MAX_START_RIGHT_PAIRS;
+  return shuffleOrder(n, { avoid, ok, rand: opts.rand });
 }
 
 /** The chunk order a 组句 sentence starts with: never an accepted order. */

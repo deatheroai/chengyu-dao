@@ -4,7 +4,6 @@ import {
   ROLE_ORDER,
   acceptedOrders,
   chunkSentences,
-  lockedPanels,
   stories,
 } from "./stories";
 
@@ -52,12 +51,6 @@ describe("story-order stories", () => {
           return `${w.first}>${w.then}`;
         });
         expect(new Set(keys).size).toBe(keys.length);
-      });
-
-      it("never has a wrong reading for a pair that can't happen (locked panel)", () => {
-        // A locked first panel can never be placed after another panel.
-        const locked = new Set(lockedPanels(story));
-        for (const w of story.wrongReadings ?? []) expect(locked.has(w.then)).toBe(false);
       });
     });
   }

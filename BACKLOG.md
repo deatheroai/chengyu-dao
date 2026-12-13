@@ -561,10 +561,10 @@ those clues, not to guess and check.
      chunks into the slots. Where Chinese allows more than one order
      (放学后，小明… / 小明放学后…), every natural order is accepted.
   2. **主菜 · 排句:** 团团 dropped his comic strip. One story of 4–6
-     panels (a short sentence plus a picture each) is shuffled into a
-     tray; she taps a panel, then a slot, to place it (more reliable on
-     an iPad than dragging). The first panel starts locked in place on
-     the easiest level.
+     panels (a short sentence plus a picture each) starts jumbled in
+     the strip; she drags panels up and down (or taps two to swap)
+     until it's right. (Changed 2026-12-13 from a tray to tap from, with
+     the first panel locked: see stage 2.)
   3. **检查:** a ✓ appears between every neighbouring pair already in
      the right order, so a nearly-right strip gets credit for what's
      right. For a wrong pair, 团团 reads the two panels in *her* order and
@@ -583,7 +583,7 @@ those clues, not to guess and check.
   interface OrderStory {
     id: string;
     title: string;
-    level: 1 | 2 | 3;      // 1: 4 panels, first locked; 3: 6, none locked
+    level: 1 | 2 | 3;      // 1: 4 panels, 2: 5, 3: 6
     intro?: string;        // one line of setting, read aloud
     panels: Panel[];       // in the right order
     wrongReadings?: { first: number; then: number; line: string }[];
@@ -636,6 +636,14 @@ Each stage is shippable on its own; the order is the plan.
       (拼音 toggle) on every panel. `play.ts` + `play.test.ts`; e2e in
       `e2e/story-order.spec.ts`. Not linked from the other games' home
       screens yet.
+- [x] `done` — **Drag to reorder, all jumbled (2026-12-13).** After
+      trying the preview: the tray below the strip meant scrolling down
+      to find panels, which wasn't intuitive. Now every panel starts in
+      the strip, jumbled (never right, never last time's, at most one
+      pair already right), nothing is locked, and she drags panels into
+      order (`drag.ts`; the others slide aside, the page scrolls at the
+      edges) or taps two to swap. A 4-panel strip and 检查 fit on one
+      phone screen.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [ ] `todo` — **4. 热身 · 组句 round** before the story. At least one
@@ -645,8 +653,7 @@ Each stage is shippable on its own; the order is the plan.
 - [ ] `todo` — **5. Comic-strip finale + 连接词卡 + saving.** The strip
       plays with read-aloud; collection on the intro; progress kept on
       the device; story picker for return visits.
-- [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels, fewer or
-      no locked panels; the game picks the next level from her stamps.
+- [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels; the game picks the next level from her stamps.
 - [ ] `todo` — **7. Variety rounds**, one per session, rotating:
       *找不同* (one panel doesn't belong; she throws it out),
       *补中间* (one blank panel; she picks, or writes, what happened),

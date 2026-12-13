@@ -41,6 +41,12 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-13 — 故事排排队: drag to reorder, everything jumbled.**
+  After trying the preview, your call: no tray and no locked first
+  panel; every panel starts jumbled in the strip and she drags them
+  into order, since scrolling down to a tray to find the pieces wasn't
+  intuitive. Tapping two panels to swap them stays as a backup.
+
 - **2026-12-13 — 故事排排队: teach 时间–人物–地点–事情 for 组句.** Your
   call, after a sentence with both a time and a place came out
   unnatural (我和姐姐星期六下午在厨房里…): sentences with both teach

@@ -39,7 +39,7 @@ export type Level = 1 | 2 | 3;
 export interface OrderStory {
   id: string;
   title: string;
-  /** 1: 4 panels, first locked. 2: 5 panels, first locked. 3: 6, none. */
+  /** 1: 4 panels. 2: 5 panels. 3: 6 panels. */
   level: Level;
   /** One line of setting, read aloud before the strip. */
   intro?: string;
@@ -258,11 +258,6 @@ export const chunkSentences: ChunkSentence[] = [
 
 export function getStory(id: string): OrderStory | undefined {
   return stories.find((s) => s.id === id);
-}
-
-/** Panels that start in place and can't be moved. */
-export function lockedPanels(story: OrderStory): number[] {
-  return story.level === 3 ? [] : [0];
 }
 
 /** Every accepted order of a chunk sentence, the first one first. */

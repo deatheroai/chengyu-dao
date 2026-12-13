@@ -7,7 +7,7 @@ import {
   shuffleOrder,
   stampFor,
   startChunks,
-  startTray,
+  startOrder,
   storyGaps,
   storySolved,
   wrongLine,
@@ -42,26 +42,29 @@ describe("shuffleOrder", () => {
     expect(shuffleOrder(3, { locked: [0], avoid: [[0, 1, 2]], rand: always0 })).toEqual([
       0, 2, 1,
     ]);
+    // ok is a preference: it falls back to just avoiding.
+    expect(shuffleOrder(2, { avoid: [[0, 1]], ok: () => false })).toEqual([1, 0]);
     // Nothing free: no choice.
     expect(shuffleOrder(1, { avoid: [[0]] })).toEqual([0]);
   });
 });
 
-describe("startTray", () => {
+describe("startOrder", () => {
   for (const story of stories) {
-    it(`${story.id}: never starts solved, first panel locked on level 1–2`, () => {
+    it(`${story.id}: always jumbled, at most one pair already right`, () => {
       for (let seed = 1; seed < 100; seed++) {
-        const o = startTray(story, { rand: seeded(seed) });
+        const o = startOrder(story, { rand: seeded(seed) });
+        expect([...o].sort()).toEqual([...story.panels.keys()]);
         expect(storySolved(story, o)).toBe(false);
-        if (story.level < 3) expect(o[0]).toBe(0);
+        expect(storyGaps(story, o).filter((g) => g === "right").length).toBeLessThanOrEqual(1);
       }
     });
   }
 
   it("is not the same as last time", () => {
     for (let seed = 1; seed < 100; seed++) {
-      const previous = startTray(kitten, { rand: seeded(seed) });
-      const next = startTray(kitten, { previous, rand: seeded(seed) });
+      const previous = startOrder(kitten, { rand: seeded(seed) });
+      const next = startOrder(kitten, { previous, rand: seeded(seed) });
       expect(next).not.toEqual(previous);
     }
   });

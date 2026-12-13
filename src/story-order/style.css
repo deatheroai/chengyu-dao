@@ -1,5 +1,5 @@
 /* 故事排排队: on top of the story builder's style.css. 团团's comic
-   strip: numbered panels in a column, the loose ones in a tray below. */
+   strip: numbered panels in a column, dragged into order. */
 :root {
   --panel: #fffdf7;
   --panel-edge: #f2c46b;
@@ -85,19 +85,29 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 30px; /* STRIP_GAP in main.ts */
 }
 
 .slot {
+  position: relative;
   display: grid;
   grid-template-columns: 2rem 1fr;
-  align-items: stretch;
+  align-items: center;
   gap: 8px;
 }
 
+.strip.dragging .slot {
+  transition: transform 0.18s ease;
+}
+
+.strip.dragging .slot.lifted {
+  transition: none;
+  z-index: 2;
+}
+
 .slot-num {
-  align-self: center;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
@@ -108,65 +118,39 @@
   font-weight: 700;
 }
 
-.slot-box {
-  min-height: 84px;
-  border: 2px dashed var(--line);
-  border-radius: 16px;
-  background: var(--slot-empty);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  font: inherit;
-  padding: 0;
-  cursor: pointer;
+.strip.dragging .slot-num {
+  visibility: hidden;
 }
 
-.slot-box.target {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-/* A panel: picture on the left, the sentence, then 🔊. */
+/* A panel: picture, the sentence, then 🔊. The whole card is what she
+   holds to drag, so it doesn't scroll the page. */
 .panel {
-  width: 100%;
   min-height: 84px;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   padding: 8px 10px;
   border: 3px solid var(--panel-edge);
   border-radius: 16px;
   background: var(--panel);
   box-shadow: 0 3px 0 #f8e2b4;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.panel-main {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 2px;
-  border: none;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+.panel.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
-.panel:has(.panel-main:active) {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-
-.panel.locked {
-  border-style: double;
-}
-
-.panel.locked .panel-main {
-  cursor: default;
+.slot.lifted .panel {
+  cursor: grabbing;
+  transform: scale(1.03) rotate(-1deg);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
 }
 
 .panel-pic {
@@ -182,52 +166,37 @@
   line-height: 1.9;
 }
 
-/* The gap between two slots: empty, ✓ or ✗ after 检查. */
-.gap {
-  height: 30px;
-  margin-left: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  font-weight: 700;
+.panel .speak-btn {
+  position: static;
+  align-self: start;
+  touch-action: manipulation;
 }
 
-.gap.right {
-  color: var(--good);
-}
-
-.gap.wrong {
-  color: var(--wrong);
-}
-
-.gap.right span,
-.gap.wrong span {
+/* ✓ / ✗ between two panels after 检查, in the gap above a slot. */
+.gap-mark {
+  position: absolute;
+  top: -27px;
+  left: calc(50% + 1rem);
+  transform: translateX(-50%);
   padding: 0 12px;
   border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 24px;
 }
 
-.gap.right span {
+.gap-mark.right {
+  color: var(--good);
   background: var(--right-soft);
 }
 
-.gap.wrong span {
+.gap-mark.wrong {
+  color: var(--wrong);
   background: var(--wrong-soft);
 }
 
-.tray-wrap {
-  border-top: 2px dashed var(--line);
-  padding-top: 10px;
-}
-
-.tray {
-  display: grid;
-  gap: 10px;
-}
-
-.tray .panel {
-  border-color: var(--accent);
-  box-shadow: 0 3px 0 var(--accent-soft);
+.strip.dragging .gap-mark {
+  display: none;
 }
 
 /* ---- the end ---- */
@@ -289,7 +258,8 @@
   }
 }
 
-.panel .speak-btn {
-  position: static;
-  align-self: start;
+/* Once the strip is right, the panels stay put and the page scrolls. */
+.strip.done .panel {
+  cursor: default;
+  touch-action: auto;
 }
