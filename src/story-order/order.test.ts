@@ -106,13 +106,13 @@ describe("chunks", () => {
   });
 
   it("count a pair right if it's right in any accepted order", () => {
-    // 我和姐姐 → 星期六下午 is right in 我和姐姐星期六下午在厨房里…
+    // 星期六下午 → 我和姐姐 is right in 星期六下午，我和姐姐在厨房里…
     expect(chunkGaps(baking, [1, 0, 3, 2])).toEqual(["right", "wrong", "wrong"]);
   });
 
   it("read as a sentence with blanks for empty slots", () => {
-    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("星期六下午我和姐姐在厨房里做蛋糕。");
-    expect(chunkSentenceText(baking, [0, null, 2, 3])).toBe("星期六下午＿在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("我和姐姐星期六下午在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [0, null, 2, 3])).toBe("我和姐姐＿在厨房里做蛋糕。");
   });
 });
 
