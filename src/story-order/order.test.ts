@@ -24,7 +24,7 @@ function seeded(seed: number): () => number {
 }
 
 const kitten = getStory("hurt-kitten")!;
-const curry = chunkSentences.find((s) => s.id === "curry-puff")!;
+const baking = chunkSentences.find((s) => s.id === "baking")!;
 
 describe("shuffleOrder", () => {
   it("is a permutation that keeps locked items in place", () => {
@@ -101,24 +101,24 @@ describe("storySolved", () => {
 
 describe("chunks", () => {
   it("accept every natural order", () => {
-    for (const o of acceptedOrders(curry)) expect(chunkSolved(curry, o)).toBe(true);
-    expect(chunkSolved(curry, [0, 1, 3, 2, 4])).toBe(false);
+    for (const o of acceptedOrders(baking)) expect(chunkSolved(baking, o)).toBe(true);
+    expect(chunkSolved(baking, [0, 2, 1, 3])).toBe(false);
   });
 
   it("count a pair right if it's right in any accepted order", () => {
-    // 小明 → 放学后 is right in 小明放学后在巴刹…
-    expect(chunkGaps(curry, [1, 0, 2, 4, 3])).toEqual(["right", "right", "wrong", "wrong"]);
+    // 我和姐姐 → 星期六下午 is right in 我和姐姐星期六下午在厨房里…
+    expect(chunkGaps(baking, [1, 0, 3, 2])).toEqual(["right", "wrong", "wrong"]);
   });
 
   it("read as a sentence with blanks for empty slots", () => {
-    expect(chunkSentenceText(curry, [0, 1, 2, 3, 4])).toBe("放学后小明在巴刹买了一包咖喱角。");
-    expect(chunkSentenceText(curry, [0, null, 2, 3, 4])).toBe("放学后＿在巴刹买了一包咖喱角。");
+    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("星期六下午我和姐姐在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [0, null, 2, 3])).toBe("星期六下午＿在厨房里做蛋糕。");
   });
 });
 
 describe("wrongLine", () => {
   it("uses the story's own line for that pair, else the generic one", () => {
-    expect(wrongLine(kitten, 3, 2)).toContain("医院");
+    expect(wrongLine(kitten, 3, 2)).toContain("兽医");
     expect(wrongLine(kitten, 1, 3)).toBe(GENERIC_WRONG_LINE);
   });
 });

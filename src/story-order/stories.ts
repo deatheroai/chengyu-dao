@@ -161,36 +161,36 @@ export const stories: OrderStory[] = [
         ],
       },
       {
-        text: "后来，妈妈和小明把小猫送到了动物医院。",
-        picture: "👩👦🐱🏥",
+        text: "后来，妈妈和小明把小猫送到了兽医诊所。",
+        picture: "👩👦🐱🩺",
         clues: [{ word: "后来", kind: "time" }],
       },
     ],
     wrongReadings: [
       { first: 2, then: 1, line: "小明还不知道小猫受伤了，怎么就担心了？" },
-      { first: 3, then: 2, line: "小猫都送到医院了，小明才跑回家叫妈妈？" },
-      { first: 3, then: 1, line: "到了医院，小猫的腿才受伤？" },
+      { first: 3, then: 2, line: "小猫都送到兽医那里了，小明才跑回家叫妈妈？" },
+      { first: 3, then: 1, line: "到了兽医诊所，小猫的腿才受伤？" },
     ],
   },
 ];
 
 export const chunkSentences: ChunkSentence[] = [
   {
-    id: "curry-puff",
-    chunks: ["放学后", "小明", "在巴刹", "买了一包", "咖喱角"],
-    alsoAccept: [[1, 0, 2, 3, 4]],
-    picture: "🎒🥟",
+    id: "baking",
+    chunks: ["星期六下午", "我和姐姐", "在厨房里", "做蛋糕"],
+    alsoAccept: [[1, 0, 2, 3]],
+    picture: "👧👧🎂",
   },
   {
     id: "kite",
-    chunks: ["妹妹", "开心地", "在公园里", "放风筝"],
+    chunks: ["妹妹", "开心地", "在滨海堤坝", "放风筝"],
     alsoAccept: [[0, 2, 1, 3]],
-    picture: "👧🪁🌳",
+    picture: "👧🪁🌊",
   },
   {
-    id: "mrt-zoo",
-    chunks: ["我们", "一起", "坐地铁", "去动物园"],
-    picture: "🚇🦒",
+    id: "bus-zoo",
+    chunks: ["我们", "一起", "坐巴士", "去动物园"],
+    picture: "🚌🦒",
   },
   {
     id: "taichi",
