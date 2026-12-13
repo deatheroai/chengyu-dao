@@ -41,6 +41,25 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-13 — 的地得分篮子 after her first try.** She was guessing:
+  the 📦🏃📏 pictures didn't stick, and her high scores were gone after
+  the round. Your call: go with the recommendations.
+  1. **The picture lives in the character:** 白勺「的」🥄 (a spoon is a
+     thing), 土也「地」🏃 (running on the ground), 双人「得」🏁 (after the
+     run, say how it went). The part is coloured in the character
+     wherever it's drawn; 🥄🏃🏁 replace 📦🏃📏 everywhere.
+  2. **A 📖 lesson before each level** (and before 得 first comes at
+     P3): a card per basket with 2 examples close to that level, then
+     3 untimed practice phrases with the deciding word lit. 📖
+     复习三个篮子 replays it from home.
+  3. **A wrong basket gets the same short card every time,**
+     「爬」= 🏃 动作 → 土也「地」, with the clock paused; only the right
+     basket stays open, glowing, and she taps it herself.
+  4. **🏆 我的纪录** on the home screen and report card: per level the
+     fastest time, most right first time, rounds played, a chart and a
+     list of recent rounds (the last 60 kept). The report card says
+     "比上次快 X 秒 · 离最快还差 Y 秒".
+
 - **2026-12-02 — New game: 的地得分篮子 (的/地/得 practice).** Designed
   in chat; your call: go with the recommendations.
   1. **A separate page,** `de-di-de.html` (code in `src/de-di-de/`),

@@ -2,6 +2,7 @@ import { answerOf, shuffled, tallies, toItem, type BasketState, type Tally } fro
 import { DES, LEVELS, PHRASES, STARTER, notesFor, phrasesFor, type De, type Level, type Note, type NoteKind, type Phrase } from "./content";
 import type { Stamp } from "./note";
 import { RECENT, type Progress } from "./progress";
+import { HISTORY_MAX } from "./records";
 
 /**
  * One 的地得 session is short (火眼金睛 learned this on 2026-11-30):
@@ -99,6 +100,7 @@ export function afterRound(
   level: Level,
   s: BasketState,
   seconds: number | undefined,
+  at = Date.now(),
 ): { progress: Progress; record: boolean; firstTry: number } {
   const recent = { ...p.recent };
   s.items.forEach((it, i) => {
@@ -121,6 +123,10 @@ export function afterRound(
       recent,
       again,
       bestRound: Math.max(p.bestRound ?? 0, firstTry),
+      history: [
+        ...p.history,
+        { at, level, ...(timed ? { seconds: roundSeconds(seconds!) } : {}), firstTry, size: s.items.length },
+      ].slice(-HISTORY_MAX),
     },
     record: record && old !== undefined,
     firstTry,

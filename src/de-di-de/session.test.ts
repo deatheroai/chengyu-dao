@@ -90,6 +90,7 @@ describe("afterRound", () => {
     expect(first.record).toBe(false); // the first time isn't a "new record"
     expect(first.progress.again).toEqual([texts[0]]);
     expect(first.firstTry).toBe(7);
+    expect(first.progress.history).toEqual([{ at: expect.any(Number), level: 3, seconds: 30, firstTry: 7, size: 8 }]);
     const faster = afterRound(first.progress, 3, playRound(texts), 25);
     expect(faster.record).toBe(true);
     expect(faster.progress.fastest[3]).toBe(25);
@@ -102,6 +103,7 @@ describe("afterRound", () => {
     const out = afterRound(played(), 3, s, undefined);
     expect(out.progress.good[3]).toBeUndefined();
     expect(out.progress.fastest[3]).toBeUndefined();
+    expect(out.progress.history[0].seconds).toBeUndefined();
   });
 
   it("never counts the starter towards a level", () => {

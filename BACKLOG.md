@@ -458,9 +458,21 @@ lands with its tests.
       → 一阵又一阵的掌声. Kept, your call: 的 ending a sentence after an
       adjective (这碗面是辣的, 结结巴巴的), 呼呼地睡着了, and 得 after a
       feeling word at P5.
-- [ ] `todo` — **Later: try it with the child.** Is the ⚡ pace right?
-      Does the picture rule (📦🏃📏) stick, or does she guess? Does she
-      want a name other than 的地得分篮子?
+- [x] `done` — **7. After the first try: pictures that stick, lessons, explainers,
+      records (2026-12-13).** She was guessing; 📦🏃📏 didn't stick, and
+      her 🏆 times were gone after the round. Now (see `DECISIONS.md`):
+      the picture lives in the character's own part, drawn in colour
+      (白勺「的」🥄, 土也「地」🏃, 双人「得」🏁; `glyph.ts`,
+      `glyphData.ts` from `scripts/gen-dedide-glyphs.mjs`); a 📖 lesson
+      before each level's first round (`lesson.ts`: a card per basket,
+      2 examples close to that level, then 3 guided practice phrases;
+      replay from home); a wrong basket shows the same-shape card
+      「爬」= 🏃 动作 → 土也「地」 and she taps the glowing right basket
+      herself; 🏆 我的纪录 (`records.ts`: tiles, chart, recent rounds,
+      last 60 kept) and a compare line on the report card.
+- [ ] `todo` — **Later: try it with the child again.** Does the 勺/土/彳
+      picture stick now? Is the ⚡ pace right? Does she want a name
+      other than 的地得分篮子?
 - [ ] `todo` — **Later: her own sentences.** Her story-builder
       sentences that use 的/地/得 come back as gaps ("团团学你写的句子！"),
       only where the gap has one right answer.
