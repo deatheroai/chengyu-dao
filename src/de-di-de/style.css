@@ -1,0 +1,238 @@
+/* 的地得分篮子: on top of the story builder's and 火眼金睛's style.css.
+   Three baskets, one colour each; every gap is a box with "de" over it. */
+:root {
+  --de1: #e0892b; /* 的 📦 */
+  --de2: #2f9a5b; /* 地 🏃 */
+  --de3: #3b82c4; /* 得 📏 */
+}
+
+.rule-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* ---- ⚡ top bar ---- */
+.basket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.basket-best {
+  color: var(--star);
+}
+
+.combo {
+  min-height: 1.4em;
+  text-align: center;
+  font-weight: 800;
+  color: var(--red);
+}
+
+/* ---- the phrase ---- */
+.phrase-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 130px;
+  padding: 16px 12px;
+  border: 2px solid var(--paper-line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 3px 8px rgb(80 60 20 / 0.08);
+}
+
+.phrase-card .speak-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+
+.phrase-text {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  animation: slide-in 0.25s ease-out;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+}
+
+.plain {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.plain.lit,
+.gap.lit {
+  background: var(--hint);
+  box-shadow: 0 0 0 3px var(--hint);
+}
+
+/* ---- gaps ---- */
+.gap {
+  display: inline-flex;
+  margin: 0 2px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  vertical-align: bottom;
+  touch-action: manipulation;
+}
+
+.gap-now,
+.gap-later {
+  border-bottom: 3px solid var(--red);
+  background: var(--red-soft);
+}
+
+.gap-now {
+  animation: glow 1.2s ease-in-out infinite;
+}
+
+.gap-later {
+  border-bottom-style: dashed;
+  background: none;
+}
+
+@keyframes glow {
+  50% { box-shadow: 0 0 0 4px var(--red-soft); }
+}
+
+.gap-right {
+  color: var(--good);
+  font-weight: 800;
+}
+
+.phrase-text .gap-right {
+  animation: pop 0.35s ease-out;
+}
+
+.gap-wrong {
+  color: var(--red);
+  text-decoration: line-through;
+  animation: wobble 0.4s;
+}
+
+/* 作文: 团团's “de” are underlined so she knows what she can tap. */
+.gap-essay {
+  border-bottom: 2px dotted var(--muted);
+  cursor: pointer;
+}
+
+.gap-ok {
+  position: relative;
+  animation: wobble 0.4s;
+}
+
+.gap-ok::after {
+  content: "✓";
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  color: var(--good);
+  font-size: 0.55em;
+}
+
+.gap-found,
+.gap-fixed,
+.gap-missed {
+  position: relative;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.gap-found::before,
+.gap-missed::before {
+  content: "";
+  position: absolute;
+  inset: -4px -5px -2px;
+  border: 3px solid var(--red);
+  border-radius: 50% 45% 52% 48%;
+  transform: rotate(-6deg);
+  animation: circle-in 0.35s ease-out;
+  pointer-events: none;
+}
+
+.gap-missed::before {
+  border-style: dashed;
+}
+
+.gap-fixed ruby {
+  animation: pop 0.4s ease-out;
+}
+
+/* ---- the three baskets ---- */
+.baskets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.basket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 96px;
+  padding: 8px 4px;
+  border: 3px solid currentColor;
+  border-radius: 8px 8px 26px 26px;
+  background: var(--card);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.basket-的 { color: var(--de1); }
+.basket-地 { color: var(--de2); }
+.basket-得 { color: var(--de3); }
+
+.basket:active {
+  transform: scale(0.95);
+}
+
+.basket:disabled {
+  opacity: 0.45;
+}
+
+.basket-pic {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.basket-char {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.basket-label {
+  font-size: 0.8rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .phrase-text {
+    font-size: 1.6rem;
+  }
+  .basket-label {
+    font-size: 0.7rem;
+  }
+}

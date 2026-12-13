@@ -185,6 +185,47 @@ export const FAMILIES: readonly Family[] = [
       { char: "幸", meaning: "运气好、快乐", word: "幸福" },
     ],
   },
+  {
+    id: "jian",
+    level: 4,
+    kind: "both",
+    clue: "这几个字右边都一样。看左边：用手捡是提手旁（扌），检查是木字旁（木），危险是左耳旁（阝）。",
+    chars: [
+      { char: "捡", meaning: "用手拿起来", word: "捡起来" },
+      { char: "检", meaning: "仔细看看有没有错", word: "检查" },
+      { char: "险", meaning: "可能会出事", word: "危险" },
+    ],
+  },
+  {
+    id: "di",
+    level: 4,
+    kind: "both",
+    clue: "“低”有单人旁，是人低头、不高；“底”有广字头，是最下面，像海底、底下。",
+    chars: [
+      { char: "低", meaning: "不高；往下", word: "低头" },
+      { char: "底", meaning: "最下面", word: "海底" },
+    ],
+  },
+  {
+    id: "xiang",
+    level: 4,
+    kind: "sound",
+    clue: "“像”有单人旁，是好像、像什么；“象”是大象，也是象棋。",
+    chars: [
+      { char: "像", meaning: "看起来差不多", word: "好像" },
+      { char: "象", meaning: "鼻子长长的大象", word: "大象" },
+    ],
+  },
+  {
+    id: "lian",
+    level: 4,
+    kind: "both",
+    clue: "练习是绞丝旁（纟），像一根线慢慢织；锻炼像打铁，要用火（火）。",
+    chars: [
+      { char: "练", meaning: "做很多次，做得更好", word: "练习" },
+      { char: "炼", meaning: "让身体更强", word: "锻炼" },
+    ],
+  },
   // ── P5 ──
   {
     id: "bian",
@@ -246,6 +287,46 @@ export const FAMILIES: readonly Family[] = [
       { char: "澡", meaning: "洗身体", word: "洗澡" },
       { char: "燥", meaning: "很干，没有水", word: "干燥" },
       { char: "躁", meaning: "很急，静不下来", word: "急躁" },
+    ],
+  },
+  {
+    id: "xu",
+    level: 5,
+    kind: "sound",
+    clue: "“必须”的须，右边是页，是一定要；“需要”的需，上面是雨，是要用到。",
+    chars: [
+      { char: "须", meaning: "一定要", word: "必须" },
+      { char: "需", meaning: "要用到", word: "需要" },
+    ],
+  },
+  {
+    id: "fu",
+    level: 5,
+    kind: "sound",
+    clue: "成对的东西用“副”（立刀旁），像一副眼镜、一副手套；平平的一大张用“幅”（巾字旁），像一幅画。",
+    chars: [
+      { char: "副", meaning: "成对、成套的东西", word: "一副眼镜" },
+      { char: "幅", meaning: "布、画一大张", word: "一幅画" },
+    ],
+  },
+  {
+    id: "baozha",
+    level: 5,
+    kind: "both",
+    clue: "爆炸、爆米花要用火，是火字旁“爆”；暴雨、暴风很猛很凶，是“暴”。",
+    chars: [
+      { char: "爆", meaning: "一下子炸开", word: "爆炸" },
+      { char: "暴", meaning: "很猛、很凶", word: "暴雨" },
+    ],
+  },
+  {
+    id: "xiangxi",
+    level: 5,
+    kind: "both",
+    clue: "说得清清楚楚是言字旁“详”（讠）；吉祥、慈祥是示字旁“祥”（礻）。",
+    chars: [
+      { char: "详", meaning: "很清楚、很完整", word: "详细" },
+      { char: "祥", meaning: "好的、和气的", word: "慈祥" },
     ],
   },
 ];

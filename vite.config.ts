@@ -24,6 +24,7 @@ export default defineConfig({
         sentenceGrower: resolve(rootDir, "sentence-grower.html"),
         feelingsStar: resolve(rootDir, "feelings-star.html"),
         sharpEyes: resolve(rootDir, "sharp-eyes.html"),
+        deDiDe: resolve(rootDir, "de-di-de.html"),
       },
     },
   },

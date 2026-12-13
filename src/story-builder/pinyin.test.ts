@@ -20,6 +20,9 @@ describe("charPinyin", () => {
     expect(charPinyin("雨点滴滴答答地落下")[6]).toBe("de");
     expect(charPinyin("湿湿的草地")[4]).toBe("dì");
     expect(charPinyin("地上有水")[0]).toBe("dì");
+    expect(charPinyin("团团一屁股坐在地上")[7]).toBe("dì");
+    expect(charPinyin("我把掉在地上的垃圾捡起来")[4]).toBe("dì");
+    expect(charPinyin("把地扫干净")[1]).toBe("dì");
   });
 
   it("reads complement 得 as de but 得意 as dé", () => {
