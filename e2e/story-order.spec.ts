@@ -85,12 +85,34 @@ test("a wrong warm-up gets ✓/✗ between chunks and the time-first tip", async
   const s = chunkSentences.find((c) => c.id === id)!;
   expect(s.roles).toBeTruthy();
   const right = acceptedOrders(s)[0];
-  // Swap the first two: who before when.
-  await tapInto(page, "#chunks .chunk", "chunk", [right[1], right[0], ...right.slice(2)]);
+  // Swap the last two: the 事情 before the place.
+  const n = right.length;
+  await tapInto(page, "#chunks .chunk", "chunk", [...right.slice(0, n - 2), right[n - 1], right[n - 2]]);
   await page.locator("#btn-chunk-check").click();
   await expect(page.locator("#chunks .chunk-mark.wrong")).not.toHaveCount(0);
   await expect(page.locator("#warm-line")).toContainText("先说什么时候");
   await expect(page.locator("#btn-chunk-next")).toBeHidden();
+});
+
+test("a natural who-first answer is right, and 团团 shows the time-first one too", async ({ page }) => {
+  await page.goto("/story-order.html");
+  await page.locator('.level-btn[data-level="1"]').click();
+  // Start rounds until the time-first warm-up is one that accepts who-first.
+  for (let tries = 0; tries < 30; tries++) {
+    await page.locator("#btn-start").click();
+    const id = await page.locator("#chunks").getAttribute("data-sentence");
+    const s = chunkSentences.find((c) => c.id === id)!;
+    const whoFirst = acceptedOrders(s).find((o) => s.roles?.[o[0]] === "who");
+    if (whoFirst) {
+      await tapInto(page, "#chunks .chunk", "chunk", whoFirst);
+      await page.locator("#btn-chunk-check").click();
+      await expect(page.locator("#warm-line")).toContainText("对了");
+      await expect(page.locator("#warm-line")).toContainText("也可以把时间放在最前面");
+      return;
+    }
+    await page.locator("#btn-home").click();
+  }
+  throw new Error("never got a who-first warm-up");
 });
 
 test("a story starts with every panel jumbled", async ({ page }) => {

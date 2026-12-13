@@ -39,6 +39,7 @@ import {
 import {
   PANELS_PER_LEVEL,
   ROLE_LABELS,
+  acceptedOrders,
   getStory,
   type ChunkSentence,
   type Level,
@@ -210,6 +211,16 @@ function onChunkTap(slot: number): void {
   if (chunkPlay) updateChunks(tapChunk(chunkPlay, slot));
 }
 
+/** After a right answer that isn't the main one: the main one too,
+ * so she always sees the time-first version. */
+function alsoSay(p: ChunkPlay): string {
+  const main = acceptedOrders(p.sentence)[0];
+  if (p.slots.every((x, i) => x === main[i])) return "";
+  const mainText = chunkSentenceText(p.sentence, main);
+  const timeLast = p.sentence.roles && p.sentence.roles[p.slots[0]] !== "when";
+  return timeLast ? `也可以把时间放在最前面：“${mainText}”` : `也可以说：“${mainText}”`;
+}
+
 function patternTip(s: ChunkSentence): string {
   if (!s.roles) return "";
   const order = s.roles.filter((r) => r !== "how").map((r) => ROLE_LABELS[r]);
@@ -223,8 +234,9 @@ function onChunkCheck(): void {
   if (chunksSolved(chunkPlay)) {
     chunkDone = true;
     renderChunks();
-    $("warm-line").textContent = `对了！⭐ “${text}”`;
-    speak(text);
+    const also = alsoSay(chunkPlay);
+    $("warm-line").textContent = `对了！⭐ “${text}”${also}`;
+    speak(text + also);
     $("chunk-hint").hidden = true;
     ($("btn-chunk-check") as HTMLButtonElement).hidden = true;
     const next = $("btn-chunk-next");

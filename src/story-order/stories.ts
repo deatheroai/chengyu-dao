@@ -548,6 +548,8 @@ export const chunkSentences: ChunkSentence[] = [
     id: "basketball",
     chunks: ["放学后", "哥哥", "在篮球场上", "打篮球"],
     roles: W,
+    // 哥哥放学后在篮球场上打篮球 is natural too.
+    alsoAccept: [[1, 0, 2, 3]],
     level: 1,
     picture: "🏫👦🏀",
   },
@@ -555,6 +557,8 @@ export const chunkSentences: ChunkSentence[] = [
     id: "hawker-breakfast",
     chunks: ["星期天早上", "爸爸", "在小贩中心", "吃早餐"],
     roles: W,
+    // 爸爸星期天早上在小贩中心吃早餐 is natural too.
+    alsoAccept: [[1, 0, 2, 3]],
     level: 1,
     picture: "👨🍳☕",
   },
@@ -562,6 +566,8 @@ export const chunkSentences: ChunkSentence[] = [
     id: "homework",
     chunks: ["昨天晚上", "我", "在房间里", "做功课"],
     roles: W,
+    // 我昨天晚上在房间里做功课 is natural too.
+    alsoAccept: [[1, 0, 2, 3]],
     level: 1,
     picture: "🌙📚✏️",
   },
@@ -611,7 +617,12 @@ export const chunkSentences: ChunkSentence[] = [
     id: "east-coast",
     chunks: ["上个周末", "我们全家", "一起", "在东海岸公园", "骑脚踏车"],
     roles: ["when", "who", "how", "where", "what"],
-    alsoAccept: [[0, 1, 3, 2, 4]],
+    // 一起 either side of the place; 我们全家上个周末… is natural too.
+    alsoAccept: [
+      [0, 1, 3, 2, 4],
+      [1, 0, 2, 3, 4],
+      [1, 0, 3, 2, 4],
+    ],
     level: 2,
     picture: "🌊🚲👨‍👩‍👧",
   },
@@ -619,7 +630,12 @@ export const chunkSentences: ChunkSentence[] = [
     id: "library",
     chunks: ["放学后", "我和同学们", "在图书馆里", "安静地", "看书"],
     roles: ["when", "who", "where", "how", "what"],
-    alsoAccept: [[0, 1, 3, 2, 4]],
+    // 安静地 either side of the place; 我和同学们放学后… is natural too.
+    alsoAccept: [
+      [0, 1, 3, 2, 4],
+      [1, 0, 2, 3, 4],
+      [1, 0, 3, 2, 4],
+    ],
     level: 2,
     picture: "🏫📚🤫",
   },

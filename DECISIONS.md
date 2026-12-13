@@ -59,7 +59,11 @@ None open right now.
   the time first (星期六下午，我和姐姐在厨房里做蛋糕。), with plenty of
   them to practise, since it tripped us up too. For those sentences
   only that order counts, except where who-then-time is just as
-  natural (外婆每天早上都在楼下打太极: accepted after you tried it).
+  natural (外婆每天早上都在楼下打太极: accepted after you tried it; then
+  also 哥哥放学后…, 爸爸星期天早上…, 我昨天晚上…, 我们全家上个周末…,
+  我和同学们放学后…, but not 我和姐姐星期六下午…, 我们一家人假期里…
+  or 同学们下课的时候…). When she gets one of those, 团团 shows the
+  time-first version too ("也可以把时间放在最前面：…").
   Content fixes the same day: a vet clinic
   (兽医诊所) for the kitten, kites at 滨海堤坝, the bus to the zoo, no
   curry puffs at the market.

@@ -138,6 +138,12 @@ describe("time-first sentences", () => {
     expect(chunkSolved(find("taichi"), [1, 0, 2, 3])).toBe(true);
     expect(chunkSentenceText(find("taichi"), [1, 0, 2, 3])).toBe("外婆每天早上都在楼下打太极。");
     expect(chunkSolved(find("baking"), [1, 0, 2, 3, 4])).toBe(false);
+    for (const id of ["basketball", "hawker-breakfast", "homework"]) {
+      expect(chunkSolved(find(id), [1, 0, 2, 3])).toBe(true);
+    }
+    for (const id of ["sentosa", "canteen"]) expect(chunkSolved(find(id), [1, 0, 2, 3])).toBe(false);
+    expect(chunkSolved(find("east-coast"), [1, 0, 3, 2, 4])).toBe(true);
+    expect(chunkSolved(find("library"), [1, 0, 2, 3, 4])).toBe(true);
   });
 });
 
