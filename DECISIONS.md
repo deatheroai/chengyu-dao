@@ -41,6 +41,47 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-13 — 故事排排队: harder strips at P4/P5.** Your call after
+  trying it: most stories were too straightforward for the grade. Go
+  for dialogues mixed with topic/explanatory paragraphs with cause and
+  effect; retire the time-word-driven ones (失物招领, 学游泳, 冤枉). You'll
+  send a school worksheet when you can, to match the real format.
+
+- **2026-12-13 — 故事排排队: P4 and P5 levels, warm-up first.** Your
+  call after trying it: the level-1 stories were too easy, so add P4
+  and P5 levels, and start each round with the 组句 sentences. She
+  picks 小三 / 小四 / 小五 on the home screen (小四 by default); a
+  round is 2 warm-up sentences then a story at that level.
+
+- **2026-12-13 — 故事排排队: drag to reorder, everything jumbled.**
+  After trying the preview, your call: no tray and no locked first
+  panel; every panel starts jumbled in the strip and she drags them
+  into order, since scrolling down to a tray to find the pieces wasn't
+  intuitive. Tapping two panels to swap them stays as a backup.
+
+- **2026-12-13 — 故事排排队: teach 时间–人物–地点–事情 for 组句.** Your
+  call, after a sentence with both a time and a place came out
+  unnatural (我和姐姐星期六下午在厨房里…): sentences with both teach
+  the time first (星期六下午，我和姐姐在厨房里做蛋糕。), with plenty of
+  them to practise, since it tripped us up too. For those sentences
+  only that order counts, except where who-then-time is just as
+  natural (外婆每天早上都在楼下打太极: accepted after you tried it; then
+  also 哥哥放学后…, 爸爸星期天早上…, 我昨天晚上…, 我们全家上个周末…,
+  我和同学们放学后…, but not 我和姐姐星期六下午…, 我们一家人假期里…
+  or 同学们下课的时候…). When she gets one of those, 团团 shows the
+  time-first version too ("也可以把时间放在最前面：…").
+  Content fixes the same day: a vet clinic
+  (兽医诊所) for the kitten, kites at 滨海堤坝, the bus to the zoo, no
+  curry puffs at the market.
+
+- **2026-12-11 — 故事排排队 (jumbled story game): design calls.** Your
+  answers: **new stories** written for ordering (Singapore everyday
+  life, one sensible order, clear clue words), not the story-writer
+  ones; **emoji scenes** on each panel; **comic-strip style**, no
+  exam-style round (spotting clue words is the skill that carries over
+  to the exam); name stays **故事排排队**. It starts at level 1 (4
+  panels, first one locked). Design and build stages in `BACKLOG.md`.
+
 - **2026-12-13 — 的地得分篮子 after her first try.** She was guessing:
   the 📦🏃📏 pictures didn't stick, and her high scores were gone after
   the round. Your call: go with the recommendations.

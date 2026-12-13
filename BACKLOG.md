@@ -549,6 +549,195 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       session (7 feeling + 6 scenery), and the battle's word pools are
       exactly today's cards.
 
+## 故事排排队 (put the jumbled story back in order)
+
+Designed with you on 2026-12-11 (see `DECISIONS.md`): new stories
+written for ordering, emoji scenes on the panels, comic-strip style
+(no exam-style round).
+
+**Why:** 组句 (put word chunks into one sentence) and 排列句子 (number
+jumbled sentences into a paragraph) are standard P3–P4 exam formats.
+What they practise is reading the clues that fix the order: time words
+(早上, 后来, 最后), connectors (先…然后, 因为…所以, 虽然…但是) and
+pronouns that point back (他 → 小明). The game should teach her to spot
+those clues, not to guess and check.
+
+### Design
+
+- **Page:** `story-order.html`, code in `src/story-order/`, same
+  pattern as the other games (plain DOM/CSS, touch-first, 团团 🐼 as the
+  guide, 🔊 via `speechSynthesis`, pinyin with `pinyin-pro` shown only
+  when she taps a word).
+- **One session (~5–8 min):**
+  1. **热身 · 组句:** 2 sentences cut into 3–5 *chunks* (never single
+     characters): 放学后 / 小明 / 在巴刹 / 买了一包 / 咖喱角. She taps
+     chunks into the slots. Where Chinese allows more than one order
+     (放学后，小明… / 小明放学后…), every natural order is accepted.
+  2. **主菜 · 排句:** 团团 dropped his comic strip. One story of 4–6
+     panels (a short sentence plus a picture each) starts jumbled in
+     the strip; she drags panels up and down (or taps two to swap)
+     until it's right. (Changed 2026-12-13 from a tray to tap from, with
+     the first panel locked: see stage 2.)
+  3. **检查:** a ✓ appears between every neighbouring pair already in
+     the right order, so a nearly-right strip gets credit for what's
+     right. For a wrong pair, 团团 reads the two panels in *her* order and
+     reacts ("咦？还没煮就吃完了？"), which shows why it's wrong. She can
+     try again any number of times; it is never game over.
+  4. **🔍 线索 (free, unlimited):** highlights the clue words on every
+     card in colour: time words in one colour, connectors in another,
+     pronouns in a third. It never moves a card for her.
+  5. **Finale:** the strip "plays" panel by panel while 团团 reads it all
+     aloud, then a stamp: 优 (right on the first 检查), 良 (2–3), 加油
+     (more). Connectors she placed correctly go into a 🃏 连接词卡
+     collection (like 火眼金睛's 字族卡), shown on the intro.
+- **Content shape** (`src/story-order/stories.ts`, a draft):
+
+  ```ts
+  interface OrderStory {
+    id: string;
+    title: string;
+    level: 1 | 2 | 3;      // 1: 4 panels, 2: 5, 3: 6
+    intro?: string;        // one line of setting, read aloud
+    panels: Panel[];       // in the right order
+    wrongReadings?: { first: number; then: number; line: string }[];
+  }
+  interface Panel {
+    text: string;
+    picture: string;       // emoji scene, e.g. "🏫🎒🌧️"
+    clues: Clue[];         // { word, kind: "time" | "connector" | "pronoun" }
+  }
+  interface ChunkSentence { chunks: string[]; alsoAccept?: number[][] }
+  ```
+
+  A generic integrity test (like `stories.test.ts`) checks that every
+  clue word appears in its panel, panel texts are unique, every
+  `wrongReadings` index is real and not already in the right order,
+  and every `alsoAccept` order joins to a sentence using all the
+  chunks. It cannot check that a story has only one sensible order:
+  that's a read-aloud check by a grown-up when content is added.
+- **Wrong-order reactions:** written by hand for the likely wrong
+  swaps in each story; any other wrong pair gets a gentle generic line
+  ("这两格好像反了，找找时间词？") that points at 🔍. No AI in the first
+  version.
+- **Saving:** `localStorage` only, a new key
+  (`chengyu-dao:story-order:v1`): stories done, best stamp per story,
+  连接词卡 collected. No change to any other game's saves.
+
+### Build stages
+
+Each stage is shippable on its own; the order is the plan.
+
+- [x] `done` — **1. Content + logic (2026-12-13).** `stories.ts`: 3
+      level-1 stories (去巴刹, 生日蛋糕, 受伤的小猫), each with 3 of
+      团团's wrong-order lines, and 9 组句 sentences: 7 in the
+      时间–人物–地点–事情 pattern (time first; each chunk tagged with
+      its role; an optional 一起 "how" chunk may sit either side of the
+      place, otherwise only one order counts) and 2 others with a second accepted order. `order.ts`: shuffling (locked panels stay put;
+      never the right order or last time's), per-pair 检查, chunk-order
+      acceptance, the wrong-pair line, the stamp. Tested in
+      `order.test.ts` and `stories.test.ts` (integrity). No UI yet.
+      **Still to do by a grown-up:** read each story aloud in a few
+      wrong orders to confirm only one order makes sense, and check the
+      Chinese.
+- [x] `done` — **2. Playable 排句 (2026-12-13).** `story-order.html`:
+      a home screen, then a story (a random one first; 再排一个 goes on
+      to the next). Tap a loose panel into the next empty slot; tap an
+      empty slot to fill it next; tap a placed panel to send it back.
+      检查 (once the strip is full) marks ✓/✗ per pair, and 团团 reads
+      the first wrong pair aloud with the story's line or a generic one.
+      Right: the strip plays, 团团 reads it all, stamp. 🔊 and pinyin
+      (拼音 toggle) on every panel. `play.ts` + `play.test.ts`; e2e in
+      `e2e/story-order.spec.ts`. Not linked from the other games' home
+      screens yet.
+- [x] `done` — **Drag to reorder, all jumbled (2026-12-13).** After
+      trying the preview: the tray below the strip meant scrolling down
+      to find panels, which wasn't intuitive. Now every panel starts in
+      the strip, jumbled (never right, never last time's, at most one
+      pair already right), nothing is locked, and she drags panels into
+      order (`drag.ts`; the others slide aside, the page scrolls at the
+      edges) or taps two to swap. A 4-panel strip and 检查 fit on one
+      phone screen.
+- [x] `done` — **P4/P5 levels + the warm-up round (2026-12-13).**
+      She found level 1 easy. Now three levels picked on the home
+      screen (小三 / 小四 / 小五, saved; 小四 by default): 3 stories each
+      (P4: 失物招领, 让座, 学游泳, 5 panels — 让座 replaced
+      小黑不见了 the same day, which had little to work out; P5: 冤枉, 义卖会,
+      停电的晚上, 6 panels, with clues more in the meaning: 原来, 只好,
+      不但…而且, words that point back) and 6+ 组句 sentences each (P4
+      adds 把/被 and 因为…所以 / 虽然…但是; P5 adds 不但…而且, 即使…也,
+      6-chunk sentences). `commaAfter` puts the ，in. A round is now 2
+      warm-up sentences (stage 4 below, pulled forward: drag chips, or
+      tap two to swap; ✓/✗ between chunks; the 时间–人物–地点–事情 tip
+      on a wrong check) then the story. Clue kind `pronoun` is now
+      `refer` (words that point back). `session.ts` + tests.
+      **Still to do by a grown-up:** check the new Chinese, and read
+      each P4/P5 story in a few wrong orders.
+- [x] `done` — **No repeats (2026-12-13).** Your ask: 再来一轮 shouldn't
+      repeat, especially what she already got right. `progress.ts` keeps
+      what she got right (and whether first time) on the device; a round
+      picks never-right first, then needed-a-few-tries, then the oldest
+      got-right-first-time, never last round's while anything else is
+      left. The home screen shows 已经排对：故事 x / y · 句子 x / y, and
+      suggests the next level once a level is all done. With 3 stories
+      and 6–9 sentences per level, she'll see everything in about 3
+      rounds; more content is stage 6.
+- [x] `done` — **Scores (2026-12-13).** Your ask: track scores. Each
+      round earns up to 5 ⭐ (a ⭐ per warm-up right on the first 检查,
+      plus 3 / 2 / 1 for 优 / 良 / 加油). The end card shows the stars,
+      the breakdown and a comparison (新纪录 / 比上一轮多… / 追平最高
+      纪录), per level. 🏆 我的纪录 from home: per level rounds played,
+      most ⭐ and 优 count; the last 10 rounds with date, level, ⭐,
+      story and stamp. `progress.ts` keeps the last 60 rounds. No timer
+      on purpose: it would push her to guess instead of reading the
+      clues. A story opened with `?story=` isn't a round: no stars.
+- [x] `done` — **Harder P4/P5: dialogues and explanations
+      (2026-12-13).** Your feedback: the stories were too
+      straightforward for the grade, mostly chained by time words. Your
+      call: dialogues, mixed with topic/explanatory paragraphs with
+      cause and effect. New: P4 迟到了 (dialogue: excuse, follow-up
+      question, the real reason), 节约用水 (cause → effect → claim →
+      例如 → conclusion), 蚂蚁搬家 (dialogue with a science
+      explanation); P5 班级活动去哪里 (a discussion: suggestion,
+      objection, concession, new idea, decision), 睡眠不足
+      (phenomenon → 这是因为 → effect → 长期下去 → solution →
+      conclusion), 外公的手 (a memory held together by 这双手 / 那台修好的
+      收音机). Retired (kept for records): 失物招领, 学游泳, 冤枉.
+      Panels can have a `speaker`; 团团 says when the same person talks
+      twice in a row, and dialogues get their own generic nudge.
+      **Waiting on you:** a worksheet or past paper from her school, to
+      match the real format. **Still to do by a grown-up:** check the
+      new Chinese and read each new strip in a few wrong orders.
+- [x] `done` — **More explanations (2026-12-13).** You liked 节约用水
+      and 睡眠不足 most, and found 外公的手 good but not relevant (now
+      retired). Added in that style: P4 循环再造 (垃圾 → 实马高岛 → 可是
+      空间有限 → 因此分类 → 这样一来), 排队 (a question → 这是因为 → 如果
+      不排队 → 相反 → 由此可见); P5 海里的塑料 (丢弃 → 流进大海 → 日积月累
+      → 海龟 → 由此可见 → 因此), 网络游戏 (a good side → 可是 → 长时间
+      → 甚至 → 所以). 班级活动 now says 最近常常下雷雨 instead of 雨季.
+      Dealt now: P4 让座, 迟到了, 节约用水, 蚂蚁搬家, 循环再造, 排队; P5
+      义卖会, 停电的晚上, 班级活动去哪里, 睡眠不足, 海里的塑料, 网络游戏.
+- [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
+      reactions for each story and the colour-coded clue hunt.
+- [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,
+      see the entry above; the 🔍 role labels on chunks come with
+      stage 3). At least one
+      of the two sentences is a 时间–人物–地点–事情 one; for those, 🔍
+      labels each chunk 什么时候 / 谁 / 怎样 / 在哪里 / 做什么 and shows the
+      pattern, and a time chunk placed first gets its ，.
+- [ ] `todo` — **5. Comic-strip finale + 连接词卡.** The strip plays
+      with read-aloud (done in stage 2); the collection on the intro;
+      a story picker for return visits. (Saving what she got right was
+      done early, see "No repeats" above.)
+- [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels; the game picks the next level from her stamps.
+- [ ] `todo` — **7. Variety rounds**, one per session, rotating:
+      *找不同* (one panel doesn't belong; she throws it out),
+      *补中间* (one blank panel; she picks, or writes, what happened),
+      *选结局* (two possible endings; no wrong answer, 团团 reacts).
+- [ ] `todo` — **8. Her own stories.** Offer stories from 一起编故事's
+      我的故事书 (the corrected lines, never the parent-written turn) as
+      jumbled strips. Clue words there are found automatically from a
+      word list, since nobody hand-writes them.
+
 ## Chinese Idiom Discovery Game
 
 - [x] `done` — **Fix: the "each jump costs HP..." e2e test assumed

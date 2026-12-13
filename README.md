@@ -271,6 +271,48 @@ A returning child is dealt unseen words first; once all of a mission's words are
 the ones they found tricky come back first. The intro shows 已认识 /
 玩了 / 最高分 with a two-step 清除记录.
 
+## Put the story back in order (`story-order.html`)
+
+故事排排队: 团团 dropped his comic strip and the panels got mixed up.
+On the home screen the child picks a level (小三 / 小四 / 小五, kept on
+the device; 小四 to start). A round is two 组句 warm-up sentences at
+that level (word chunks to drag into order; one is a
+时间–人物–地点–事情 sentence where the level has them, and a wrong
+order gets the "先说什么时候…" tip), then a story strip: 4 panels at
+小三, 5 at 小四, 6 at 小五 (`session.ts` picks them). What she has got
+right is kept on the device (`progress.ts`; `?test` keeps a separate
+copy), so 再来一轮 picks what she hasn't got right yet, then what she
+needed a few tries for, then the oldest of what she got right first
+time; nothing repeats within a round. The home screen counts what
+she has done at the chosen level. Each round also earns up to 5 ⭐ (one per
+warm-up right on the first 检查, plus 3 / 2 / 1 for 优 / 良 / 加油),
+shown at the end with a comparison to her last round and her best at
+that level; 🏆 我的纪录 on the home screen lists each level's rounds,
+best stars and 优 count, and her last 10 rounds (the last 60 are kept).
+
+In the strip, every panel starts jumbled in the strip (at most one pair already
+right). The child drags a panel up or down and the others slide aside
+(`drag.ts`, pointer events, so touch works), or taps one panel and then
+another to swap them. 检查 marks every
+neighbouring pair ✓ or ✗, so a nearly-right strip gets credit, and
+团团 reads the first wrong pair in her order and says what's odd about
+it (the story's own `wrongReadings` line, else a generic nudge). Once
+it's right, the strip plays while 团团 reads it aloud, with a stamp:
+优 (first 检查), 良 (2–3), 加油 (more). `?story=<id>` opens one story, without the warm-up.
+
+From 小四 up, most strips are dialogues (each card has a `speaker`
+name tag; 团团 points out the same person talking twice) or
+explanatory paragraphs (topic, cause and effect, example, conclusion),
+so the order comes from meaning rather than time words. Stories marked
+`retired` are no longer dealt but stay so saved records find them.
+
+Stories and the 组句 warm-up sentences are in
+`src/story-order/stories.ts`; `stories.test.ts` checks the data, not
+that a story has only one sensible order, so read a new one aloud in a
+few wrong orders. The rules are in `order.ts` (shuffle, per-pair check,
+stamp) and `play.ts` (one play's state: drag, swap, 检查); `main.ts` is the page. Build
+stages and what's next are in `BACKLOG.md`.
+
 ## Project structure
 
 `index.html` (the site root) is a static redirect to `idiom-door.html`, the
