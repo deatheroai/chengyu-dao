@@ -119,7 +119,7 @@ test("再来一轮 doesn't repeat what she got right; the home screen counts it"
   await page.goto("/story-order.html?test");
   await page.evaluate(() => localStorage.clear());
   await page.locator('.level-btn[data-level="2"]').click();
-  await expect(page.locator("#level-progress")).toContainText("故事 0 / 4 · 句子 0 / 6");
+  await expect(page.locator("#level-progress")).toContainText("故事 0 / 6 · 句子 0 / 6");
   const seenWarmups = new Set<string>();
   const seenStories = new Set<string>();
   for (let round = 0; round < 3; round++) {
@@ -143,7 +143,7 @@ test("再来一轮 doesn't repeat what she got right; the home screen counts it"
     await expect(page.locator("#round-compare")).toContainText(round === 0 ? "第一轮" : "满分");
   }
   await page.locator("#btn-end-home").click();
-  await expect(page.locator("#level-progress")).toContainText("故事 3 / 4 · 句子 6 / 6");
+  await expect(page.locator("#level-progress")).toContainText("故事 3 / 6 · 句子 6 / 6");
 
   await page.locator("#btn-records").click();
   await expect(page.locator("#record-levels li").nth(1)).toContainText("玩了 3 轮 · 最多 5 ⭐ · 得“优” 3 次");

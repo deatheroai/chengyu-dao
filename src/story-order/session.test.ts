@@ -62,16 +62,19 @@ describe("picking by progress", () => {
   });
 
   it("brings back a story she found hard before one she got first time, oldest first after that", () => {
-    const [a, b, c, d] = activeStories().filter((s) => s.level === 2);
-    let p = withStory(emptyProgress(), a.id, "优", 1);
+    const all = activeStories().filter((s) => s.level === 2);
+    const [a, b, c] = all;
+    // Everything done first time, a long time ago…
+    let p = all.reduce((acc, s, i) => withStory(acc, s.id, "优", 100 + i), emptyProgress());
+    // …then a first (oldest), b found hard, c recent.
+    p = withStory(p, a.id, "优", 1);
     p = withStory(p, b.id, "加油", 2);
-    p = withStory(p, c.id, "优", 3);
-    p = withStory(p, d.id, "优", 5);
+    p = withStory(p, c.id, "优", 300);
     expect(pickStory(2, { progress: p, rand: () => 0.9 }).id).toBe(b.id);
     p = withStory(p, b.id, "优", 4);
     expect(pickStory(2, { progress: p }).id).toBe(a.id);
-    // …but not the one she just did.
-    expect(pickStory(2, { progress: p, lastId: a.id }).id).toBe(c.id);
+    // …but not the one she just did: then the next oldest.
+    expect(pickStory(2, { progress: p, lastId: a.id }).id).toBe(b.id);
   });
 
   for (const level of [1, 2, 3] as const) {

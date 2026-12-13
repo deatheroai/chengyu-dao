@@ -692,7 +692,7 @@ export const stories: OrderStory[] = [
       },
       {
         speaker: "美玲",
-        text: "可是下个月是雨季，常常下大雨，户外活动很可能会取消。",
+        text: "可是最近常常下雷雨，户外活动很可能会取消。",
         picture: "👧🌧️",
         clues: [
           { word: "可是", kind: "connector" },
@@ -783,6 +783,7 @@ export const stories: OrderStory[] = [
   },
   {
     id: "grandpa-radio",
+    retired: true,
     title: "外公的手",
     level: 3,
     intro: "团团画了一个关于外公的故事。",
@@ -830,6 +831,200 @@ export const stories: OrderStory[] = [
       { first: 4, then: 3, line: "外公“却”摸摸我的头——发生了什么事？收音机还没摔坏呢！" },
       { first: 5, then: 4, line: "“想起他说的话”——外公还没说呢！" },
       { first: 3, then: 2, line: "先说外公平时怎样修东西，再说“有一次”发生的事，会更清楚。" },
+    ],
+  },
+  // ---- more explanations: topic, cause and effect, conclusion ----
+  {
+    id: "recycling",
+    title: "循环再造",
+    level: 2,
+    intro: "团团画了一段说明循环再造的文字。",
+    panels: [
+      {
+        text: "新加坡每天都会产生大量的垃圾。",
+        picture: "🗑️🏙️",
+        clues: [{ word: "大量的垃圾", kind: "refer" }],
+      },
+      {
+        text: "这些垃圾烧完以后剩下的灰，都要运到实马高岛去埋起来。",
+        picture: "🔥🚢🏝️",
+        clues: [{ word: "这些垃圾", kind: "refer" }],
+      },
+      {
+        text: "可是，实马高岛的空间有限，很快就会被填满。",
+        picture: "🏝️📦",
+        clues: [
+          { word: "可是", kind: "connector" },
+          { word: "实马高岛", kind: "refer" },
+        ],
+      },
+      {
+        text: "因此，我们应该把纸张、塑料瓶和铁罐分类，放进蓝色的循环再造箱里。",
+        picture: "📰🧴🥫🟦",
+        clues: [{ word: "因此", kind: "connector" }],
+      },
+      {
+        text: "这样一来，要埋的垃圾少了，实马高岛也就能用得更久。",
+        picture: "♻️🏝️😊",
+        clues: [
+          { word: "这样一来", kind: "connector" },
+          { word: "也就", kind: "connector" },
+        ],
+      },
+    ],
+    wrongReadings: [
+      { first: 1, then: 0, line: "“这些垃圾”是哪些？要先说每天产生大量的垃圾。" },
+      { first: 2, then: 1, line: "实马高岛“空间有限”——可是还没说垃圾要运到那里呀！" },
+      { first: 3, then: 2, line: "问题还没说出来，就先说“因此”要分类？" },
+      { first: 4, then: 3, line: "“这样一来”——怎样？还没说要把垃圾分类呢！" },
+    ],
+  },
+  {
+    id: "queueing",
+    title: "排队",
+    level: 2,
+    intro: "团团画了一段说明排队的文字。",
+    panels: [
+      {
+        text: "你有没有发现，在新加坡，大家等巴士、买食物都会自觉地排队？",
+        picture: "🚏🧍🧍‍♀️🧍",
+        clues: [{ word: "你有没有发现", kind: "refer" }],
+      },
+      {
+        text: "这是因为排队能让每个人按先来后到的次序，得到公平的机会。",
+        picture: "⚖️🧍",
+        clues: [{ word: "这是因为", kind: "connector" }],
+      },
+      {
+        text: "如果大家都不排队，你推我挤，不但会浪费时间，还可能有人跌倒受伤。",
+        picture: "😣💥🤕",
+        clues: [
+          { word: "如果", kind: "connector" },
+          { word: "不但", kind: "connector" },
+        ],
+      },
+      {
+        text: "相反，只要大家排好队，人再多，事情也能又快又顺利地完成。",
+        picture: "🧍🧍‍♀️🧍✅",
+        clues: [
+          { word: "相反", kind: "connector" },
+          { word: "只要", kind: "connector" },
+        ],
+      },
+      {
+        text: "由此可见，排队虽然是一件小事，却能让我们的生活更有秩序。",
+        picture: "🏙️😊",
+        clues: [{ word: "由此可见", kind: "connector" }],
+      },
+    ],
+    wrongReadings: [
+      { first: 2, then: 1, line: "“这是因为”是在回答开头的问题，要紧跟在问题后面。" },
+      { first: 3, then: 2, line: "“相反”——跟什么相反？要先说不排队会怎样。" },
+      { first: 4, then: 3, line: "“由此可见”是总结，要等前面的理由都说完了才说。" },
+      { first: 1, then: 0, line: "“这是因为”——是什么事的原因？要先把问题提出来。" },
+    ],
+  },
+  {
+    id: "plastic-sea",
+    title: "海里的塑料",
+    level: 3,
+    intro: "团团画了一段说明塑料污染的文字。",
+    panels: [
+      {
+        text: "每天，都有许多塑料袋和塑料瓶被人随手丢弃。",
+        picture: "🛍️🧴🗑️",
+        clues: [{ word: "随手丢弃", kind: "refer" }],
+      },
+      {
+        text: "其中一部分被风吹进水沟，最后流进了大海。",
+        picture: "💨🌊",
+        clues: [
+          { word: "其中一部分", kind: "refer" },
+          { word: "最后", kind: "connector" },
+        ],
+      },
+      {
+        text: "塑料在海里很难分解，日积月累，海里的塑料就越来越多。",
+        picture: "🌊🛍️🛍️",
+        clues: [
+          { word: "在海里", kind: "refer" },
+          { word: "日积月累", kind: "time" },
+        ],
+      },
+      {
+        text: "海里的塑料多了，海龟常常把漂浮的塑料袋当成水母吃下去，结果生病甚至死亡。",
+        picture: "🐢🛍️🪼",
+        clues: [
+          { word: "海里的塑料多了", kind: "refer" },
+          { word: "结果", kind: "connector" },
+        ],
+      },
+      {
+        text: "由此可见，我们随手丢掉的一个塑料袋，可能会害了一只海洋动物。",
+        picture: "🛍️➡️🐢",
+        clues: [{ word: "由此可见", kind: "connector" }],
+      },
+      {
+        text: "因此，出门购物时，我们应该自备购物袋，尽量少用塑料。",
+        picture: "👜🛒",
+        clues: [{ word: "因此", kind: "connector" }],
+      },
+    ],
+    wrongReadings: [
+      { first: 1, then: 0, line: "“其中一部分”——哪些东西的一部分？要先说塑料袋被丢掉。" },
+      { first: 3, then: 2, line: "“海里的塑料多了”——还没说塑料为什么会越来越多呢！" },
+      { first: 4, then: 3, line: "“由此可见”——还没说海龟的事，能看出什么呢？" },
+      { first: 5, then: 4, line: "先说做法，再说“由此可见”？总结要放在做法前面。" },
+    ],
+  },
+  {
+    id: "online-games",
+    title: "网络游戏",
+    level: 3,
+    intro: "团团画了一段讨论网络游戏的文字。",
+    panels: [
+      {
+        text: "现在，很多小学生都喜欢玩网络游戏。",
+        picture: "🎮👦👧",
+        clues: [{ word: "现在", kind: "time" }],
+      },
+      {
+        text: "有些游戏需要动脑筋，玩了可以让人反应更快。",
+        picture: "🧠⚡",
+        clues: [{ word: "有些游戏", kind: "refer" }],
+      },
+      {
+        text: "可是，如果一玩就停不下来，问题就来了。",
+        picture: "🎮⏰",
+        clues: [
+          { word: "可是", kind: "connector" },
+          { word: "一玩就", kind: "connector" },
+        ],
+      },
+      {
+        text: "长时间盯着屏幕，不但眼睛容易近视，功课也会被耽误。",
+        picture: "👓📚",
+        clues: [
+          { word: "长时间", kind: "refer" },
+          { word: "不但", kind: "connector" },
+        ],
+      },
+      {
+        text: "有的同学甚至为了玩游戏，晚上偷偷不睡觉，第二天上课直打瞌睡。",
+        picture: "🌙🎮😴",
+        clues: [{ word: "甚至", kind: "connector" }],
+      },
+      {
+        text: "所以，玩游戏要有节制，做完功课以后玩一会儿就好。",
+        picture: "✅📚🎮",
+        clues: [{ word: "所以", kind: "connector" }],
+      },
+    ],
+    wrongReadings: [
+      { first: 2, then: 1, line: "“可是”要和前面的好处相反——好处还没说呢！" },
+      { first: 3, then: 2, line: "“长时间盯着屏幕”——前面要先说一玩就停不下来。" },
+      { first: 4, then: 3, line: "“甚至”说的是更严重的情况，要放在后面。" },
+      { first: 5, then: 4, line: "“所以”要放在最后，把前面的理由总结起来。" },
     ],
   },
 ];

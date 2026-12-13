@@ -694,6 +694,15 @@ Each stage is shippable on its own; the order is the plan.
       **Waiting on you:** a worksheet or past paper from her school, to
       match the real format. **Still to do by a grown-up:** check the
       new Chinese and read each new strip in a few wrong orders.
+- [x] `done` — **More explanations (2026-12-13).** You liked 节约用水
+      and 睡眠不足 most, and found 外公的手 good but not relevant (now
+      retired). Added in that style: P4 循环再造 (垃圾 → 实马高岛 → 可是
+      空间有限 → 因此分类 → 这样一来), 排队 (a question → 这是因为 → 如果
+      不排队 → 相反 → 由此可见); P5 海里的塑料 (丢弃 → 流进大海 → 日积月累
+      → 海龟 → 由此可见 → 因此), 网络游戏 (a good side → 可是 → 长时间
+      → 甚至 → 所以). 班级活动 now says 最近常常下雷雨 instead of 雨季.
+      Dealt now: P4 让座, 迟到了, 节约用水, 蚂蚁搬家, 循环再造, 排队; P5
+      义卖会, 停电的晚上, 班级活动去哪里, 睡眠不足, 海里的塑料, 网络游戏.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,
