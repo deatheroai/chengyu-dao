@@ -35,12 +35,10 @@
           <span class="start-pen" aria-hidden="true">⚡</span>
         </button>
         <p class="level-badge" id="home-level"></p>
-        <div class="rule-strip" aria-label="三个篮子">
-          <span><b>📦 的</b> + 东西</span>
-          <span><b>🏃 地</b> + 动作</span>
-          <span>动作 + <b>📏 得</b></span>
-        </div>
+        <div class="rule-strip" id="rule-strip" aria-label="三个篮子"></div>
         <div class="actions center">
+          <button class="btn" id="btn-home-lesson" type="button">📖 复习三个篮子</button>
+          <button class="btn" id="btn-home-records" type="button" hidden>🏆 我的纪录</button>
           <button class="btn" id="btn-home-essay" type="button" hidden>📒 团团的作文</button>
         </div>
         <p class="hint center" id="home-count" hidden></p>
@@ -67,10 +65,14 @@
           <span class="tuan-face" id="basket-face" aria-hidden="true">🐼</span>
           <p class="tuan-bubble" id="basket-line" aria-live="polite"></p>
         </div>
+        <!-- A wrong basket: the same short card every time, then she taps the right one -->
+        <div class="why-card" id="why" hidden aria-live="polite">
+          <span class="why-glyph" id="why-glyph"></span>
+          <p class="why-text"><span class="why-cue" id="why-cue"></span> <span class="why-tag" id="why-tag"></span><br /><strong id="why-rule"></strong></p>
+        </div>
         <div class="baskets" id="baskets" role="group" aria-label="放进哪个篮子？"></div>
         <div class="actions center">
           <button class="link-btn" id="btn-basket-hint" type="button">🔍 提示</button>
-          <button class="btn btn-primary" id="btn-basket-go" type="button" hidden>知道了 →</button>
         </div>
       </section>
 
@@ -111,12 +113,49 @@
           <h2 class="report-title">🏅 团团的成绩单</h2>
           <ul class="report-rows" id="report-rows"></ul>
           <p class="report-sum" id="report-sum"></p>
+          <p class="report-compare" id="report-compare" hidden></p>
           <p class="end-line" id="report-line"></p>
           <p class="level-badge" id="report-level"></p>
           <div class="actions center">
             <button class="btn" id="btn-report-home" type="button">回首页</button>
+            <button class="btn" id="btn-report-records" type="button">🏆 我的纪录</button>
             <button class="btn btn-primary" id="btn-report-more" type="button">再来一轮 ⚡</button>
           </div>
+        </div>
+      </section>
+      <!-- 📖 the lesson before a level -->
+      <section id="view-lesson" class="view" hidden>
+        <p class="lesson-step" id="lesson-step"></p>
+        <div class="tuan-says">
+          <span class="tuan-face" aria-hidden="true">🐼</span>
+          <p class="tuan-bubble" id="lesson-line"></p>
+        </div>
+        <div class="lesson-card" id="lesson-card">
+          <div class="lesson-glyph" id="lesson-glyph"></div>
+          <p class="lesson-title" id="lesson-title"></p>
+          <p class="lesson-rule" id="lesson-rule"></p>
+          <ul class="lesson-examples" id="lesson-examples"></ul>
+          <span id="lesson-speak"></span>
+        </div>
+        <div class="actions center">
+          <button class="btn btn-primary" id="btn-lesson-next" type="button">下一个 →</button>
+        </div>
+      </section>
+
+      <!-- 🏆 我的纪录 -->
+      <section id="view-records" class="view" hidden>
+        <div class="note-top">
+          <span class="note-emoji" aria-hidden="true">🏆</span>
+          <h2 class="play-title">我的纪录</h2>
+        </div>
+        <div class="level-tabs" id="records-tabs" role="tablist" aria-label="年级"></div>
+        <div class="record-tiles" id="record-tiles"></div>
+        <div class="record-chart" id="record-chart"></div>
+        <ol class="record-list" id="record-list"></ol>
+        <p class="hint center" id="record-empty" hidden>这个年级还没有计时的纪录。玩一篮 ⚡ 就有了！</p>
+        <div class="actions center">
+          <button class="btn" id="btn-records-home" type="button">回首页</button>
+          <button class="btn btn-primary" id="btn-records-play" type="button">玩一篮 ⚡</button>
         </div>
       </section>
       <p class="toast" id="toast" role="status" hidden></p>

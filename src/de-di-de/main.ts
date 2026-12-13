@@ -1,7 +1,9 @@
 import { isTestMode } from "../story-builder/library";
 import { $, readPinyinPref, savePinyinPref, speak, speakButton } from "../story-builder/ui";
-import { answer, current, isDone, newBasket, nextHint, type BasketState } from "./basket";
-import { DES, NOTES, type De, type Level, type Note } from "./content";
+import { answer, current, isDone, newBasket, nextHint, type BasketItem, type BasketState } from "./basket";
+import { DES, LEVELS, NOTES, PHRASES, type De, type Level, type Note, type Phrase } from "./content";
+import { glyph } from "./glyph";
+import { lessonDue, lessonsFor, withLesson, type Lesson, type LessonCard } from "./lesson";
 import {
   basketOpenLine,
   comboLine,
@@ -9,10 +11,11 @@ import {
   homeLine,
   noteOpenLine,
   noteStampLine,
+  oopsLine,
+  practiceLine,
   praise,
   reportLine,
   rightTapLine,
-  wrongLine,
 } from "./lines";
 import {
   INK,
@@ -33,15 +36,17 @@ import {
   type ParsedNote,
   type Stamp,
 } from "./note";
-import { cellPinyin, speechText, type Parsed } from "./parse";
+import { cellPinyin, correctText, parse, speechText, type Parsed } from "./parse";
 import { loadProgress, saveProgress, withStamp, type Progress } from "./progress";
-import { BASKET, PICTURE, hintFor, whyLine } from "./rules";
+import { BASKET, MNEMONIC, PART, PICTURE, explain, hintFor, whyLine } from "./rules";
+import { bestFirstTry, compareLine, dayLabel, roundsAt, timedAt } from "./records";
 import {
   ESSAY_AFTER,
   afterRound,
   currentLevel,
   essayOpen,
   isStarter,
+  kindsFor,
   levelFromQuery,
   pickNote,
   planRound,
@@ -60,9 +65,9 @@ function applyPinyin(): void {
   $("btn-pinyin").setAttribute("aria-pressed", String(showPinyin));
 }
 
-type View = "home" | "basket" | "note" | "report";
+type View = "home" | "basket" | "note" | "report" | "lesson" | "records";
 function show(view: View): void {
-  for (const v of ["home", "basket", "note", "report"] as View[]) $(`view-${v}`).hidden = v !== view;
+  for (const v of ["home", "basket", "note", "report", "lesson", "records"] as View[]) $(`view-${v}`).hidden = v !== view;
   $("btn-home").style.visibility = view === "home" ? "hidden" : "visible";
   window.scrollTo({ top: 0 });
 }
@@ -89,7 +94,7 @@ function bounce(face: string): void {
   f.classList.add("bounce");
 }
 
-// ---------- the run: ⚡ → 📝 → 🏅 ----------
+// ---------- the run: (📖) ⚡ → 📝 → 🏅 ----------
 
 /** "session": ⚡ 📝 🏅. "more": 再来一轮 ⚡ 🏅. "essay": 团团's 作文 on its own. */
 interface Run {
@@ -97,7 +102,7 @@ interface Run {
   level: Level;
   /** Levels open when the run started, to cheer a new one. */
   openAtStart: number;
-  basket?: { state: BasketState; seconds?: number; record: boolean; level: Level };
+  basket?: { state: BasketState; seconds?: number; record: boolean; level: Level; fastestBefore?: number };
   stamp?: Stamp;
 }
 let run: Run | undefined;
@@ -107,7 +112,7 @@ const STAGES: Record<Run["kind"], string[]> = { session: ["⚡", "📝", "🏅"]
 function renderStrip(id: string, at: number): void {
   const strip = $(id);
   const stages = run ? STAGES[run.kind] : [];
-  strip.hidden = stages.length === 0;
+  strip.hidden = stages.length === 0 || at < 0;
   strip.replaceChildren(
     ...stages.map((icon, i) => Object.assign(document.createElement("li"), { textContent: icon, className: i < at ? "done" : i === at ? "now" : "" })),
   );
@@ -124,19 +129,35 @@ function renderHome(): void {
   run = undefined;
   basket = undefined;
   note = undefined;
+  lesson = undefined;
   const level = playLevel();
   $("home-line").textContent = homeLine(progress.rounds);
-  $("start-sub").textContent = isStarter(progress) ? "先试四个，不计时" : `P${level} · 8 个，看你多快！`;
+  $("start-sub").textContent = isStarter(progress) ? "先学三个篮子，再试四个" : `P${level} · 8 个，看你多快！`;
   $("home-level").textContent = levelLine(level);
+  renderRuleStrip();
   const best = progress.fastest[level];
   $("home-count").hidden = progress.rounds === 0;
   $("home-count").textContent = `已经分了 ${progress.rounds} 篮` + (best ? ` · 🏆 P${level} 最快 ${best} 秒` : "");
+  $("btn-home-records").hidden = progress.rounds === 0;
   const essayBtn = $<HTMLButtonElement>("btn-home-essay");
   const wait = Math.max(0, ESSAY_AFTER - progress.sessions);
   essayBtn.hidden = progress.rounds === 0;
   essayBtn.disabled = !essayOpen(progress);
   essayBtn.textContent = wait ? `📒 团团的作文（再玩 ${wait} 轮就打开）` : "📒 挑战团团的作文";
   show("home");
+}
+
+/** 的 🥄 + 东西 · 地 🏃 + 动作 · 动作 + 得 🏁, each character with its part lit. */
+function renderRuleStrip(): void {
+  $("rule-strip").replaceChildren(
+    ...DES.map((d) => {
+      const span = Object.assign(document.createElement("span"), { className: `rule-${d}` });
+      const word = (t: string) => document.createTextNode(t);
+      if (d === "得") span.append(word("动作 + "), glyph(d, 1.4), word(` ${PICTURE[d]}`));
+      else span.append(glyph(d, 1.4), word(` ${PICTURE[d]} ${BASKET[d]}`));
+      return span;
+    }),
+  );
 }
 
 function levelLine(level: Level): string {
@@ -147,7 +168,75 @@ function levelLine(level: Level): string {
 
 function startSession(kind: "session" | "more"): void {
   run = { kind, level: playLevel(), openAtStart: unlocked(progress).length };
-  startBasket();
+  const due = lessonDue(progress, run.level, kindsFor(progress, run.level));
+  if (due) startLesson([due], "session");
+  else startBasket();
+}
+
+// ---------- 📖 the lesson before a level ----------
+
+interface LessonPlay {
+  lessons: Lesson[];
+  cards: LessonCard[];
+  at: number;
+  /** "session": then practice and the round. "home": replayed from home. */
+  then: "session" | "home";
+}
+let lesson: LessonPlay | undefined;
+
+function startLesson(lessons: Lesson[], then: LessonPlay["then"]): void {
+  lesson = { lessons, cards: lessons.flatMap((l) => l.cards), at: 0, then };
+  renderLesson();
+  show("lesson");
+}
+
+function renderLesson(): void {
+  const l = lesson!;
+  const card = l.cards[l.at];
+  const level = l.lessons[0].level;
+  $("lesson-step").textContent = `📖 P${level} 的三个篮子 · ${l.at + 1} / ${l.cards.length}`;
+  $("lesson-line").textContent =
+    l.at === 0 ? (l.then === "home" ? "我们再看一遍，记住每个字身上的小秘密！" : `开始 P${level} 以前，先认识篮子！每个字身上都有一个小秘密。`) : "看看这一个！";
+  $("lesson-glyph").replaceChildren(glyph(card.de, undefined, `${card.de}，${PART[card.de]}`));
+  $("lesson-card").className = `lesson-card lesson-${card.de}`;
+  $("lesson-title").textContent = card.title ?? `${PICTURE[card.de]} ${MNEMONIC[card.de]}`;
+  $("lesson-rule").textContent = card.line ?? "";
+  $("lesson-rule").hidden = !card.line;
+  $("lesson-examples").replaceChildren(
+    ...card.examples.map((t) => {
+      const li = document.createElement("li");
+      const p = parse(t);
+      const box = document.createElement("span");
+      renderText(box, p, () => ({ text: p.gaps[0].answer, cls: `gap-right gap-${p.gaps[0].answer}` }), p.gaps[0].cueCells);
+      const tag = Object.assign(document.createElement("small"), { className: "lesson-tag", textContent: explain(p.gaps[0]).tag });
+      li.append(box, tag);
+      return li;
+    }),
+  );
+  $("lesson-speak").replaceChildren(speakButton(`${card.de}。${card.examples.map((t) => correctText(parse(t))).join("。")}`));
+  $("btn-lesson-next").textContent = l.at < l.cards.length - 1 ? "下一个 →" : "我记住了，试一试！";
+}
+
+function onLessonNext(): void {
+  const l = lesson;
+  if (!l) return;
+  if (l.at < l.cards.length - 1) {
+    l.at++;
+    return renderLesson();
+  }
+  for (const x of l.lessons) progress = withLesson(progress, x.id);
+  save();
+  lesson = undefined;
+  // The very first round is already short, untimed and guided: it is the practice.
+  if (l.then === "session" && isStarter(progress)) return startBasket();
+  const texts = l.lessons.flatMap((x) => x.practice).slice(0, 3);
+  startPractice(texts.map((t) => PHRASES.find((p) => p.text === t)!), l.then);
+}
+
+function replayLesson(): void {
+  const level = playLevel();
+  run = undefined;
+  startLesson(lessonsFor(level, kindsFor(progress, level)), "home");
 }
 
 // ---------- the ⚡ clock (paused while a wrong answer is explained: no time penalty) ----------
@@ -185,8 +274,12 @@ interface Basket {
   s: BasketState;
   level: Level;
   timed: boolean;
-  /** Showing why a wrong basket was wrong; waits for 知道了. */
-  explaining?: De;
+  /** Pictures on and the deciding word glowing before she answers (lesson practice, the starter). */
+  guided: boolean;
+  /** Lesson practice: not counted anywhere; `then` says what comes after. */
+  practice?: LessonPlay["then"];
+  /** A wrong basket: the right one, which she now taps herself. */
+  fixing?: { item: BasketItem; picked: De };
   /** Right answers so far, for the praise. */
   rights: number;
   /** Just answered right: the gap shows the answer for a moment. */
@@ -198,7 +291,7 @@ function startBasket(): void {
   const r = run!;
   const starter = isStarter(progress);
   const phrases = planRound(progress, r.level, `${progress.rounds}:${Date.now()}`);
-  basket = { s: newBasket(phrases), level: r.level, timed: !starter, rights: 0 };
+  basket = { s: newBasket(phrases), level: r.level, timed: !starter, guided: starter, rights: 0 };
   $("basket-line").textContent = basketOpenLine(starter, basket.timed);
   const best = progress.fastest[r.level];
   $("basket-best").textContent = basket.timed && best ? `🏆 ${best} 秒` : "";
@@ -206,6 +299,18 @@ function startBasket(): void {
   renderBasket();
   show("basket");
   if (basket.timed) startClock();
+  drawClock();
+}
+
+function startPractice(phrases: Phrase[], then: LessonPlay["then"]): void {
+  stopClock();
+  const level = phrases[0]?.level ?? playLevel();
+  basket = { s: newBasket(phrases), level, timed: false, guided: true, practice: then, rights: 0 };
+  $("basket-line").textContent = practiceLine;
+  $("basket-best").textContent = "";
+  renderStrip("stage-strip", -1);
+  renderBasket();
+  show("basket");
   drawClock();
 }
 
@@ -251,37 +356,34 @@ function renderBasket(lit: number[] = []): void {
   const b = basket!;
   const it = current(b.s);
   const done = b.s.items.length - b.s.queue.length;
-  $("basket-count").textContent = `${Math.min(done + 1, b.s.items.length)} / ${b.s.items.length}`;
+  $("basket-count").textContent = `${b.practice ? "练习 " : ""}${Math.min(done + 1, b.s.items.length)} / ${b.s.items.length}`;
   $("combo").textContent = b.s.combo >= 2 ? `🔥 连对 ${b.s.combo}` : "";
+  $("why").hidden = true;
   if (!it) return;
-  const g = it.parsed.gaps[0];
-  renderText($("phrase-text"), it.parsed, () =>
-    b.explaining
-      ? { text: b.explaining, cls: "gap-wrong" }
-      : b.showing
-        ? { text: b.showing, cls: "gap-right" }
-        : { text: BLANK, cls: "gap-now" },
-  lit.length ? lit : b.explaining ? g.cueCells : []);
+  const cue = b.guided ? it.parsed.gaps[0].cueCells : [];
+  renderText($("phrase-text"), it.parsed, () => ({ text: BLANK, cls: "gap-now" }), lit.length ? lit : cue);
   $("phrase-speak").replaceChildren(speakButton(speechText(it.parsed)));
-  const pictures = b.level === 3 || b.s.hintStep >= 3;
-  renderBaskets($("baskets"), (d) => onBasket(d), pictures, b.explaining !== undefined || b.showing !== undefined);
-  $("btn-basket-go").hidden = b.explaining === undefined;
-  $("btn-basket-hint").hidden = b.explaining !== undefined;
+  renderBaskets($("baskets"), onBasket, { pictures: showPictures(b), disabled: false });
+  $("btn-basket-hint").hidden = false;
 }
 
-function renderBaskets(box: HTMLElement, pick: (d: De) => void, pictures: boolean, disabled: boolean, only?: De[]): void {
+const showPictures = (b: Basket): boolean => b.guided || b.level === 3 || b.s.hintStep >= 3;
+
+/** The three baskets: each character drawn with its part lit (勺 土 彳). */
+function renderBaskets(box: HTMLElement, pick: (d: De) => void, opts: { pictures: boolean; disabled: boolean; only?: De }): void {
   box.replaceChildren(
-    ...DES.filter((d) => !only || only.includes(d)).map((d) => {
+    ...DES.map((d) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `basket basket-${d}`;
-      btn.disabled = disabled;
+      btn.className = `basket basket-${d}` + (opts.only === d ? " basket-glow" : "");
+      btn.disabled = opts.disabled || (opts.only !== undefined && opts.only !== d);
       btn.dataset.de = d;
       btn.setAttribute("aria-label", d);
       const pic = Object.assign(document.createElement("span"), { className: "basket-pic", textContent: PICTURE[d] });
-      const ch = Object.assign(document.createElement("span"), { className: "basket-char", textContent: d });
+      const ch = Object.assign(document.createElement("span"), { className: "basket-char" });
+      ch.append(glyph(d));
       const label = Object.assign(document.createElement("small"), { className: "basket-label", textContent: BASKET[d] });
-      pic.hidden = label.hidden = !pictures;
+      pic.hidden = label.hidden = !opts.pictures;
       btn.append(pic, ch, label);
       btn.addEventListener("click", () => pick(d));
       return btn;
@@ -291,53 +393,60 @@ function renderBaskets(box: HTMLElement, pick: (d: De) => void, pictures: boolea
 
 function onBasket(d: De): void {
   const b = basket;
-  if (!b || b.explaining || b.showing) return;
+  if (!b || b.showing) return;
+  if (b.fixing) return onBasketFix(d);
   const r = answer(b.s, d);
   if (!r) return;
   b.s = r.state;
-  const gap = r.result.item.parsed.gaps[0];
-  if (r.result.right) {
-    b.rights++;
-    $("basket-line").textContent = comboLine(b.s.combo) ?? praise(b.rights);
-    bounce("basket-face");
-    // Show the answer in the gap for a moment, on the phrase just done.
-    b.showing = d;
-    const doneItem = r.result.item;
-    renderText($("phrase-text"), doneItem.parsed, () => ({ text: d, cls: "gap-right" }));
-    renderBaskets($("baskets"), () => {}, b.level === 3, true);
-    $("combo").textContent = b.s.combo >= 2 ? `🔥 连对 ${b.s.combo}` : "";
-    setTimeout(() => {
-      if (basket !== b) return;
-      b.showing = undefined;
-      if (isDone(b.s)) endBasket();
-      else renderBasket();
-    }, 450);
-    return;
-  }
-  // Wrong: the clock stops while 团团 explains, so it never costs time.
+  if (r.result.right) return showRight(b, r.result.item, comboLine(b.s.combo) ?? praise(++b.rights));
+  // Wrong: the clock stops; the same short card every time; then she taps the right one herself.
   pauseClock();
-  b.explaining = d;
-  $("basket-line").textContent = wrongLine(r.result.item.phrase, gap, d);
-  // Render the phrase that was wrong (it has gone to the back of the line).
+  b.fixing = { item: r.result.item, picked: d };
+  const gap = r.result.item.parsed.gaps[0];
+  $("basket-line").textContent = oopsLine(r.result.item.phrase, d);
   renderText($("phrase-text"), r.result.item.parsed, () => ({ text: d, cls: "gap-wrong" }), gap.cueCells);
-  renderBaskets($("baskets"), () => {}, b.level === 3, true);
+  const e = explain(gap);
+  $("why-glyph").replaceChildren(glyph(gap.answer));
+  $("why-cue").textContent = `「${e.cue}」`;
+  $("why-tag").textContent = e.tag;
+  $("why-rule").textContent = e.rule;
+  $("why").className = `why-card why-${gap.answer}`;
+  $("why").hidden = false;
+  renderBaskets($("baskets"), onBasket, { pictures: true, disabled: false, only: gap.answer });
   $("combo").textContent = "";
-  $("btn-basket-go").hidden = false;
   $("btn-basket-hint").hidden = true;
 }
 
-function onBasketGo(): void {
-  const b = basket;
-  if (!b || !b.explaining) return;
-  b.explaining = undefined;
-  $("basket-line").textContent = "这一个等一下还会回来哦！";
+function onBasketFix(d: De): void {
+  const b = basket!;
+  const f = b.fixing!;
+  if (d !== f.item.parsed.gaps[0].answer) return;
+  b.fixing = undefined;
   if (b.timed) resumeClock();
-  renderBasket();
+  $("why").hidden = true;
+  showRight(b, f.item, `对！${f.item.parsed.gaps[0].answer === "的" ? "白勺「的」" : f.item.parsed.gaps[0].answer === "地" ? "土也「地」" : "双人「得」"}，等一下它还会回来哦！`);
+}
+
+/** Shows the answer in the gap for a moment, then the next phrase (or the end). */
+function showRight(b: Basket, item: BasketItem, line: string): void {
+  $("basket-line").textContent = line;
+  bounce("basket-face");
+  const d = item.parsed.gaps[0].answer;
+  b.showing = d;
+  renderText($("phrase-text"), item.parsed, () => ({ text: d, cls: `gap-right gap-${d}` }), item.parsed.gaps[0].cueCells);
+  renderBaskets($("baskets"), () => {}, { pictures: showPictures(b), disabled: true });
+  $("combo").textContent = b.s.combo >= 2 ? `🔥 连对 ${b.s.combo}` : "";
+  setTimeout(() => {
+    if (basket !== b) return;
+    b.showing = undefined;
+    if (isDone(b.s)) endBasket();
+    else renderBasket();
+  }, b.guided ? 900 : 450);
 }
 
 function onBasketHint(): void {
   const b = basket;
-  if (!b || b.explaining || b.showing) return;
+  if (!b || b.fixing || b.showing) return;
   const h = nextHint(b.s);
   const it = current(b.s);
   if (!h || !it) return;
@@ -349,14 +458,29 @@ function onBasketHint(): void {
 
 function endBasket(): void {
   const b = basket!;
+  basket = undefined;
+  if (b.practice) {
+    if (b.practice === "home") {
+      toast("复习完了！🎉");
+      return renderHome();
+    }
+    toast("练好了！现在开始 ⚡");
+    return startBasket();
+  }
   const seconds = b.timed ? elapsed() : undefined;
   stopClock();
+  const fastestBefore = progress.fastest[b.level];
   const out = afterRound(progress, b.level, b.s, seconds);
   progress = out.progress;
   save();
-  run!.basket = { state: b.s, seconds: seconds === undefined ? undefined : roundSeconds(seconds), record: out.record, level: b.level };
+  run!.basket = {
+    state: b.s,
+    seconds: seconds === undefined ? undefined : roundSeconds(seconds),
+    record: out.record,
+    level: b.level,
+    fastestBefore,
+  };
   if (out.record) toast(`🏆 新纪录！${roundSeconds(seconds!)} 秒！`);
-  basket = undefined;
   if (run!.kind === "session") startNote(pickNote(progress, run!.level, "diary"));
   else showReport();
 }
@@ -372,6 +496,8 @@ interface NotePlay {
   /** 作文 🔍: 1 shows the sentence, 2 the “de” itself. */
   hintStep: number;
   done: boolean;
+  /** After a wrong pick, the right basket glows and is the only one to tap. */
+  glow?: De;
 }
 let note: NotePlay | undefined;
 
@@ -398,7 +524,7 @@ function renderNote(lit: number[] = []): void {
     renderText($("note-text"), parsed, (i) =>
       i < f.filled ? { text: parsed.gaps[i].answer, cls: "gap-right" } : { text: BLANK, cls: i === f.filled ? "gap-now" : "gap-later" },
     lit);
-    renderBaskets($("note-baskets"), onFill, pl.p.note.level === 3, pl.done);
+    renderBaskets($("note-baskets"), onFill, { pictures: pl.p.note.level === 3, disabled: pl.done, only: pl.glow });
     $("note-baskets").hidden = pl.done;
     $("ink").textContent = "";
     return;
@@ -419,7 +545,7 @@ function renderNote(lit: number[] = []): void {
   );
   const fixing = pl.fixing;
   $("note-baskets").hidden = fixing === undefined;
-  if (fixing !== undefined) renderBaskets($("note-baskets"), (d) => onFix(fixing, d), pl.p.note.level === 3, false);
+  if (fixing !== undefined) renderBaskets($("note-baskets"), (d) => onFix(fixing, d), { pictures: pl.p.note.level === 3, disabled: false, only: pl.glow });
 }
 
 function onFill(d: De): void {
@@ -430,12 +556,14 @@ function onFill(d: De): void {
   if (!r) return;
   pl.fill = r.state;
   if (r.right) {
+    pl.glow = undefined;
     bounce("note-face");
     $("note-line").textContent = praise(pl.fill.filled);
     if (fillDone(pl.p, pl.fill)) return endNote(fillStamp(pl.p, pl.fill));
     renderNote();
   } else {
-    $("note-line").textContent = wrongLine(undefined, gap, d);
+    $("note-line").textContent = `差一点！${whyLine(gap)}`;
+    pl.glow = gap.answer;
     renderNote(gap.cueCells);
   }
 }
@@ -464,10 +592,12 @@ function onFix(gap: number, d: De): void {
   pl.check = r.state;
   if (r.right) {
     pl.fixing = undefined;
+    pl.glow = undefined;
     $("note-line").textContent = `对了！${whyLine(pl.p.parsed.gaps[gap])}`;
     renderNote();
   } else {
-    $("note-line").textContent = `不是「${d}」哦～${whyLine(pl.p.parsed.gaps[gap])}`;
+    $("note-line").textContent = `差一点！${whyLine(pl.p.parsed.gaps[gap])}`;
+    pl.glow = pl.p.parsed.gaps[gap].answer;
     renderNote(pl.p.parsed.gaps[gap].cueCells);
   }
 }
@@ -568,11 +698,113 @@ function showReport(): void {
   $("report-rows").replaceChildren(...rows);
   const first = b ? b.state.items.length - b.state.missed.length : 0;
   $("report-sum").textContent = b ? `一次就分对 ${first} / ${b.state.items.length} 个` : "";
+  const cmp = b && b.seconds !== undefined ? compareLine(progress, b.level, b.fastestBefore) : undefined;
+  $("report-compare").hidden = !cmp;
+  $("report-compare").textContent = cmp ?? "";
   $("report-line").textContent = reportLine(b ? weakestThisRound(b.state) : undefined);
   const now = unlocked(progress);
   $("report-level").textContent =
     !queryLevel && now.length > r.openAtStart ? `🎉 升级了！现在可以玩 P${now.at(-1)} 了！` : levelLine(playLevel());
   show("report");
+}
+
+// ---------- 🏆 我的纪录 ----------
+
+function showRecords(level: Level = run?.basket?.level ?? playLevel()): void {
+  const levels = LEVELS.filter((l) => unlocked(progress).includes(l) || roundsAt(progress, l).length > 0 || l === level);
+  $("records-tabs").replaceChildren(
+    ...levels.map((l) => {
+      const t = Object.assign(document.createElement("button"), { type: "button", textContent: `P${l}`, className: "level-tab" });
+      t.setAttribute("role", "tab");
+      t.setAttribute("aria-selected", String(l === level));
+      t.addEventListener("click", () => showRecords(l));
+      return t;
+    }),
+  );
+  const timed = timedAt(progress, level);
+  const fastest = progress.fastest[level];
+  const best = bestFirstTry(progress, level);
+  const tile = (big: string, small: string) => {
+    const d = Object.assign(document.createElement("div"), { className: "record-tile" });
+    d.append(Object.assign(document.createElement("strong"), { textContent: big }), Object.assign(document.createElement("small"), { textContent: small }));
+    return d;
+  };
+  $("record-tiles").replaceChildren(
+    tile(fastest ? `${fastest} 秒` : "—", "🏆 最快"),
+    tile(best ? `${best.firstTry} / ${best.size}` : "—", "⭐ 一次就对最多"),
+    tile(String(roundsAt(progress, level).length), "🧺 玩了几篮"),
+  );
+  renderChart($("record-chart"), timed.slice(-15), fastest);
+  const recent = roundsAt(progress, level).slice(-10).reverse();
+  $("record-list").replaceChildren(
+    ...recent.map((x) => {
+      const li = document.createElement("li");
+      const isBest = x.seconds !== undefined && x.seconds === fastest;
+      li.className = isBest ? "is-best" : "";
+      li.append(
+        Object.assign(document.createElement("span"), { textContent: dayLabel(x.at) }),
+        Object.assign(document.createElement("span"), { textContent: x.seconds !== undefined ? `⏱️ ${x.seconds} 秒` : "不计时" }),
+        Object.assign(document.createElement("span"), { textContent: `一次就对 ${x.firstTry} / ${x.size}` }),
+        Object.assign(document.createElement("span"), { textContent: isBest ? "🏆" : "" }),
+      );
+      return li;
+    }),
+  );
+  $("record-empty").hidden = timed.length > 0;
+  show("records");
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/**
+ * Her times at one level, oldest left: one series (no legend), a 2px
+ * line, 8px dots, the fastest marked 🏆. Tap a dot to see its time; the
+ * list underneath is the same data as a table.
+ */
+function renderChart(box: HTMLElement, rounds: { seconds: number; at: number }[], fastest: number | undefined): void {
+  box.replaceChildren();
+  box.hidden = rounds.length < 2;
+  if (rounds.length < 2) return;
+  const W = 320, H = 150, L = 34, R = 12, T = 16, B = 22;
+  const ys = rounds.map((r) => r.seconds);
+  const lo = Math.floor(Math.min(...ys) - 1), hi = Math.ceil(Math.max(...ys) + 1);
+  const x = (i: number) => L + (i * (W - L - R)) / Math.max(1, rounds.length - 1);
+  // Faster is better, so it goes up: the y axis counts down.
+  const y = (s: number) => T + ((s - lo) / (hi - lo)) * (H - T - B);
+  const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    return e;
+  };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `最近 ${rounds.length} 篮的用时` });
+  for (const s of [lo, hi]) {
+    svg.append(el("line", { x1: L, x2: W - R, y1: y(s), y2: y(s), class: "chart-grid" }));
+    const t = el("text", { x: L - 6, y: y(s) + 4, class: "chart-axis", "text-anchor": "end" });
+    t.textContent = `${s}秒`;
+    svg.append(t);
+  }
+  const cap = el("text", { x: L, y: H - 6, class: "chart-axis" });
+  cap.textContent = "↑ 越高越快 · 从左到右是一篮一篮";
+  svg.append(cap);
+  svg.append(el("polyline", { points: rounds.map((r, i) => `${x(i)},${y(r.seconds)}`).join(" "), class: "chart-line" }));
+  const tip = Object.assign(document.createElement("p"), { className: "chart-tip" });
+  rounds.forEach((r, i) => {
+    const best = r.seconds === fastest;
+    const g = el("g", { class: "chart-dot" + (best ? " best" : ""), tabindex: 0 });
+    g.append(el("circle", { cx: x(i), cy: y(r.seconds), r: 14, class: "chart-hit" }), el("circle", { cx: x(i), cy: y(r.seconds), r: 4.5 }));
+    const say = () => (tip.textContent = `${dayLabel(r.at)} · ${r.seconds} 秒${best ? " 🏆 最快" : ""}`);
+    g.addEventListener("click", say);
+    g.addEventListener("mouseenter", say);
+    g.addEventListener("focus", say);
+    svg.append(g);
+    if (best) {
+      const t = el("text", { x: x(i), y: y(r.seconds) - 9, class: "chart-best", "text-anchor": "middle" });
+      t.textContent = "🏆";
+      svg.append(t);
+    }
+  });
+  tip.textContent = "点一点圆点，看看那一篮用了几秒。";
+  box.append(svg, tip);
 }
 
 // ---------- wiring ----------
@@ -594,18 +826,28 @@ function init(): void {
     renderHome();
   });
   $("btn-start").addEventListener("click", () => startSession("session"));
-  $("btn-basket-go").addEventListener("click", onBasketGo);
+  $("btn-home-lesson").addEventListener("click", replayLesson);
+  $("btn-home-records").addEventListener("click", () => showRecords(progress.history.at(-1)?.level ?? playLevel()));
+  $("btn-lesson-next").addEventListener("click", onLessonNext);
   $("btn-basket-hint").addEventListener("click", onBasketHint);
   $("btn-note-hint").addEventListener("click", onNoteHint);
   $("btn-finish").addEventListener("click", onFinish);
   $("btn-end-home").addEventListener("click", renderHome);
   $("btn-end-next").addEventListener("click", showReport);
   $("btn-report-home").addEventListener("click", renderHome);
+  $("btn-report-records").addEventListener("click", () => showRecords());
   $("btn-report-more").addEventListener("click", () => startSession("more"));
+  $("btn-records-home").addEventListener("click", renderHome);
+  $("btn-records-play").addEventListener("click", () => startSession("session"));
   $("btn-home-essay").addEventListener("click", () => {
     if (!essayOpen(progress)) return;
     run = { kind: "essay", level: playLevel(), openAtStart: unlocked(progress).length };
     startNote(pickNote(progress, run.level, "essay"));
+  });
+  // Tapping 团团 reads the phrase too.
+  $("basket-face").addEventListener("click", () => {
+    const it = basket && current(basket.s);
+    if (it) speak(speechText(it.parsed));
   });
   // A grown-up can open one note directly: ?note=p4-hawker.
   const noteId = new URLSearchParams(location.search).get("note");
@@ -616,11 +858,5 @@ function init(): void {
     startNote(jump);
   }
 }
-
-// Tiny helper so 🔊 on the phrase isn't the only way to hear it: tapping 团团 reads it too.
-$("basket-face").addEventListener("click", () => {
-  const it = basket && current(basket.s);
-  if (it) speak(speechText(it.parsed));
-});
 
 init();
