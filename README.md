@@ -298,6 +298,12 @@ it (the story's own `wrongReadings` line, else a generic nudge). Once
 it's right, the strip plays while 团团 reads it aloud, with a stamp:
 优 (first 检查), 良 (2–3), 加油 (more). `?story=<id>` opens one story, without the warm-up.
 
+From 小四 up, most strips are dialogues (each card has a `speaker`
+name tag; 团团 points out the same person talking twice) or
+explanatory paragraphs (topic, cause and effect, example, conclusion),
+so the order comes from meaning rather than time words. Stories marked
+`retired` are no longer dealt but stay so saved records find them.
+
 Stories and the 组句 warm-up sentences are in
 `src/story-order/stories.ts`; `stories.test.ts` checks the data, not
 that a story has only one sensible order, so read a new one aloud in a

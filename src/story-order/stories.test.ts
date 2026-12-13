@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeStories,
   PANELS_PER_LEVEL,
   ROLE_ORDER,
   acceptedOrders,
@@ -10,7 +11,7 @@ import {
 describe("story-order stories", () => {
   for (const level of [1, 2, 3] as const) {
     it(`level ${level} has at least 3 stories and 6 组句 sentences`, () => {
-      expect(stories.filter((s) => s.level === level).length).toBeGreaterThanOrEqual(3);
+      expect(activeStories().filter((s) => s.level === level).length).toBeGreaterThanOrEqual(3);
       expect(chunkSentences.filter((s) => s.level === level).length).toBeGreaterThanOrEqual(6);
     });
   }
@@ -30,6 +31,13 @@ describe("story-order stories", () => {
         const texts = story.panels.map((p) => p.text);
         expect(new Set(texts).size).toBe(texts.length);
         for (const t of texts) expect(t).toMatch(/[。！？”]$/);
+      });
+
+      it("names a speaker on every line of a dialogue, or on none", () => {
+        const named = story.panels.filter((p) => p.speaker).length;
+        expect([0, story.panels.length]).toContain(named);
+        // A dialogue has at least two people talking.
+        if (named) expect(new Set(story.panels.map((p) => p.speaker)).size).toBeGreaterThanOrEqual(2);
       });
 
       it("has a picture and at least one clue in every panel", () => {

@@ -139,12 +139,19 @@ export function chunkSolved(s: ChunkSentence, placement: Placement): boolean {
 
 export const GENERIC_WRONG_LINE = "这两格好像不对。找找时间词和连接词，想一想谁先谁后吧！";
 
-/** What 团团 says about a wrong pair: the story's own line, if it has one. */
+export const SAME_SPEAKER_LINE = "同一个人连着说了两句——对话通常是你一句、我一句。想一想：谁先问，谁回答？";
+export const DIALOGUE_WRONG_LINE = "这两句好像接不上。想一想：这一句是在回答什么？";
+
+/** What 团团 says about a wrong pair: the story's own line if it has
+ * one; in a dialogue, a nudge about who is talking; else a generic one. */
 export function wrongLine(story: OrderStory, first: number, then: number): string {
-  return (
-    story.wrongReadings?.find((w) => w.first === first && w.then === then)?.line ??
-    GENERIC_WRONG_LINE
-  );
+  const own = story.wrongReadings?.find((w) => w.first === first && w.then === then)?.line;
+  if (own) return own;
+  const a = story.panels[first].speaker;
+  const b = story.panels[then].speaker;
+  if (a && a === b) return SAME_SPEAKER_LINE;
+  if (a || b) return DIALOGUE_WRONG_LINE;
+  return GENERIC_WRONG_LINE;
 }
 
 export type Stamp = "优" | "良" | "加油";

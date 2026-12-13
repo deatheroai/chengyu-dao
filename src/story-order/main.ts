@@ -53,6 +53,7 @@ import {
   ROLE_LABELS,
   acceptedOrders,
   getStory,
+  panelLine,
   type ChunkSentence,
   type Level,
   type OrderStory,
@@ -318,7 +319,7 @@ function panelEl(s: PlayState, slot: number): HTMLElement {
   el.tabIndex = 0;
   el.setAttribute("role", "button");
   el.setAttribute("aria-pressed", String(s.selected === slot));
-  el.setAttribute("aria-label", `第 ${slot + 1} 格：${p.text}`);
+  el.setAttribute("aria-label", `第 ${slot + 1} 格：${panelLine(p)}`);
   el.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -329,7 +330,17 @@ function panelEl(s: PlayState, slot: number): HTMLElement {
   pic.className = "panel-pic";
   pic.setAttribute("aria-hidden", "true");
   pic.textContent = p.picture;
-  el.append(pic, ruby(p.text, "panel-text"), speakButton(p.text));
+  const body = document.createElement("span");
+  body.className = "panel-body";
+  if (p.speaker) {
+    const who = document.createElement("span");
+    who.className = "panel-speaker";
+    who.textContent = p.speaker;
+    body.append(who);
+  }
+  body.append(ruby(p.text, "panel-text"));
+  if (p.speaker) el.classList.add("speech");
+  el.append(pic, body, speakButton(p.speaker ? `${p.speaker}说：${p.text}` : p.text));
   return el;
 }
 
@@ -377,7 +388,7 @@ const STAMP_LINE: Record<Stamp, string> = {
 };
 
 function storyText(story: OrderStory): string {
-  return story.panels.map((p) => p.text).join("");
+  return story.panels.map((p) => (p.speaker ? `${p.speaker}说：${p.text}` : p.text)).join("");
 }
 
 function onCheck(): void {
@@ -391,8 +402,8 @@ function onCheck(): void {
   if (pair) {
     const [a, b] = pair;
     const line = wrongLine(state.story, a, b);
-    const pa = state.story.panels[a].text;
-    const pb = state.story.panels[b].text;
+    const pa = panelLine(state.story.panels[a]);
+    const pb = panelLine(state.story.panels[b]);
     say(`${praise}我按你的顺序读一读：“${pa}”“${pb}”……${line}`, `${pa}${pb}${line}`);
   }
 }

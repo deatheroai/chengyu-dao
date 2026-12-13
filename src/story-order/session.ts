@@ -4,7 +4,7 @@
  */
 
 import { emptyProgress, tier, type Done, type Progress } from "./progress";
-import { chunkSentences, stories, type ChunkSentence, type Level, type OrderStory } from "./stories";
+import { activeStories, chunkSentences, type ChunkSentence, type Level, type OrderStory } from "./stories";
 
 export const WARMUPS = 2;
 export const DEFAULT_LEVEL: Level = 2;
@@ -92,14 +92,14 @@ export function pickStory(
   opts: { progress?: Progress; lastId?: string; rand?: () => number } = {},
 ): OrderStory {
   const done = (opts.progress ?? emptyProgress()).stories;
-  const atLevel = stories.filter((s) => s.level === level);
+  const atLevel = activeStories().filter((s) => s.level === level);
   const avoid = new Set(opts.lastId ? [opts.lastId] : []);
   return pickNext(without(atLevel, avoid), done, opts.rand ?? Math.random)!;
 }
 
 /** How much of a level she has got right: stories and sentences. */
 export function levelCounts(level: Level, progress: Progress) {
-  const st = stories.filter((s) => s.level === level);
+  const st = activeStories().filter((s) => s.level === level);
   const ws = chunkSentences.filter((s) => s.level === level);
   return {
     stories: st.filter((s) => progress.stories[s.id]).length,

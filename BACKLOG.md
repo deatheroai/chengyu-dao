@@ -677,6 +677,23 @@ Each stage is shippable on its own; the order is the plan.
       story and stamp. `progress.ts` keeps the last 60 rounds. No timer
       on purpose: it would push her to guess instead of reading the
       clues. A story opened with `?story=` isn't a round: no stars.
+- [x] `done` — **Harder P4/P5: dialogues and explanations
+      (2026-12-13).** Your feedback: the stories were too
+      straightforward for the grade, mostly chained by time words. Your
+      call: dialogues, mixed with topic/explanatory paragraphs with
+      cause and effect. New: P4 迟到了 (dialogue: excuse, follow-up
+      question, the real reason), 节约用水 (cause → effect → claim →
+      例如 → conclusion), 蚂蚁搬家 (dialogue with a science
+      explanation); P5 班级活动去哪里 (a discussion: suggestion,
+      objection, concession, new idea, decision), 睡眠不足
+      (phenomenon → 这是因为 → effect → 长期下去 → solution →
+      conclusion), 外公的手 (a memory held together by 这双手 / 那台修好的
+      收音机). Retired (kept for records): 失物招领, 学游泳, 冤枉.
+      Panels can have a `speaker`; 团团 says when the same person talks
+      twice in a row, and dialogues get their own generic nudge.
+      **Waiting on you:** a worksheet or past paper from her school, to
+      match the real format. **Still to do by a grown-up:** check the
+      new Chinese and read each new strip in a few wrong orders.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,

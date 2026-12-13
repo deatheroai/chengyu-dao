@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  DIALOGUE_WRONG_LINE,
   GENERIC_WRONG_LINE,
+  SAME_SPEAKER_LINE,
   chunkGaps,
   chunkSentenceText,
   chunkSolved,
@@ -166,6 +168,19 @@ describe("wrongLine", () => {
   it("uses the story's own line for that pair, else the generic one", () => {
     expect(wrongLine(kitten, 3, 2)).toContain("兽医");
     expect(wrongLine(kitten, 1, 3)).toBe(GENERIC_WRONG_LINE);
+  });
+});
+
+describe("wrongLine in a dialogue", () => {
+  const late = getStory("late-for-school")!;
+  it("points out the same person talking twice", () => {
+    expect(wrongLine(late, 0, 2)).toBe(SAME_SPEAKER_LINE);
+  });
+  it("otherwise asks what the line answers", () => {
+    expect(wrongLine(late, 1, 4)).toBe(DIALOGUE_WRONG_LINE);
+  });
+  it("still prefers the story's own line", () => {
+    expect(wrongLine(late, 4, 3)).toContain("原来是这样");
   });
 });
 

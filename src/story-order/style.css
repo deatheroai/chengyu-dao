@@ -465,3 +465,24 @@
   background: var(--card);
   font-size: 0.95rem;
 }
+
+/* A dialogue line: the speaker's name tag above the words. */
+.panel-body {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.panel-speaker {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.panel.speech {
+  border-radius: 16px 16px 16px 4px;
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress, withStory } from "./progress";
 import { WARMUPS, levelCounts, pickStory, pickWarmups } from "./session";
-import { chunkSentences, stories } from "./stories";
+import { activeStories, chunkSentences, stories } from "./stories";
 
 const seeds = [0, 0.2, 0.4, 0.6, 0.8, 0.99];
 
@@ -49,20 +49,24 @@ describe("picking by progress", () => {
   it("never repeats a story she got right while another is left", () => {
     let progress = emptyProgress();
     const seen: string[] = [];
-    for (let i = 0; i < 3; i++) {
+    const count = activeStories().filter((s) => s.level === 2).length;
+    for (let i = 0; i < count; i++) {
       const s = pickStory(2, { progress, lastId: seen.at(-1), rand: () => 0 });
       expect(seen).not.toContain(s.id);
       seen.push(s.id);
       progress = withStory(progress, s.id, "优", i);
     }
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(count);
+    // Retired stories never come up.
+    for (const id of seen) expect(stories.find((s) => s.id === id)!.retired).toBeFalsy();
   });
 
   it("brings back a story she found hard before one she got first time, oldest first after that", () => {
-    const [a, b, c] = stories.filter((s) => s.level === 2);
+    const [a, b, c, d] = activeStories().filter((s) => s.level === 2);
     let p = withStory(emptyProgress(), a.id, "优", 1);
     p = withStory(p, b.id, "加油", 2);
     p = withStory(p, c.id, "优", 3);
+    p = withStory(p, d.id, "优", 5);
     expect(pickStory(2, { progress: p, rand: () => 0.9 }).id).toBe(b.id);
     p = withStory(p, b.id, "优", 4);
     expect(pickStory(2, { progress: p }).id).toBe(a.id);
@@ -91,10 +95,10 @@ describe("picking by progress", () => {
   }
 
   it("counts what she has done at a level", () => {
-    const s = stories.find((x) => x.level === 3)!;
+    const s = activeStories().find((x) => x.level === 3)!;
     const c = levelCounts(3, withStory(emptyProgress(), s.id, "良"));
     expect(c.stories).toBe(1);
-    expect(c.storiesOf).toBe(3);
+    expect(c.storiesOf).toBe(activeStories().filter((x) => x.level === 3).length);
     expect(c.sentences).toBe(0);
   });
 });

@@ -24,6 +24,8 @@ export interface Clue {
 }
 
 export interface Panel {
+  /** Who says it, for a dialogue: shown as a name tag. */
+  speaker?: string;
   text: string;
   /** An emoji scene, 2–4 emoji. */
   picture: string;
@@ -51,6 +53,8 @@ export interface OrderStory {
   /** In the right order. */
   panels: Panel[];
   wrongReadings?: WrongReading[];
+  /** No longer dealt (too easy), kept so saved records still find it. */
+  retired?: boolean;
 }
 
 /** What a chunk says, in a 时间–人物–地点–事情 sentence. */
@@ -200,6 +204,7 @@ export const stories: OrderStory[] = [
   // ---- P4 (level 2): 5 panels, fewer 先/然后/最后 ----
   {
     id: "lost-wallet",
+    retired: true,
     title: "失物招领",
     level: 2,
     intro: "团团画了一个捡到钱包的故事。",
@@ -297,6 +302,7 @@ export const stories: OrderStory[] = [
   },
   {
     id: "swimming",
+    retired: true,
     title: "学游泳",
     level: 2,
     intro: "团团画了一个学游泳的故事。",
@@ -347,6 +353,7 @@ export const stories: OrderStory[] = [
   // ---- P5 (level 3): 6 panels, clues in the meaning more than in time words ----
   {
     id: "pencil-case",
+    retired: true,
     title: "冤枉",
     level: 3,
     intro: "团团画了一个关于铅笔盒的故事。",
@@ -514,6 +521,315 @@ export const stories: OrderStory[] = [
       { first: 2, then: 1, line: "妹妹还没哭，我安慰谁呀？" },
       { first: 3, then: 2, line: "还没找到手电筒，“亮光”是从哪里来的？" },
       { first: 5, then: 4, line: "灯还没亮，妹妹舍不得什么呢？" },
+    ],
+  },
+  // ---- P4 (level 2): dialogues and explanations ----
+  {
+    id: "late-for-school",
+    title: "迟到了",
+    level: 2,
+    intro: "团团画了老师和小明的对话。",
+    panels: [
+      {
+        speaker: "老师",
+        text: "小明，已经八点十五分了，你怎么现在才到？",
+        picture: "🧑‍🏫⏰",
+        clues: [{ word: "怎么现在才到", kind: "refer" }],
+      },
+      {
+        speaker: "小明",
+        text: "对不起，老师。我在巴士站等了很久，巴士一直没有来。",
+        picture: "👦🚏",
+        clues: [{ word: "对不起", kind: "refer" }],
+      },
+      {
+        speaker: "老师",
+        text: "那你为什么不早一点出门呢？",
+        picture: "🧑‍🏫❓",
+        clues: [
+          { word: "那", kind: "connector" },
+          { word: "早一点出门", kind: "refer" },
+        ],
+      },
+      {
+        speaker: "小明",
+        text: "其实我很早就出门了，可是走到半路，发现忘了带作业，只好跑回家去拿。",
+        picture: "👦🏃📒",
+        clues: [
+          { word: "其实", kind: "connector" },
+          { word: "只好", kind: "connector" },
+        ],
+      },
+      {
+        speaker: "老师",
+        text: "原来是这样。下次前一天晚上就把书包收拾好，就不会这么匆忙了。",
+        picture: "🧑‍🏫💡🎒",
+        clues: [
+          { word: "原来", kind: "connector" },
+          { word: "书包收拾好", kind: "refer" },
+        ],
+      },
+    ],
+    wrongReadings: [
+      { first: 2, then: 1, line: "小明说巴士没来——这并没有回答“为什么不早一点出门”呀。" },
+      { first: 3, then: 2, line: "小明说“其实我很早就出门了”——可是老师还没问他为什么不早点出门呀！" },
+      { first: 4, then: 3, line: "老师说“原来是这样”，可是小明还没说忘了带作业呢！" },
+      { first: 1, then: 0, line: "小明一开口就说对不起——老师还没问他呢！" },
+    ],
+  },
+  {
+    id: "save-water",
+    title: "节约用水",
+    level: 2,
+    intro: "团团画了一段说明节约用水的文字。",
+    panels: [
+      {
+        text: "新加坡是一个小岛，没有足够的天然水源。",
+        picture: "🏝️💧",
+        clues: [{ word: "没有足够的天然水源", kind: "refer" }],
+      },
+      {
+        text: "所以，我们有一部分的水要从邻国买进来，还要花很多钱把海水变成可以喝的水。",
+        picture: "🚰🌊💰",
+        clues: [{ word: "所以", kind: "connector" }],
+      },
+      {
+        text: "正因为水来之不易，我们每个人都应该节约用水。",
+        picture: "🙋‍♀️💧",
+        clues: [
+          { word: "正因为", kind: "connector" },
+          { word: "来之不易", kind: "refer" },
+        ],
+      },
+      {
+        text: "例如，刷牙的时候关上水龙头，洗澡的时间短一点，都可以省下不少水。",
+        picture: "🪥🚿",
+        clues: [{ word: "例如", kind: "connector" }],
+      },
+      {
+        text: "只要人人都养成这些好习惯，我们就不怕没有水用了。",
+        picture: "✅💧😊",
+        clues: [
+          { word: "只要", kind: "connector" },
+          { word: "这些好习惯", kind: "refer" },
+        ],
+      },
+    ],
+    wrongReadings: [
+      { first: 1, then: 0, line: "“所以”要买水——是因为什么？原因要先说呀！" },
+      { first: 2, then: 1, line: "“水来之不易”——还没说为什么不容易呢！" },
+      { first: 3, then: 2, line: "还没说要节约用水，怎么就先举例子了？" },
+      { first: 4, then: 3, line: "“这些好习惯”是哪些？例子还没出现呢！" },
+    ],
+  },
+  {
+    id: "ants-moving",
+    title: "蚂蚁搬家",
+    level: 2,
+    intro: "团团画了妹妹和哥哥的对话。",
+    panels: [
+      {
+        speaker: "妹妹",
+        text: "哥哥，你看！地上有好多蚂蚁排着队，它们要去哪里？",
+        picture: "👧🐜🐜",
+        clues: [{ word: "你看", kind: "refer" }],
+      },
+      {
+        speaker: "哥哥",
+        text: "它们在搬家呢。我猜，快要下大雨了。",
+        picture: "👦🐜🏠",
+        clues: [{ word: "它们", kind: "refer" }],
+      },
+      {
+        speaker: "妹妹",
+        text: "蚂蚁又不会看天气预报，怎么知道要下雨？",
+        picture: "👧🤔📺",
+        clues: [{ word: "怎么知道要下雨", kind: "refer" }],
+      },
+      {
+        speaker: "哥哥",
+        text: "下雨前，空气会变得很潮湿。蚂蚁感觉到了，就会把家搬到高一点的地方。",
+        picture: "👦💨🐜",
+        clues: [
+          { word: "下雨前", kind: "time" },
+          { word: "就会", kind: "connector" },
+        ],
+      },
+      {
+        speaker: "妹妹",
+        text: "原来是这样！那我们也赶快把晒在外面的衣服收进来吧！",
+        picture: "👧👕🌧️",
+        clues: [
+          { word: "原来", kind: "connector" },
+          { word: "也", kind: "connector" },
+        ],
+      },
+    ],
+    wrongReadings: [
+      { first: 2, then: 1, line: "妹妹问“怎么知道要下雨”——可是还没有人说要下雨呀！" },
+      { first: 3, then: 2, line: "哥哥先解释，妹妹才问为什么？问题要在答案前面呀！" },
+      { first: 4, then: 3, line: "妹妹说“原来是这样”，可是哥哥还没解释呢！" },
+    ],
+  },
+  // ---- P5 (level 3): a discussion, an explanation, a memory ----
+  {
+    id: "class-outing",
+    title: "班级活动去哪里",
+    level: 3,
+    intro: "团团画了同学们讨论的对话。",
+    panels: [
+      {
+        speaker: "班长",
+        text: "下个月的班级活动，大家想去哪里？",
+        picture: "🧑‍🎓📋",
+        clues: [{ word: "大家想去哪里", kind: "refer" }],
+      },
+      {
+        speaker: "志明",
+        text: "我想去圣淘沙！那里可以游泳，还可以在沙滩上玩。",
+        picture: "👦🏖️",
+        clues: [{ word: "我想去", kind: "refer" }],
+      },
+      {
+        speaker: "美玲",
+        text: "可是下个月是雨季，常常下大雨，户外活动很可能会取消。",
+        picture: "👧🌧️",
+        clues: [
+          { word: "可是", kind: "connector" },
+          { word: "户外活动", kind: "refer" },
+        ],
+      },
+      {
+        speaker: "志明",
+        text: "说得也是。那么，有没有下雨也能去的地方呢？",
+        picture: "👦🤔",
+        clues: [
+          { word: "说得也是", kind: "refer" },
+          { word: "那么", kind: "connector" },
+        ],
+      },
+      {
+        speaker: "美玲",
+        text: "我建议去科学馆。那里在室内，不怕下雨，而且可以学到很多知识。",
+        picture: "👧🔬",
+        clues: [
+          { word: "不怕下雨", kind: "refer" },
+          { word: "而且", kind: "connector" },
+        ],
+      },
+      {
+        speaker: "班长",
+        text: "这个建议不错！大家同意的话，就请举手吧。",
+        picture: "🧑‍🎓✋",
+        clues: [{ word: "这个建议", kind: "refer" }],
+      },
+    ],
+    wrongReadings: [
+      { first: 2, then: 1, line: "美玲说户外活动会取消——可是还没有人提出要去户外呀！" },
+      { first: 3, then: 2, line: "志明说“说得也是”——他同意谁的话？美玲还没开口呢！" },
+      { first: 4, then: 3, line: "美玲先建议了科学馆，志明才问有没有下雨也能去的地方？问题跑到答案后面了！" },
+      { first: 5, then: 4, line: "班长说“这个建议不错”——是哪个建议？还没有人建议呢！" },
+    ],
+  },
+  {
+    id: "sleep-well",
+    title: "睡眠不足",
+    level: 3,
+    intro: "团团画了一段说明睡眠的文字。",
+    panels: [
+      {
+        text: "许多小学生晚上睡得太晚，第二天上课时总是没精打采。",
+        picture: "😴🏫",
+        clues: [{ word: "没精打采", kind: "refer" }],
+      },
+      {
+        text: "这是因为睡眠不足的时候，大脑得不到充分的休息。",
+        picture: "🧠💤",
+        clues: [{ word: "这是因为", kind: "connector" }],
+      },
+      {
+        text: "大脑累了，注意力就很难集中，老师讲的内容也记不住。",
+        picture: "🧠😵",
+        clues: [
+          { word: "大脑累了", kind: "refer" },
+          { word: "就", kind: "connector" },
+        ],
+      },
+      {
+        text: "长期下去，不但成绩会受到影响，身体也会越来越差。",
+        picture: "📉🤒",
+        clues: [
+          { word: "长期下去", kind: "time" },
+          { word: "不但", kind: "connector" },
+        ],
+      },
+      {
+        text: "那么，怎样才能睡得好呢？专家建议，睡前一个小时最好不要看手机。",
+        picture: "❓📵",
+        clues: [{ word: "那么", kind: "connector" }],
+      },
+      {
+        text: "只要养成早睡早起的习惯，我们每天都能精神饱满地学习。",
+        picture: "🌅😊📚",
+        clues: [{ word: "只要", kind: "connector" }],
+      },
+    ],
+    wrongReadings: [
+      { first: 1, then: 0, line: "“这是因为”——是什么事情的原因？要先说发生了什么。" },
+      { first: 2, then: 1, line: "“大脑累了”——为什么会累？要先说睡眠不足呀！" },
+      { first: 3, then: 2, line: "“长期下去”会怎样，要先说眼前会怎样呀！" },
+      { first: 4, then: 3, line: "先说办法，再说坏处？问题还没说完，就跳到办法了。" },
+    ],
+  },
+  {
+    id: "grandpa-radio",
+    title: "外公的手",
+    level: 3,
+    intro: "团团画了一个关于外公的故事。",
+    panels: [
+      {
+        text: "我的外公有一双粗糙的大手，好像什么东西都会修。",
+        picture: "👴🤲🔧",
+        clues: [{ word: "一双粗糙的大手", kind: "refer" }],
+      },
+      {
+        text: "小时候，我最喜欢坐在旁边，看这双手修理家里的旧东西。",
+        picture: "👧👀🔧",
+        clues: [
+          { word: "小时候", kind: "time" },
+          { word: "这双手", kind: "refer" },
+        ],
+      },
+      {
+        text: "一张摇摇晃晃的椅子，到了外公手里，不一会儿就变得结结实实。",
+        picture: "🪑✨",
+        clues: [{ word: "不一会儿", kind: "time" }],
+      },
+      {
+        text: "有一次，我不小心把外公心爱的收音机摔坏了，吓得不敢说话。",
+        picture: "📻💥😨",
+        clues: [{ word: "有一次", kind: "time" }],
+      },
+      {
+        text: "外公却摸摸我的头，笑着说：“东西坏了可以修，人没事就好。”",
+        picture: "👴😊",
+        clues: [{ word: "却", kind: "connector" }],
+      },
+      {
+        text: "如今外公已经不在了，可是每当我看到那台修好的收音机，就会想起他说的话。",
+        picture: "📻💭",
+        clues: [
+          { word: "如今", kind: "time" },
+          { word: "那台修好的收音机", kind: "refer" },
+          { word: "他说的话", kind: "refer" },
+        ],
+      },
+    ],
+    wrongReadings: [
+      { first: 1, then: 0, line: "“这双手”是谁的手？要先说外公有一双大手呀！" },
+      { first: 4, then: 3, line: "外公“却”摸摸我的头——发生了什么事？收音机还没摔坏呢！" },
+      { first: 5, then: 4, line: "“想起他说的话”——外公还没说呢！" },
+      { first: 3, then: 2, line: "先说外公平时怎样修东西，再说“有一次”发生的事，会更清楚。" },
     ],
   },
 ];
@@ -698,6 +1014,14 @@ export const chunkSentences: ChunkSentence[] = [
     picture: "🌧️🏃‍♀️✅",
   },
 ];
+
+/** The stories still dealt. */
+export const activeStories = (): OrderStory[] => stories.filter((s) => !s.retired);
+
+/** A panel as read aloud or quoted: 老师：…… for a dialogue line. */
+export function panelLine(p: Panel): string {
+  return p.speaker ? `${p.speaker}：${p.text}` : p.text;
+}
 
 export function getStory(id: string): OrderStory | undefined {
   return stories.find((s) => s.id === id);
