@@ -608,10 +608,16 @@ Each stage is shippable on its own; the order is the plan.
       **Still to do by a grown-up:** read each story aloud in a few
       wrong orders to confirm only one order makes sense, and check the
       Chinese.
-- [ ] `todo` — **2. Playable 排句.** `story-order.html`: one story, tap to
-      place, 检查 with ✓ per pair, generic wrong-pair line, 🔊, stamp.
-      Added to `vite.config.ts` inputs and to the README; e2e smoke test
-      (finish a story with the right order).
+- [x] `done` — **2. Playable 排句 (2026-12-13).** `story-order.html`:
+      a home screen, then a story (a random one first; 再排一个 goes on
+      to the next). Tap a loose panel into the next empty slot; tap an
+      empty slot to fill it next; tap a placed panel to send it back.
+      检查 (once the strip is full) marks ✓/✗ per pair, and 团团 reads
+      the first wrong pair aloud with the story's line or a generic one.
+      Right: the strip plays, 团团 reads it all, stamp. 🔊 and pinyin
+      (拼音 toggle) on every panel. `play.ts` + `play.test.ts`; e2e in
+      `e2e/story-order.spec.ts`. Not linked from the other games' home
+      screens yet.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [ ] `todo` — **4. 热身 · 组句 round** before the story. At least one

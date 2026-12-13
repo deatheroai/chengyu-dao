@@ -1,0 +1,295 @@
+/* 故事排排队: on top of the story builder's style.css. 团团's comic
+   strip: numbered panels in a column, the loose ones in a tray below. */
+:root {
+  --panel: #fffdf7;
+  --panel-edge: #f2c46b;
+  --slot-empty: #f4f8fd;
+  --wrong: #c9503f;
+  --wrong-soft: #fde3df;
+  --right-soft: #dff3e6;
+}
+
+.view > * + * {
+  margin-top: 12px;
+}
+
+.center {
+  text-align: center;
+}
+
+.tuan-says.big .tuan-face {
+  font-size: 3rem;
+}
+
+.tuan-says.big .tuan-bubble {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+/* ---- home ---- */
+.start-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 20px;
+  border: 3px solid var(--panel-edge);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 4px 0 #f8e2b4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.start-card:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.start-emoji {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.start-text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.start-text strong {
+  font-size: 1.35rem;
+}
+
+.start-text small {
+  color: var(--muted);
+}
+
+/* ---- play ---- */
+.order-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.order-top .play-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.slot-num {
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.slot-box {
+  min-height: 84px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--slot-empty);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.slot-box.target {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* A panel: picture on the left, the sentence, then 🔊. */
+.panel {
+  width: 100%;
+  min-height: 84px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 3px solid var(--panel-edge);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 3px 0 #f8e2b4;
+}
+
+.panel-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel:has(.panel-main:active) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.panel.locked {
+  border-style: double;
+}
+
+.panel.locked .panel-main {
+  cursor: default;
+}
+
+.panel-pic {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  max-width: 4.6rem;
+  text-align: center;
+  word-break: break-all;
+}
+
+.panel-text {
+  font-size: 1.1rem;
+  line-height: 1.9;
+}
+
+/* The gap between two slots: empty, ✓ or ✗ after 检查. */
+.gap {
+  height: 30px;
+  margin-left: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.gap.right {
+  color: var(--good);
+}
+
+.gap.wrong {
+  color: var(--wrong);
+}
+
+.gap.right span,
+.gap.wrong span {
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
+.gap.right span {
+  background: var(--right-soft);
+}
+
+.gap.wrong span {
+  background: var(--wrong-soft);
+}
+
+.tray-wrap {
+  border-top: 2px dashed var(--line);
+  padding-top: 10px;
+}
+
+.tray {
+  display: grid;
+  gap: 10px;
+}
+
+.tray .panel {
+  border-color: var(--accent);
+  box-shadow: 0 3px 0 var(--accent-soft);
+}
+
+/* ---- the end ---- */
+.end-card {
+  text-align: center;
+}
+
+.stamp {
+  width: 108px;
+  height: 108px;
+  margin: 4px auto 8px;
+  border: 5px double currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  font-weight: 800;
+  transform: rotate(-12deg);
+  animation: stamp-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.stamp.stamp-best {
+  color: var(--wrong);
+}
+
+.stamp.stamp-good {
+  color: var(--star);
+}
+
+.stamp.stamp-try {
+  color: var(--accent);
+  font-size: 2rem;
+}
+
+@keyframes stamp-in {
+  from { transform: rotate(-30deg) scale(2.4); opacity: 0; }
+  to { transform: rotate(-12deg) scale(1); opacity: 1; }
+}
+
+.end-line {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.slot.playing .panel {
+  animation: panel-play 0.6s ease-out;
+}
+
+@keyframes panel-play {
+  from { transform: scale(0.96); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .slot.playing .panel,
+  .tuan-face {
+    animation: none !important;
+  }
+}
+
+.panel .speak-btn {
+  position: static;
+  align-self: start;
+}

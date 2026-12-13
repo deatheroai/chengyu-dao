@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#eef6ff" />
+    <meta name="description" content="故事排排队：团团的连环画掉在地上，乱了顺序，帮他排回去。" />
+    <title>故事排排队</title>
+    <link rel="stylesheet" href="/src/story-builder/style.css" />
+    <link rel="stylesheet" href="/src/story-order/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <button class="icon-btn" id="btn-home" type="button" aria-label="回到首页" style="visibility: hidden">←</button>
+        <h1>🧩 故事排排队</h1>
+        <button class="pill-toggle" id="btn-pinyin" type="button" aria-pressed="true">拼音</button>
+      </header>
+
+      <!-- Home -->
+      <section id="view-home" class="view">
+        <div class="tuan-says big">
+          <span class="tuan-face" aria-hidden="true">🐼</span>
+          <p class="tuan-bubble" id="home-line"></p>
+        </div>
+        <button class="start-card" id="btn-start" type="button">
+          <span class="start-emoji" aria-hidden="true">🖼️</span>
+          <span class="start-text">
+            <strong>帮团团排好连环画</strong>
+            <small id="start-sub"></small>
+          </span>
+        </button>
+        <p class="other-game">
+          <a href="/story-builder.html">🐼 去和团团一起编故事 →</a><br />
+          <a href="/sharp-eyes.html">🔍 去帮团团找错字 →</a>
+        </p>
+      </section>
+
+      <!-- Play: put the strip in order -->
+      <section id="view-play" class="view" hidden>
+        <div class="order-top">
+          <h2 class="play-title" id="story-title"></h2>
+          <span class="hint" id="check-count" aria-live="polite"></span>
+        </div>
+
+        <div class="tuan-says">
+          <span class="tuan-face" id="tuan-face" aria-hidden="true">🐼</span>
+          <p class="tuan-bubble" id="tuan-line" aria-live="polite"></p>
+        </div>
+
+        <ol class="strip" id="strip" aria-label="连环画"></ol>
+
+        <div class="tray-wrap" id="tray-wrap">
+          <p class="hint" id="tray-hint">点一张图，放进空格里。放错了？点一下就能拿回来。</p>
+          <div class="tray" id="tray" role="group" aria-label="还没放好的图"></div>
+        </div>
+
+        <div class="actions center" id="play-actions">
+          <button class="btn btn-primary" id="btn-check" type="button" disabled>检查 ✓</button>
+        </div>
+
+        <!-- The strip is right -->
+        <div class="turn-card end-card" id="end" hidden>
+          <div class="stamp" id="stamp" aria-live="polite"></div>
+          <p class="end-line" id="end-line"></p>
+          <div class="actions center">
+            <button class="btn" id="btn-read" type="button">🔊 听团团读故事</button>
+          </div>
+          <div class="actions center">
+            <button class="btn" id="btn-end-home" type="button">回首页</button>
+            <button class="btn btn-primary" id="btn-next" type="button">再排一个 🖼️</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/story-order/main.ts"></script>
+  </body>
+</html>

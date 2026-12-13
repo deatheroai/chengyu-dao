@@ -255,6 +255,25 @@ A returning child is dealt unseen words first; once all of a mission's words are
 the ones they found tricky come back first. The intro shows 已认识 /
 玩了 / 最高分 with a two-step 清除记录.
 
+## Put the story back in order (`story-order.html`)
+
+故事排排队: 团团 dropped his comic strip and the panels got mixed up.
+The first panel is already in place; the child taps each loose panel
+into the next empty slot (tapping an empty slot makes it the next one
+to fill, tapping a placed panel sends it back). 检查 marks every
+neighbouring pair ✓ or ✗, so a nearly-right strip gets credit, and
+团团 reads the first wrong pair in her order and says what's odd about
+it (the story's own `wrongReadings` line, else a generic nudge). Once
+it's right, the strip plays while 团团 reads it aloud, with a stamp:
+优 (first 检查), 良 (2–3), 加油 (more). `?story=<id>` opens one story.
+
+Stories and the 组句 warm-up sentences are in
+`src/story-order/stories.ts`; `stories.test.ts` checks the data, not
+that a story has only one sensible order, so read a new one aloud in a
+few wrong orders. The rules are in `order.ts` (shuffle, per-pair check,
+stamp) and `play.ts` (one play's state); `main.ts` is the page. Build
+stages and what's next are in `BACKLOG.md`.
+
 ## Project structure
 
 `index.html` (the site root) is a static redirect to `idiom-door.html`, the

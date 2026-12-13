@@ -122,7 +122,7 @@ export function chunkSolved(s: ChunkSentence, placement: Placement): boolean {
   return isSolved(placement, acceptedOrders(s));
 }
 
-export const GENERIC_WRONG_LINE = "这两格好像反了。按 🔍 找找时间词和连接词吧！";
+export const GENERIC_WRONG_LINE = "这两格好像不对。找找时间词和连接词，想一想谁先谁后吧！";
 
 /** What 团团 says about a wrong pair: the story's own line, if it has one. */
 export function wrongLine(story: OrderStory, first: number, then: number): string {
