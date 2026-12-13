@@ -41,6 +41,12 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-13 — 故事排排队: P4 and P5 levels, warm-up first.** Your
+  call after trying it: the level-1 stories were too easy, so add P4
+  and P5 levels, and start each round with the 组句 sentences. She
+  picks 小三 / 小四 / 小五 on the home screen (小四 by default); a
+  round is 2 warm-up sentences then a story at that level.
+
 - **2026-12-13 — 故事排排队: drag to reorder, everything jumbled.**
   After trying the preview, your call: no tray and no locked first
   panel; every panel starts jumbled in the strip and she drags them

@@ -644,9 +644,25 @@ Each stage is shippable on its own; the order is the plan.
       order (`drag.ts`; the others slide aside, the page scrolls at the
       edges) or taps two to swap. A 4-panel strip and 检查 fit on one
       phone screen.
+- [x] `done` — **P4/P5 levels + the warm-up round (2026-12-13).**
+      She found level 1 easy. Now three levels picked on the home
+      screen (小三 / 小四 / 小五, saved; 小四 by default): 3 stories each
+      (P4: 失物招领, 小黑不见了, 学游泳, 5 panels; P5: 冤枉, 义卖会,
+      停电的晚上, 6 panels, with clues more in the meaning: 原来, 只好,
+      不但…而且, words that point back) and 6+ 组句 sentences each (P4
+      adds 把/被 and 因为…所以 / 虽然…但是; P5 adds 不但…而且, 即使…也,
+      6-chunk sentences). `commaAfter` puts the ，in. A round is now 2
+      warm-up sentences (stage 4 below, pulled forward: drag chips, or
+      tap two to swap; ✓/✗ between chunks; the 时间–人物–地点–事情 tip
+      on a wrong check) then the story. Clue kind `pronoun` is now
+      `refer` (words that point back). `session.ts` + tests.
+      **Still to do by a grown-up:** check the new Chinese, and read
+      each P4/P5 story in a few wrong orders.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
-- [ ] `todo` — **4. 热身 · 组句 round** before the story. At least one
+- [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,
+      see the entry above; the 🔍 role labels on chunks come with
+      stage 3). At least one
       of the two sentences is a 时间–人物–地点–事情 one; for those, 🔍
       labels each chunk 什么时候 / 谁 / 怎样 / 在哪里 / 做什么 and shows the
       pattern, and a time chunk placed first gets its ，.

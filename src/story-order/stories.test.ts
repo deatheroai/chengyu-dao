@@ -8,6 +8,13 @@ import {
 } from "./stories";
 
 describe("story-order stories", () => {
+  for (const level of [1, 2, 3] as const) {
+    it(`level ${level} has at least 3 stories and 6 组句 sentences`, () => {
+      expect(stories.filter((s) => s.level === level).length).toBeGreaterThanOrEqual(3);
+      expect(chunkSentences.filter((s) => s.level === level).length).toBeGreaterThanOrEqual(6);
+    });
+  }
+
   it("have unique ids", () => {
     const ids = stories.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -68,9 +75,9 @@ describe("story-order 组句 sentences", () => {
 
   for (const s of chunkSentences) {
     describe(s.id, () => {
-      it("has 3–5 chunks of more than one character, mostly, and no punctuation", () => {
+      it("has 3–5 chunks (6 at P5) and no punctuation", () => {
         expect(s.chunks.length).toBeGreaterThanOrEqual(3);
-        expect(s.chunks.length).toBeLessThanOrEqual(5);
+        expect(s.chunks.length).toBeLessThanOrEqual(s.level === 3 ? 6 : 5);
         for (const c of s.chunks) expect(c).not.toMatch(/[，。！？、]/);
         expect(new Set(s.chunks).size).toBe(s.chunks.length);
       });
@@ -86,6 +93,13 @@ describe("story-order 组句 sentences", () => {
 
       it("has a picture", () => {
         expect(s.picture.trim().length).toBeGreaterThan(0);
+      });
+
+      it("puts commas only after real chunks", () => {
+        for (const i of s.commaAfter ?? []) {
+          expect(i).toBeGreaterThanOrEqual(0);
+          expect(i).toBeLessThan(s.chunks.length - 1);
+        }
       });
 
       if (s.roles) {

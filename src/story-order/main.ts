@@ -1,34 +1,62 @@
 /**
  * 故事排排队: 团团 dropped his comic strip and the panels got mixed up.
- * The child drags panels up and down the strip (or taps two to swap
- * them), then 检查 marks every neighbouring pair ✓ or ✗ and 团团 reads
- * a wrong pair in her order. Rules live in order.ts / play.ts, dragging
- * in drag.ts; this file is the DOM.
+ * A round is two 组句 warm-up sentences (drag the word chunks into
+ * order), then a story strip (drag the panels into order). Either way,
+ * tapping two pieces swaps them, and 检查 marks every neighbouring pair
+ * ✓ or ✗. Rules live in order.ts / play.ts / session.ts, dragging in
+ * drag.ts; this file is the DOM.
  *
- * `?story=<id>` opens one story directly.
+ * `?story=<id>` opens one story directly, without the warm-up.
  */
 
 import { $, readPinyinPref, ruby, savePinyinPref, speak, speakButton } from "../story-builder/ui";
-import { stampFor, wrongLine, type Stamp } from "./order";
 import { enableDrag } from "./drag";
+import { chunkSentenceText, stampFor, wrongLine, type GapState, type Stamp } from "./order";
 import {
   check,
+  checkChunks,
+  chunksSolved,
   firstWrongPair,
   move,
+  moveChunk,
+  newChunkPlay,
   newPlay,
   rightCount,
   solved,
   tap,
+  tapChunk,
+  type ChunkPlay,
   type PlayState,
 } from "./play";
-import { getStory, stories, type OrderStory } from "./stories";
+import {
+  LEVEL_NAMES,
+  WARMUPS,
+  pickStory,
+  pickWarmups,
+  readLevel,
+  saveLevel,
+} from "./session";
+import {
+  PANELS_PER_LEVEL,
+  ROLE_LABELS,
+  getStory,
+  type ChunkSentence,
+  type Level,
+  type OrderStory,
+} from "./stories";
 
+let level: Level = readLevel();
+let warmups: ChunkSentence[] = [];
+let warmIndex = 0;
+let chunkPlay: ChunkPlay | null = null;
+let chunkDone = false;
 let state: PlayState | null = null;
 /** True once the strip is right: no more moving. */
 let finished = false;
 /** Last shuffle of each story this visit, so a replay starts differently. */
 const lastShuffle = new Map<string, number[]>();
-let storyIndex = Math.floor(Math.random() * stories.length);
+let lastStoryId: string | undefined;
+let recentWarmups: string[] = [];
 
 // ---- pinyin toggle ----
 let showPinyin = readPinyinPref();
@@ -38,28 +66,196 @@ function applyPinyin(): void {
 }
 
 // ---- views ----
-function show(view: "home" | "play"): void {
+type View = "home" | "warmup" | "play";
+function show(view: View): void {
   $("view-home").hidden = view !== "home";
+  $("view-warmup").hidden = view !== "warmup";
   $("view-play").hidden = view !== "play";
   $("btn-home").style.visibility = view === "home" ? "hidden" : "visible";
   window.scrollTo({ top: 0 });
 }
 
+/** The round's steps at the top: 热身 1 · 热身 2 · 故事. */
+function renderStages(current: number): void {
+  const el = $("stages");
+  if (!warmups.length) {
+    el.hidden = true;
+    return;
+  }
+  const names = [...warmups.map((_, i) => `热身 ${i + 1}`), "故事"];
+  el.replaceChildren(
+    ...names.map((n, i) => {
+      const li = document.createElement("li");
+      li.textContent = (i < current ? "✓ " : "") + n;
+      if (i === current) li.className = "now";
+      else if (i < current) li.className = "done";
+      return li;
+    }),
+  );
+  el.hidden = false;
+}
+
+function renderLevelPick(): void {
+  $("level-pick").replaceChildren(
+    ...([1, 2, 3] as const).map((l) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "level-btn";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(l === level));
+      b.dataset.level = String(l);
+      b.textContent = LEVEL_NAMES[l];
+      b.addEventListener("click", () => {
+        level = l;
+        saveLevel(l);
+        renderLevelPick();
+      });
+      return b;
+    }),
+  );
+  $("start-sub").textContent = `热身 ${WARMUPS} 句 · 故事 ${PANELS_PER_LEVEL[level]} 格`;
+}
+
+function goHome(): void {
+  state = null;
+  chunkPlay = null;
+  warmups = [];
+  $("stages").hidden = true;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("home-line").textContent = "糟糕！我的连环画掉在地上，顺序全乱了。先帮我排两个句子热热身，再帮我把连环画排回去，好吗？";
+  renderLevelPick();
+  show("home");
+}
+
+function startRound(): void {
+  warmups = pickWarmups(level, { recent: recentWarmups });
+  recentWarmups = warmups.map((s) => s.id);
+  warmIndex = 0;
+  startWarmup();
+}
+
+// ---- 组句 warm-up ----
+function startWarmup(): void {
+  const s = warmups[warmIndex];
+  chunkPlay = newChunkPlay(s);
+  chunkDone = false;
+  $("chunk-pic").textContent = s.picture;
+  $("chunks").dataset.sentence = s.id;
+  $("chunk-count").textContent = `${warmIndex + 1} / ${warmups.length}`;
+  $("chunk-hint").hidden = false;
+  ($("btn-chunk-check") as HTMLButtonElement).hidden = false;
+  $("btn-chunk-next").hidden = true;
+  $("warm-line").textContent =
+    warmIndex === 0 ? "先来热热身！这些词语乱了，排成一个通顺的句子吧。" : "再来一句！";
+  renderStages(warmIndex);
+  renderChunks();
+  show("warmup");
+}
+
+function chunkEl(p: ChunkPlay, slot: number): HTMLElement {
+  const i = p.slots[slot];
+  const el = document.createElement("div");
+  el.className = "chunk";
+  if (p.selected === slot) el.classList.add("selected");
+  el.dataset.slot = String(slot);
+  el.dataset.chunk = String(i);
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-pressed", String(p.selected === slot));
+  el.setAttribute("aria-label", p.sentence.chunks[i]);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onChunkTap(slot);
+    }
+  });
+  el.append(ruby(p.sentence.chunks[i]));
+  return el;
+}
+
+function markEl(g: GapState | undefined): HTMLElement | null {
+  if (g !== "right" && g !== "wrong") return null;
+  const m = document.createElement("span");
+  m.className = `chunk-mark ${g}`;
+  m.setAttribute("aria-hidden", "true");
+  m.textContent = g === "right" ? "✓" : "✗";
+  return m;
+}
+
+function renderChunks(): void {
+  const p = chunkPlay;
+  if (!p) return;
+  const box = $("chunks");
+  box.replaceChildren();
+  p.slots.forEach((_, slot) => {
+    if (slot > 0) {
+      const m = markEl(p.gaps?.[slot - 1]);
+      if (m) box.append(m);
+    }
+    box.append(chunkEl(p, slot));
+  });
+  const preview = $("chunk-preview");
+  const text = chunkSentenceText(p.sentence, p.slots);
+  preview.replaceChildren(ruby(text), speakButton(text));
+  box.classList.toggle("done", chunkDone);
+}
+
+function updateChunks(next: ChunkPlay): void {
+  if (chunkDone || next === chunkPlay) return;
+  chunkPlay = next;
+  renderChunks();
+}
+
+function onChunkTap(slot: number): void {
+  if (chunkPlay) updateChunks(tapChunk(chunkPlay, slot));
+}
+
+function patternTip(s: ChunkSentence): string {
+  if (!s.roles) return "";
+  const order = s.roles.filter((r) => r !== "how").map((r) => ROLE_LABELS[r]);
+  return `提示：先说${order[0]}，再说${order.slice(1).join("、")}。`;
+}
+
+function onChunkCheck(): void {
+  if (!chunkPlay || chunkDone) return;
+  chunkPlay = checkChunks(chunkPlay);
+  const text = chunkSentenceText(chunkPlay.sentence, chunkPlay.slots);
+  if (chunksSolved(chunkPlay)) {
+    chunkDone = true;
+    renderChunks();
+    $("warm-line").textContent = `对了！⭐ “${text}”`;
+    speak(text);
+    $("chunk-hint").hidden = true;
+    ($("btn-chunk-check") as HTMLButtonElement).hidden = true;
+    const next = $("btn-chunk-next");
+    next.textContent = warmIndex + 1 < warmups.length ? "下一句 →" : "去排连环画 →";
+    next.hidden = false;
+    return;
+  }
+  renderChunks();
+  const tip = patternTip(chunkPlay.sentence);
+  $("warm-line").textContent = `我读一读：“${text}”……好像不太通顺，再排一排吧！${tip}`;
+  speak(`${text}……好像不太通顺。${tip}`);
+}
+
+function onChunkNext(): void {
+  if (warmIndex + 1 < warmups.length) {
+    warmIndex++;
+    startWarmup();
+  } else {
+    start(pickStory(level, { lastId: lastStoryId }));
+  }
+}
+
+// ---- the story strip ----
 function say(line: string, aloud = line): void {
   $("tuan-line").textContent = line;
   speak(aloud);
 }
 
-function goHome(): void {
-  state = null;
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  $("home-line").textContent = "糟糕！我的连环画掉在地上，顺序全乱了。你能帮我排回去吗？";
-  $("start-sub").textContent = `${stories.length} 个故事，每个 4 格`;
-  show("home");
-}
-
 function start(story: OrderStory): void {
   finished = false;
+  lastStoryId = story.id;
   $("strip").classList.remove("done");
   state = newPlay(story, { previous: lastShuffle.get(story.id) });
   lastShuffle.set(story.id, state.shuffle);
@@ -69,11 +265,11 @@ function start(story: OrderStory): void {
   $("strip-hint").hidden = false;
   const intro = `${story.intro ?? ""}可是图的顺序全乱了，帮我排一排！`;
   say(intro);
+  renderStages(warmups.length);
   render();
   show("play");
 }
 
-// ---- rendering ----
 const STRIP_GAP = 30;
 
 function panelEl(s: PlayState, slot: number): HTMLElement {
@@ -103,8 +299,7 @@ function panelEl(s: PlayState, slot: number): HTMLElement {
 function render(): void {
   const s = state;
   if (!s) return;
-  const strip = $("strip");
-  strip.replaceChildren(
+  $("strip").replaceChildren(
     ...s.slots.map((_, slot) => {
       const li = document.createElement("li");
       li.className = "slot";
@@ -137,12 +332,11 @@ function onTap(slot: number): void {
   if (state && !finished) update(tap(state, slot));
 }
 
-// ---- 检查 ----
 const STAMP_CLASS: Record<Stamp, string> = { 优: "stamp-best", 良: "stamp-good", 加油: "stamp-try" };
 const STAMP_LINE: Record<Stamp, string> = {
   优: "一次就排对了！你是排序小高手！",
   良: "排对了！你找到线索了，谢谢你！",
-  加油: "排好了！下次先找找时间词和连接词，会更快哦！",
+  加油: "排好了！下次先找找时间词和关联词，会更快哦！",
 };
 
 function storyText(story: OrderStory): string {
@@ -178,6 +372,7 @@ function finish(s: PlayState): void {
   $("play-actions").hidden = true;
   $("strip-hint").hidden = true;
   $("tuan-line").textContent = "我的连环画又完整了！我们一起从头读一遍吧。";
+  renderStages(warmups.length + 1);
   playStrip(s.story);
 }
 
@@ -192,16 +387,6 @@ function playStrip(story: OrderStory): void {
 }
 
 // ---- wiring ----
-function storyFromUrl(): OrderStory | undefined {
-  const id = new URLSearchParams(location.search).get("story");
-  return id ? getStory(id) : undefined;
-}
-
-function nextStory(): OrderStory {
-  storyIndex = (storyIndex + 1) % stories.length;
-  return stories[storyIndex];
-}
-
 function init(): void {
   applyPinyin();
   $("btn-pinyin").addEventListener("click", () => {
@@ -211,9 +396,11 @@ function init(): void {
   });
   $("btn-home").addEventListener("click", goHome);
   $("btn-end-home").addEventListener("click", goHome);
-  $("btn-start").addEventListener("click", () => start(stories[storyIndex]));
-  $("btn-next").addEventListener("click", () => start(nextStory()));
+  $("btn-start").addEventListener("click", startRound);
+  $("btn-next").addEventListener("click", startRound);
   $("btn-check").addEventListener("click", onCheck);
+  $("btn-chunk-check").addEventListener("click", onChunkCheck);
+  $("btn-chunk-next").addEventListener("click", onChunkNext);
   $("btn-read").addEventListener("click", () => state && playStrip(state.story));
   enableDrag($("strip"), {
     items: () => [...$("strip").querySelectorAll<HTMLElement>(":scope > .slot")],
@@ -223,10 +410,20 @@ function init(): void {
     },
     onTap,
   });
+  enableDrag($("chunks"), {
+    axis: "xy",
+    items: () => [...$("chunks").querySelectorAll<HTMLElement>(":scope > .chunk")],
+    gap: 0,
+    onMove: (from, to) => {
+      if (chunkPlay) updateChunks(moveChunk(chunkPlay, from, to));
+    },
+    onTap: onChunkTap,
+  });
 
-  const direct = storyFromUrl();
+  const id = new URLSearchParams(location.search).get("story");
+  const direct = id ? getStory(id) : undefined;
   if (direct) {
-    storyIndex = stories.indexOf(direct);
+    level = direct.level;
     start(direct);
   } else goHome();
 }

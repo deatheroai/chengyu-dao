@@ -129,8 +129,8 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 8px 8px 8px 10px;
   border: 3px solid var(--panel-edge);
   border-radius: 16px;
   background: var(--panel);
@@ -154,9 +154,9 @@
 }
 
 .panel-pic {
-  font-size: 1.7rem;
-  line-height: 1.2;
-  max-width: 4.6rem;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  max-width: 3.1rem;
   text-align: center;
   word-break: break-all;
 }
@@ -262,4 +262,157 @@
 .strip.done .panel {
   cursor: default;
   touch-action: auto;
+}
+
+/* ---- level picker ---- */
+.level-pick {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.level-btn {
+  min-width: 4.5rem;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.level-btn[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ---- round steps ---- */
+.stages {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.stages li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.stages li.now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.stages li.done {
+  color: var(--good);
+}
+
+/* ---- 组句 ---- */
+.chunk-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 3px solid var(--panel-edge);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.chunk-pic {
+  font-size: 2rem;
+  text-align: center;
+}
+
+.chunks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 6px;
+}
+
+.chunk {
+  padding: 4px 12px 6px;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--accent-soft);
+  font-size: 1.2rem;
+  line-height: 1.9;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+
+.chunk.selected {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.chunk.lifted {
+  z-index: 2;
+  opacity: 0.85;
+  cursor: grabbing;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.chunk.drop-target {
+  border-style: dashed;
+  background: var(--accent-soft);
+}
+
+.chunks.dragging .chunk-mark {
+  visibility: hidden;
+}
+
+.chunks.done .chunk {
+  border-color: var(--good);
+  box-shadow: 0 3px 0 var(--right-soft);
+  cursor: default;
+  touch-action: auto;
+}
+
+.chunk-mark {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0 6px;
+  border-radius: 999px;
+}
+
+.chunk-mark.right {
+  color: var(--good);
+  background: var(--right-soft);
+}
+
+.chunk-mark.wrong {
+  color: var(--wrong);
+  background: var(--wrong-soft);
+}
+
+.chunk-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 1.15rem;
+  line-height: 2;
+  text-align: center;
+  color: var(--muted);
+}
+
+.chunk-preview .speak-btn {
+  position: static;
 }

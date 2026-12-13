@@ -132,6 +132,21 @@ describe("chunks", () => {
   });
 });
 
+describe("chunk commas", () => {
+  const find = (id: string) => chunkSentences.find((s) => s.id === id)!;
+  it("go after commaAfter chunks, in every accepted order", () => {
+    expect(chunkSentenceText(find("rain-sports-day"), [0, 1, 2, 3])).toBe(
+      "因为下大雨，所以学校的运动会改到了下个星期。",
+    );
+    const wins = find("class-wins");
+    expect(chunkSentenceText(wins, [0, 1, 2, 3, 4])).toBe("听到比赛获胜的消息，全班同学高兴得跳了起来。");
+    expect(chunkSentenceText(wins, [2, 0, 1, 3, 4])).toBe("全班同学听到比赛获胜的消息，高兴得跳了起来。");
+  });
+  it("never come at the very end", () => {
+    expect(chunkSentenceText(find("helpful"), [0, 1, 3, 4, 2])).toBe("她不但而且乐于助人成绩优秀。");
+  });
+});
+
 describe("wrongLine", () => {
   it("uses the story's own line for that pair, else the generic one", () => {
     expect(wrongLine(kitten, 3, 2)).toContain("兽医");

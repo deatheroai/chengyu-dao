@@ -272,7 +272,14 @@ the ones they found tricky come back first. The intro shows 已认识 /
 ## Put the story back in order (`story-order.html`)
 
 故事排排队: 团团 dropped his comic strip and the panels got mixed up.
-Every panel starts jumbled in the strip (at most one pair already
+On the home screen the child picks a level (小三 / 小四 / 小五, kept on
+the device; 小四 to start). A round is two 组句 warm-up sentences at
+that level (word chunks to drag into order; one is a
+时间–人物–地点–事情 sentence where the level has them, and a wrong
+order gets the "先说什么时候…" tip), then a story strip: 4 panels at
+小三, 5 at 小四, 6 at 小五 (`session.ts` picks them).
+
+In the strip, every panel starts jumbled in the strip (at most one pair already
 right). The child drags a panel up or down and the others slide aside
 (`drag.ts`, pointer events, so touch works), or taps one panel and then
 another to swap them. 检查 marks every
@@ -280,7 +287,7 @@ neighbouring pair ✓ or ✗, so a nearly-right strip gets credit, and
 团团 reads the first wrong pair in her order and says what's odd about
 it (the story's own `wrongReadings` line, else a generic nudge). Once
 it's right, the strip plays while 团团 reads it aloud, with a stamp:
-优 (first 检查), 良 (2–3), 加油 (more). `?story=<id>` opens one story.
+优 (first 检查), 良 (2–3), 加油 (more). `?story=<id>` opens one story, without the warm-up.
 
 Stories and the 组句 warm-up sentences are in
 `src/story-order/stories.ts`; `stories.test.ts` checks the data, not

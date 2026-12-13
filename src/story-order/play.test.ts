@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { check, firstWrongPair, move, newPlay, rightCount, solved, tap, type PlayState } from "./play";
-import { getStory } from "./stories";
+import {
+  check,
+  checkChunks,
+  chunksSolved,
+  firstWrongPair,
+  move,
+  moveChunk,
+  newChunkPlay,
+  newPlay,
+  rightCount,
+  solved,
+  tap,
+  tapChunk,
+  type PlayState,
+} from "./play";
+import { chunkSentences, getStory } from "./stories";
 
 const kitten = getStory("hurt-kitten")!;
 
@@ -54,5 +68,30 @@ describe("a play", () => {
     expect(s.checks).toBe(2);
     expect(solved(s)).toBe(true);
     expect(firstWrongPair(s)).toBe(null);
+  });
+});
+
+describe("a 组句 play", () => {
+  const wins = chunkSentences.find((s) => s.id === "class-wins")!;
+
+  it("starts jumbled, never in an accepted order", () => {
+    const p = newChunkPlay(wins);
+    expect([...p.slots].sort()).toEqual([0, 1, 2, 3, 4]);
+    expect(chunksSolved(p)).toBe(false);
+  });
+
+  it("drags, swaps and checks like the strip, accepting every natural order", () => {
+    let p = { ...newChunkPlay(wins), slots: [1, 0, 2, 3, 4] };
+    p = checkChunks(p);
+    expect(p.gaps).toEqual(["wrong", "wrong", "right", "right"]);
+    expect(chunksSolved(p)).toBe(false);
+    p = moveChunk(p, 1, 0);
+    expect(p.slots).toEqual([0, 1, 2, 3, 4]);
+    expect(p.gaps).toBe(null);
+    expect(chunksSolved(p)).toBe(true);
+    // 全班同学听到比赛获胜的消息，… is right too.
+    p = tapChunk(tapChunk({ ...p, slots: [0, 2, 1, 3, 4] }, 0), 1);
+    expect(p.slots).toEqual([2, 0, 1, 3, 4]);
+    expect(chunksSolved(p)).toBe(true);
   });
 });

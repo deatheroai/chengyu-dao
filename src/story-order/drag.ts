@@ -1,8 +1,11 @@
 /**
- * Drag-to-reorder for a vertical list, with pointer events (touch, pen
- * and mouse). While a panel is held it follows the finger and the
- * others slide aside to show where it will land; letting go calls
- * `onMove(from, to)`. A press that hardly moves is a tap instead.
+ * Drag-to-reorder with pointer events (touch, pen and mouse). While an
+ * item is held it follows the finger; letting go calls `onMove(from,
+ * to)`. A press that hardly moves is a tap instead.
+ *
+ * axis "y" (a vertical list, the comic strip): the others slide aside
+ * to show where it will land. axis "xy" (chips that wrap over lines, the
+ * 组句 chunks): the item under the finger is marked as where it lands.
  */
 
 export interface DragOptions {
@@ -12,6 +15,34 @@ export interface DragOptions {
   gap: number;
   onMove: (from: number, to: number) => void;
   onTap: (index: number) => void;
+  axis?: "y" | "xy";
+}
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The box under (x, y), or else the one whose centre is nearest. */
+export function nearestIndex(boxes: Box[], x: number, y: number): number {
+  let best = -1;
+  let bestD = Infinity;
+  boxes.forEach((b, i) => {
+    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) {
+      best = i;
+      bestD = -1;
+      return;
+    }
+    if (bestD < 0) return;
+    const d = Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best;
 }
 
 const TAP_SLOP = 8;
@@ -27,7 +58,11 @@ export function dropIndex(mids: number[], from: number, centre: number): number 
 }
 
 export function enableDrag(list: HTMLElement, opts: DragOptions): void {
+  const xy = opts.axis === "xy";
   let pointer: number | null = null;
+  let startX = 0;
+  let lastClientX = 0;
+  let boxes: Box[] = [];
   let from = -1;
   let to = -1;
   let startY = 0;
@@ -46,6 +81,14 @@ export function enableDrag(list: HTMLElement, opts: DragOptions): void {
   const layout = () => {
     const items = opts.items();
     const dy = lastClientY + window.scrollY - (startY + startScroll);
+    if (xy) {
+      const dx = lastClientX - startX;
+      items[from].style.transform = `translate(${dx}px, ${dy}px)`;
+      const found = nearestIndex(boxes, lastClientX, lastClientY + window.scrollY);
+      if (found >= 0) to = found;
+      items.forEach((el, i) => el.classList.toggle("drop-target", i === to && i !== from));
+      return;
+    }
     items[from].style.transform = `translateY(${dy}px)`;
     const centre = mids[from] + dy;
     to = dropIndex(mids, from, centre);
@@ -73,7 +116,10 @@ export function enableDrag(list: HTMLElement, opts: DragOptions): void {
   };
 
   const reset = () => {
-    for (const el of opts.items()) el.style.transform = "";
+    for (const el of opts.items()) {
+      el.style.transform = "";
+      el.classList.remove("drop-target");
+    }
     list.classList.remove("dragging");
     opts.items()[from]?.classList.remove("lifted");
     if (frame) cancelAnimationFrame(frame);
@@ -90,6 +136,7 @@ export function enableDrag(list: HTMLElement, opts: DragOptions): void {
     pointer = e.pointerId;
     from = to = i;
     startY = lastClientY = e.clientY;
+    startX = lastClientX = e.clientX;
     startScroll = window.scrollY;
     dragging = false;
     list.setPointerCapture(e.pointerId);
@@ -98,10 +145,16 @@ export function enableDrag(list: HTMLElement, opts: DragOptions): void {
   list.addEventListener("pointermove", (e) => {
     if (e.pointerId !== pointer) return;
     lastClientY = e.clientY;
+    lastClientX = e.clientX;
     if (!dragging) {
-      if (Math.abs(e.clientY - startY) < TAP_SLOP) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) < TAP_SLOP) return;
       dragging = true;
       const items = opts.items();
+      boxes = items.map((el) => {
+        const r = el.getBoundingClientRect();
+        const top = r.top + window.scrollY;
+        return { left: r.left, right: r.right, top, bottom: top + r.height };
+      });
       mids = items.map((el) => {
         const r = el.getBoundingClientRect();
         return r.top + window.scrollY + r.height / 2;

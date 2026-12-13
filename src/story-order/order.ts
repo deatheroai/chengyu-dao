@@ -157,11 +157,15 @@ export function stampFor(checks: number): Stamp {
 }
 
 /** The chunk sentence as it reads in a placement: a ，after a time
- * chunk placed first, and 。 at the end. */
+ * chunk placed first and after each `commaAfter` chunk (unless last),
+ * and 。 at the end. */
 export function chunkSentenceText(s: ChunkSentence, placement: Placement): string {
+  const last = placement.length - 1;
   const text = placement.map((i, slot) => {
     if (i === null) return "＿";
-    const comma = slot === 0 && placement.length > 1 && s.roles?.[i] === "when";
+    const comma =
+      slot < last &&
+      ((slot === 0 && s.roles?.[i] === "when") || (s.commaAfter ?? []).includes(i));
     return s.chunks[i] + (comma ? "，" : "");
   });
   return text.join("") + "。";

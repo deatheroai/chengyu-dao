@@ -24,6 +24,7 @@
           <span class="tuan-face" aria-hidden="true">🐼</span>
           <p class="tuan-bubble" id="home-line"></p>
         </div>
+        <div class="level-pick" id="level-pick" role="radiogroup" aria-label="选年级"></div>
         <button class="start-card" id="btn-start" type="button">
           <span class="start-emoji" aria-hidden="true">🖼️</span>
           <span class="start-text">
@@ -35,6 +36,30 @@
           <a href="/story-builder.html">🐼 去和团团一起编故事 →</a><br />
           <a href="/sharp-eyes.html">🔍 去帮团团找错字 →</a>
         </p>
+      </section>
+
+      <ol class="stages" id="stages" aria-label="这一轮" hidden></ol>
+
+      <!-- Warm-up: put one sentence's chunks in order -->
+      <section id="view-warmup" class="view" hidden>
+        <div class="order-top">
+          <h2 class="play-title">组句热身</h2>
+          <span class="hint" id="chunk-count" aria-live="polite"></span>
+        </div>
+        <div class="tuan-says">
+          <span class="tuan-face" aria-hidden="true">🐼</span>
+          <p class="tuan-bubble" id="warm-line" aria-live="polite"></p>
+        </div>
+        <p class="hint" id="chunk-hint">按住一块，拖到对的位置；也可以先点一块，再点另一块，两块会换位置。</p>
+        <div class="chunk-card">
+          <span class="chunk-pic" id="chunk-pic" aria-hidden="true"></span>
+          <div class="chunks" id="chunks" role="group" aria-label="词语"></div>
+        </div>
+        <p class="chunk-preview" id="chunk-preview" aria-live="polite"></p>
+        <div class="actions center">
+          <button class="btn btn-primary" id="btn-chunk-check" type="button">检查 ✓</button>
+          <button class="btn btn-primary" id="btn-chunk-next" type="button" hidden>下一句 →</button>
+        </div>
       </section>
 
       <!-- Play: put the strip in order -->
@@ -65,7 +90,7 @@
           </div>
           <div class="actions center">
             <button class="btn" id="btn-end-home" type="button">回首页</button>
-            <button class="btn btn-primary" id="btn-next" type="button">再排一个 🖼️</button>
+            <button class="btn btn-primary" id="btn-next" type="button">再来一轮 🖼️</button>
           </div>
         </div>
       </section>

@@ -1,29 +1,34 @@
 import { test, expect, type Page } from "@playwright/test";
+import { acceptedOrders, chunkSentences, PANELS_PER_LEVEL } from "../src/story-order/stories";
 
-/** The panels in the strip, top to bottom, as right-order indices. */
-async function order(page: Page): Promise<number[]> {
-  const ids = await page.locator("#strip .panel").evaluateAll((els) =>
-    els.map((el) => Number((el as HTMLElement).dataset.panel)),
+/** Items' data values, top to bottom / left to right. */
+async function values(page: Page, sel: string, key: string): Promise<number[]> {
+  return page.locator(sel).evaluateAll(
+    (els, k) => els.map((el) => Number((el as HTMLElement).dataset[k])),
+    key,
   );
-  return ids;
 }
 
-/** Puts the strip in the given order by tapping pairs to swap them. */
-async function tapInto(page: Page, want: number[]): Promise<void> {
+/** Puts items in the given order by tapping pairs to swap them. */
+async function tapInto(page: Page, sel: string, key: string, want: number[]): Promise<void> {
   for (let slot = 0; slot < want.length; slot++) {
-    const now = await order(page);
+    const now = await values(page, sel, key);
     const at = now.indexOf(want[slot]);
     if (at === slot) continue;
-    await page.locator("#strip .panel").nth(slot).click();
-    await page.locator("#strip .panel").nth(at).click();
+    await page.locator(sel).nth(slot).click();
+    await page.locator(sel).nth(at).click();
   }
-  expect(await order(page)).toEqual(want);
+  expect(await values(page, sel, key)).toEqual(want);
 }
+
+const PANELS = "#strip .panel";
+const order = (page: Page) => values(page, PANELS, "panel");
+const tapStrip = (page: Page, want: number[]) => tapInto(page, PANELS, "panel", want);
 
 /** Drags the panel in slot `from` onto slot `to` with the mouse. */
 async function drag(page: Page, from: number, to: number): Promise<void> {
-  const a = await page.locator("#strip .panel").nth(from).boundingBox();
-  const b = await page.locator("#strip .panel").nth(to).boundingBox();
+  const a = await page.locator(PANELS).nth(from).boundingBox();
+  const b = await page.locator(PANELS).nth(to).boundingBox();
   if (!a || !b) throw new Error("panel not on screen");
   const x = a.x + 20;
   await page.mouse.move(x, a.y + a.height / 2);
@@ -34,12 +39,63 @@ async function drag(page: Page, from: number, to: number): Promise<void> {
   await page.mouse.up();
 }
 
-test("home → a story: every panel jumbled in the strip, nothing locked", async ({ page }) => {
+/** Solves the warm-up sentence on screen. */
+async function solveWarmup(page: Page): Promise<void> {
+  const id = await page.locator("#chunks").getAttribute("data-sentence");
+  const s = chunkSentences.find((c) => c.id === id)!;
+  await tapInto(page, "#chunks .chunk", "chunk", acceptedOrders(s)[0]);
+  await page.locator("#btn-chunk-check").click();
+  await expect(page.locator("#warm-line")).toContainText("对了");
+}
+
+test("a round: pick 小五, two warm-up sentences, then a 6-panel story", async ({ page }) => {
   await page.goto("/story-order.html");
   await expect(page.locator("#home-line")).toContainText("连环画");
+  await expect(page.locator('.level-btn[aria-checked="true"]')).toHaveText("小四");
+  await page.locator('.level-btn[data-level="3"]').click();
+  await expect(page.locator("#start-sub")).toContainText("6 格");
   await page.locator("#btn-start").click();
+
+  await expect(page.locator("#view-warmup")).toBeVisible();
+  await expect(page.locator("#chunk-count")).toHaveText("1 / 2");
+  const id = await page.locator("#chunks").getAttribute("data-sentence");
+  expect(chunkSentences.find((c) => c.id === id)!.level).toBe(3);
+  await solveWarmup(page);
+  await page.locator("#btn-chunk-next").click();
+  await expect(page.locator("#chunk-count")).toHaveText("2 / 2");
+  await solveWarmup(page);
+  await expect(page.locator("#btn-chunk-next")).toHaveText("去排连环画 →");
+  await page.locator("#btn-chunk-next").click();
+
   await expect(page.locator("#view-play")).toBeVisible();
-  await expect(page.locator("#strip .panel")).toHaveCount(4);
+  await expect(page.locator(PANELS)).toHaveCount(PANELS_PER_LEVEL[3]);
+  await expect(page.locator("#stages li.now")).toHaveText("故事");
+
+  // The level is remembered.
+  await page.goto("/story-order.html");
+  await expect(page.locator('.level-btn[aria-checked="true"]')).toHaveText("小五");
+});
+
+test("a wrong warm-up gets ✓/✗ between chunks and the time-first tip", async ({ page }) => {
+  await page.goto("/story-order.html");
+  await page.locator('.level-btn[data-level="1"]').click();
+  await page.locator("#btn-start").click();
+  // The first warm-up at P3 is a 时间–人物–地点–事情 sentence.
+  const id = await page.locator("#chunks").getAttribute("data-sentence");
+  const s = chunkSentences.find((c) => c.id === id)!;
+  expect(s.roles).toBeTruthy();
+  const right = acceptedOrders(s)[0];
+  // Swap the first two: who before when.
+  await tapInto(page, "#chunks .chunk", "chunk", [right[1], right[0], ...right.slice(2)]);
+  await page.locator("#btn-chunk-check").click();
+  await expect(page.locator("#chunks .chunk-mark.wrong")).not.toHaveCount(0);
+  await expect(page.locator("#warm-line")).toContainText("先说什么时候");
+  await expect(page.locator("#btn-chunk-next")).toBeHidden();
+});
+
+test("a story starts with every panel jumbled", async ({ page }) => {
+  await page.goto("/story-order.html?story=hurt-kitten");
+  await expect(page.locator(PANELS)).toHaveCount(4);
   const o = await order(page);
   expect([...o].sort()).toEqual([0, 1, 2, 3]);
   expect(o).not.toEqual([0, 1, 2, 3]);
@@ -47,25 +103,24 @@ test("home → a story: every panel jumbled in the strip, nothing locked", async
 
 test("dragging a panel moves it and shifts the others", async ({ page }) => {
   await page.goto("/story-order.html?story=hurt-kitten");
-  await tapInto(page, [3, 0, 1, 2]);
+  await tapStrip(page, [3, 0, 1, 2]);
   await drag(page, 0, 3);
   expect(await order(page)).toEqual([0, 1, 2, 3]);
   await drag(page, 2, 0);
   expect(await order(page)).toEqual([2, 0, 1, 3]);
 });
 
-test("a wrong order gets ✓/✗ per pair and 团团's line; fixing it earns 良", async ({ page }) => {
+test("a wrong strip gets ✓/✗ per pair and 团团's line; fixing it earns 良", async ({ page }) => {
   await page.goto("/story-order.html?story=hurt-kitten");
   await expect(page.locator("#story-title")).toHaveText("受伤的小猫");
-  await tapInto(page, [0, 1, 3, 2]);
+  await tapStrip(page, [0, 1, 3, 2]);
   await page.locator("#btn-check").click();
   await expect(page.locator("#strip .gap-mark.right")).toHaveCount(1);
   await expect(page.locator("#strip .gap-mark.wrong")).toHaveCount(2);
-  // 3 then 2: the story's own line for that pair.
   await expect(page.locator("#tuan-line")).toContainText("兽医");
   await expect(page.locator("#end")).toBeHidden();
 
-  await tapInto(page, [0, 1, 2, 3]);
+  await tapStrip(page, [0, 1, 2, 3]);
   await expect(page.locator("#strip .gap-mark")).toHaveCount(0);
   await page.locator("#btn-check").click();
   await expect(page.locator("#strip .gap-mark.right")).toHaveCount(3);
@@ -73,13 +128,11 @@ test("a wrong order gets ✓/✗ per pair and 团团's line; fixing it earns 良
   await expect(page.locator("#play-actions")).toBeHidden();
 });
 
-test("right on the first 检查 earns 优, and 再排一个 opens the next story", async ({ page }) => {
+test("right on the first 检查 earns 优; 再来一轮 starts with a warm-up", async ({ page }) => {
   await page.goto("/story-order.html?story=pasar-shopping");
-  await tapInto(page, [0, 1, 2, 3]);
+  await tapStrip(page, [0, 1, 2, 3]);
   await page.locator("#btn-check").click();
   await expect(page.locator("#stamp")).toHaveText("优");
   await page.locator("#btn-next").click();
-  await expect(page.locator("#story-title")).toHaveText("生日蛋糕");
-  await expect(page.locator("#end")).toBeHidden();
-  await expect(page.locator("#strip .panel")).toHaveCount(4);
+  await expect(page.locator("#view-warmup")).toBeVisible();
 });
