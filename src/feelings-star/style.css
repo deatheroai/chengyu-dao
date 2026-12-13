@@ -144,6 +144,7 @@ p { margin: 0; line-height: 1.6; }
 .a-flap { transform-origin: center; animation: flap .3s ease-in-out infinite alternate; }
 .a-hover { animation: hover 1.6s ease-in-out infinite alternate; }
 .a-fan { animation: fan 1.4s ease-in-out infinite alternate; }
+.a-climb { animation: climb .9s ease-in-out infinite alternate; }
 @keyframes sway { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
 @keyframes up { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
 @keyframes drip { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(26px); opacity: 1 } 100% { transform: translateY(30px); opacity: 0 } }
@@ -170,6 +171,7 @@ p { margin: 0; line-height: 1.6; }
 @keyframes waves { 0% { transform: translateX(0) } 100% { transform: translateX(-40px) } }
 @keyframes hover { 0% { transform: translateY(0) } 100% { transform: translateY(-6px) } }
 @keyframes fan { 0% { transform: scale(.88) } 100% { transform: scale(1.02) } }
+@keyframes climb { 0% { transform: translateY(18px) } 100% { transform: translateY(-24px) } }
 @keyframes flap { 0% { transform: scaleY(1) } 100% { transform: scaleY(-.5) } }
 
 /* Battle HUD */

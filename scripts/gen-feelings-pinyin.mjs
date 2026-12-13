@@ -30,6 +30,9 @@ const WORD_FIXES = {
   花儿: [null, "er"],
   鸟儿: [null, "er"],
   舒服: [null, "fu"],
+  饺子: [null, "zi"],
+  热闹: [null, "nao"],
+  叽叽: [null, "jī"],
 };
 
 function convert(html) {

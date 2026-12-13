@@ -93,6 +93,15 @@ None open right now.
      version: they may have gaps with two possible answers.
   Plan in `BACKLOG.md`'s 的地得分篮子 section.
 
+- **2026-12-13 — 心情星际巡逻队: stronger 美食 / 动物 words.** You
+  found the mission trivial next to 心情 vs 景色. Claude's call, easy to
+  undo: 12 of the 24 words swapped for 成语 and 好词 that need their
+  meaning understood, and **美食词 now also covers how people eat**
+  (狼吞虎咽, 津津有味, 垂涎三尺), as composition vocabulary about food
+  does. A couple of words look like the other side (狼吞虎咽, 油光水滑),
+  the way 心花怒放 looks like a scenery word; the mistake note now says
+  "看意思，别只看字". Word list in `BACKLOG.md`.
+
 - **2026-11-30 — 心情星际巡逻队: second mission, 美食 vs 动物.** Your
   calls:
   1. **Pick a mission on the intro:** 心情 vs 景色 or 美食 vs 动物. Each
