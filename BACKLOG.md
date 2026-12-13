@@ -522,7 +522,7 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
 
 Designed with you on 2026-12-11 (see `DECISIONS.md`): new stories
 written for ordering, emoji scenes on the panels, comic-strip style
-(no exam-style round). Nothing is built yet.
+(no exam-style round).
 
 **Why:** 组句 (put word chunks into one sentence) and 排列句子 (number
 jumbled sentences into a paragraph) are standard P3–P4 exam formats.
@@ -596,11 +596,16 @@ those clues, not to guess and check.
 
 Each stage is shippable on its own; the order is the plan.
 
-- [ ] `todo` — **1. Content + logic.** `stories.ts` with 3 level-1
-      stories (Singapore everyday life) and 4 组句 sentences; `order.ts`
-      with shuffling (never the right order, never the same as last
-      time), the per-pair check, and chunk-order acceptance. Unit tests
-      plus the integrity test. No UI yet.
+- [x] `done` — **1. Content + logic (2026-12-13).** `stories.ts`: 3
+      level-1 stories (去巴刹, 生日蛋糕, 受伤的小猫), each with 3 of
+      团团's wrong-order lines, and 4 组句 sentences (two with a second
+      accepted order). `order.ts`: shuffling (locked panels stay put;
+      never the right order or last time's), per-pair 检查, chunk-order
+      acceptance, the wrong-pair line, the stamp. Tested in
+      `order.test.ts` and `stories.test.ts` (integrity). No UI yet.
+      **Still to do by a grown-up:** read each story aloud in a few
+      wrong orders to confirm only one order makes sense, and check the
+      Chinese.
 - [ ] `todo` — **2. Playable 排句.** `story-order.html`: one story, tap to
       place, 检查 with ✓ per pair, generic wrong-pair line, 🔊, stamp.
       Added to `vite.config.ts` inputs and to the README; e2e smoke test

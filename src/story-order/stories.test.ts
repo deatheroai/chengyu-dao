@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import {
+  PANELS_PER_LEVEL,
+  acceptedOrders,
+  chunkSentences,
+  lockedPanels,
+  stories,
+} from "./stories";
+
+describe("story-order stories", () => {
+  it("have unique ids", () => {
+    const ids = stories.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  for (const story of stories) {
+    describe(story.id, () => {
+      it("has the panel count for its level", () => {
+        expect(story.panels.length).toBe(PANELS_PER_LEVEL[story.level]);
+      });
+
+      it("has unique panel texts ending in 。！？", () => {
+        const texts = story.panels.map((p) => p.text);
+        expect(new Set(texts).size).toBe(texts.length);
+        for (const t of texts) expect(t).toMatch(/[。！？”]$/);
+      });
+
+      it("has a picture and at least one clue in every panel", () => {
+        for (const p of story.panels) {
+          expect(p.picture.trim().length).toBeGreaterThan(0);
+          expect(p.clues.length).toBeGreaterThan(0);
+        }
+      });
+
+      for (const [i, p] of story.panels.entries()) {
+        it(`panel ${i}: every clue word is in its text`, () => {
+          for (const c of p.clues) expect(p.text).toContain(c.word);
+        });
+      }
+
+      it("has wrong readings only for real, wrong pairs, each once", () => {
+        const n = story.panels.length;
+        const keys = (story.wrongReadings ?? []).map((w) => {
+          expect(w.first).toBeGreaterThanOrEqual(0);
+          expect(w.first).toBeLessThan(n);
+          expect(w.then).toBeGreaterThanOrEqual(0);
+          expect(w.then).toBeLessThan(n);
+          expect(w.first).not.toBe(w.then);
+          expect(w.then).not.toBe(w.first + 1);
+          expect(w.line.trim().length).toBeGreaterThan(0);
+          return `${w.first}>${w.then}`;
+        });
+        expect(new Set(keys).size).toBe(keys.length);
+      });
+
+      it("never has a wrong reading for a pair that can't happen (locked panel)", () => {
+        // A locked first panel can never be placed after another panel.
+        const locked = new Set(lockedPanels(story));
+        for (const w of story.wrongReadings ?? []) expect(locked.has(w.then)).toBe(false);
+      });
+    });
+  }
+});
+
+describe("story-order 组句 sentences", () => {
+  it("have unique ids", () => {
+    const ids = chunkSentences.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  for (const s of chunkSentences) {
+    describe(s.id, () => {
+      it("has 3–5 chunks of more than one character, mostly, and no punctuation", () => {
+        expect(s.chunks.length).toBeGreaterThanOrEqual(3);
+        expect(s.chunks.length).toBeLessThanOrEqual(5);
+        for (const c of s.chunks) expect(c).not.toMatch(/[，。！？、]/);
+        expect(new Set(s.chunks).size).toBe(s.chunks.length);
+      });
+
+      it("accepts only real orders, each using every chunk once", () => {
+        const orders = acceptedOrders(s);
+        const keys = orders.map((o) => {
+          expect([...o].sort((a, b) => a - b)).toEqual([...s.chunks.keys()]);
+          return o.join(",");
+        });
+        expect(new Set(keys).size).toBe(keys.length);
+      });
+
+      it("has a picture", () => {
+        expect(s.picture.trim().length).toBeGreaterThan(0);
+      });
+    });
+  }
+});
