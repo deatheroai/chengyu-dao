@@ -115,6 +115,35 @@ test("a natural who-first answer is right, and 团团 shows the time-first one t
   throw new Error("never got a who-first warm-up");
 });
 
+test("再来一轮 doesn't repeat what she got right; the home screen counts it", async ({ page }) => {
+  await page.goto("/story-order.html?test");
+  await page.evaluate(() => localStorage.clear());
+  await page.locator('.level-btn[data-level="2"]').click();
+  await expect(page.locator("#level-progress")).toContainText("故事 0 / 3");
+  const seenWarmups = new Set<string>();
+  const seenStories = new Set<string>();
+  for (let round = 0; round < 3; round++) {
+    if (round === 0) await page.locator("#btn-start").click();
+    else await page.locator("#btn-next").click();
+    for (let w = 0; w < 2; w++) {
+      const id = (await page.locator("#chunks").getAttribute("data-sentence"))!;
+      expect(seenWarmups.has(id)).toBe(false);
+      seenWarmups.add(id);
+      await solveWarmup(page);
+      await page.locator("#btn-chunk-next").click();
+    }
+    const title = await page.locator("#story-title").textContent();
+    expect(seenStories.has(title!)).toBe(false);
+    seenStories.add(title!);
+    const n = await page.locator(PANELS).count();
+    await tapStrip(page, [...Array(n).keys()]);
+    await page.locator("#btn-check").click();
+    await expect(page.locator("#stamp")).toHaveText("优");
+  }
+  await page.locator("#btn-end-home").click();
+  await expect(page.locator("#level-progress")).toContainText("都排对过了");
+});
+
 test("a story starts with every panel jumbled", async ({ page }) => {
   await page.goto("/story-order.html?story=hurt-kitten");
   await expect(page.locator(PANELS)).toHaveCount(4);

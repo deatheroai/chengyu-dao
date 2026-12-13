@@ -277,7 +277,12 @@ the device; 小四 to start). A round is two 组句 warm-up sentences at
 that level (word chunks to drag into order; one is a
 时间–人物–地点–事情 sentence where the level has them, and a wrong
 order gets the "先说什么时候…" tip), then a story strip: 4 panels at
-小三, 5 at 小四, 6 at 小五 (`session.ts` picks them).
+小三, 5 at 小四, 6 at 小五 (`session.ts` picks them). What she has got
+right is kept on the device (`progress.ts`; `?test` keeps a separate
+copy), so 再来一轮 picks what she hasn't got right yet, then what she
+needed a few tries for, then the oldest of what she got right first
+time; nothing repeats within a round. The home screen counts what
+she has done at the chosen level.
 
 In the strip, every panel starts jumbled in the strip (at most one pair already
 right). The child drags a panel up or down and the others slide aside

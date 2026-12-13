@@ -28,9 +28,11 @@ import {
   type ChunkPlay,
   type PlayState,
 } from "./play";
+import { loadProgress, saveProgress, withStory, withWarmup } from "./progress";
 import {
   LEVEL_NAMES,
   WARMUPS,
+  levelCounts,
   pickStory,
   pickWarmups,
   readLevel,
@@ -47,6 +49,7 @@ import {
 } from "./stories";
 
 let level: Level = readLevel();
+let progress = loadProgress();
 let warmups: ChunkSentence[] = [];
 let warmIndex = 0;
 let chunkPlay: ChunkPlay | null = null;
@@ -115,6 +118,11 @@ function renderLevelPick(): void {
     }),
   );
   $("start-sub").textContent = `热身 ${WARMUPS} 句 · 故事 ${PANELS_PER_LEVEL[level]} 格`;
+  const c = levelCounts(level, progress);
+  const all = c.stories === c.storiesOf && c.sentences === c.sentencesOf;
+  $("level-progress").textContent = all
+    ? `${LEVEL_NAMES[level]}的故事和句子都排对过了！🎉${level < 3 ? `试试${LEVEL_NAMES[(level + 1) as Level]}吧！` : ""}`
+    : `已经排对：故事 ${c.stories} / ${c.storiesOf} · 句子 ${c.sentences} / ${c.sentencesOf}`;
 }
 
 function goHome(): void {
@@ -129,7 +137,7 @@ function goHome(): void {
 }
 
 function startRound(): void {
-  warmups = pickWarmups(level, { recent: recentWarmups });
+  warmups = pickWarmups(level, { progress, recent: recentWarmups });
   recentWarmups = warmups.map((s) => s.id);
   warmIndex = 0;
   startWarmup();
@@ -233,6 +241,8 @@ function onChunkCheck(): void {
   const text = chunkSentenceText(chunkPlay.sentence, chunkPlay.slots);
   if (chunksSolved(chunkPlay)) {
     chunkDone = true;
+    progress = withWarmup(progress, chunkPlay.sentence.id, chunkPlay.checks);
+    saveProgress(progress);
     renderChunks();
     const also = alsoSay(chunkPlay);
     $("warm-line").textContent = `对了！⭐ “${text}”${also}`;
@@ -255,7 +265,7 @@ function onChunkNext(): void {
     warmIndex++;
     startWarmup();
   } else {
-    start(pickStory(level, { lastId: lastStoryId }));
+    start(pickStory(level, { progress, lastId: lastStoryId }));
   }
 }
 
@@ -376,6 +386,8 @@ function finish(s: PlayState): void {
   finished = true;
   $("strip").classList.add("done");
   const stamp = stampFor(s.checks);
+  progress = withStory(progress, s.story.id, stamp);
+  saveProgress(progress);
   const el = $("stamp");
   el.className = `stamp ${STAMP_CLASS[stamp]}`;
   el.textContent = stamp;

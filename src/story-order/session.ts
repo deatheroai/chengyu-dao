@@ -3,6 +3,7 @@
  * story at that level. Also the level she picked, kept on the device.
  */
 
+import { emptyProgress, tier, type Done, type Progress } from "./progress";
 import { chunkSentences, stories, type ChunkSentence, type Level, type OrderStory } from "./stories";
 
 export const WARMUPS = 2;
@@ -33,39 +34,77 @@ function pickOne<T>(xs: T[], rand: () => number): T {
 }
 
 /**
+ * The best of `xs` to do next: never got right first, then got right
+ * only after a few tries, then got right first time (oldest first).
+ * Ties among the first two are broken at random.
+ */
+function pickNext<T extends { id: string }>(
+  xs: T[],
+  done: Record<string, Done>,
+  rand: () => number,
+): T | undefined {
+  if (!xs.length) return undefined;
+  const best = Math.min(...xs.map((x) => tier(done[x.id])));
+  const pool = xs.filter((x) => tier(done[x.id]) === best);
+  if (best < 2) return pickOne(pool, rand);
+  return pool.reduce((a, b) => (done[b.id].at < done[a.id].at ? b : a));
+}
+
+/** `xs` without `avoid`, unless that leaves nothing. */
+function without<T extends { id: string }>(xs: T[], avoid: Set<string>): T[] {
+  const left = xs.filter((x) => !avoid.has(x.id));
+  return left.length ? left : xs;
+}
+
+/**
  * Two warm-up sentences at `level`: one 时间–人物–地点–事情 sentence
- * (when the level has any) and one other, never one of `recent` while
- * there's anything else to pick.
+ * (when the level has any) and one other. Each is the best one to do
+ * next by `progress`, never one of `recent` (last round's) while
+ * there's anything else.
  */
 export function pickWarmups(
   level: Level,
-  opts: { recent?: string[]; rand?: () => number } = {},
+  opts: { progress?: Progress; recent?: string[]; rand?: () => number } = {},
 ): ChunkSentence[] {
   const rand = opts.rand ?? Math.random;
+  const done = (opts.progress ?? emptyProgress()).warmups;
   const recent = new Set(opts.recent ?? []);
   const atLevel = chunkSentences.filter((s) => s.level === level);
-  const fresh = (xs: ChunkSentence[]) => {
-    const f = xs.filter((s) => !recent.has(s.id));
-    return f.length ? f : xs;
-  };
-  const patterned = atLevel.filter((s) => s.roles);
   const picked: ChunkSentence[] = [];
-  if (patterned.length) picked.push(pickOne(fresh(patterned), rand));
+  const bestTier = (xs: ChunkSentence[]) => Math.min(...xs.map((x) => tier(done[x.id])));
+  // One of each kind for variety (a 时间–人物–地点–事情 sentence first),
+  // unless that would mean repeating one while a new one is waiting.
+  const kinds = [(s: ChunkSentence) => !!s.roles, (s: ChunkSentence) => !s.roles];
   while (picked.length < WARMUPS) {
-    const left = fresh(atLevel.filter((s) => !picked.includes(s) && !s.roles));
-    const pool = left.length ? left : atLevel.filter((s) => !picked.includes(s));
-    if (!pool.length) break;
-    picked.push(pickOne(pool, rand));
+    const left = without(atLevel.filter((s) => !picked.includes(s)), recent);
+    if (!left.length) break;
+    const prefer = left.filter(kinds[picked.length % 2]);
+    const pool = prefer.length && bestTier(prefer) <= bestTier(left) ? prefer : left;
+    picked.push(pickNext(pool, done, rand)!);
   }
   return picked;
 }
 
-/** A story at `level`, not the last one she did while there's another. */
+/** The best story at `level` to do next by `progress`, never the last
+ * one she did while there's another. */
 export function pickStory(
   level: Level,
-  opts: { lastId?: string; rand?: () => number } = {},
+  opts: { progress?: Progress; lastId?: string; rand?: () => number } = {},
 ): OrderStory {
+  const done = (opts.progress ?? emptyProgress()).stories;
   const atLevel = stories.filter((s) => s.level === level);
-  const others = atLevel.filter((s) => s.id !== opts.lastId);
-  return pickOne(others.length ? others : atLevel, opts.rand ?? Math.random);
+  const avoid = new Set(opts.lastId ? [opts.lastId] : []);
+  return pickNext(without(atLevel, avoid), done, opts.rand ?? Math.random)!;
+}
+
+/** How much of a level she has got right: stories and sentences. */
+export function levelCounts(level: Level, progress: Progress) {
+  const st = stories.filter((s) => s.level === level);
+  const ws = chunkSentences.filter((s) => s.level === level);
+  return {
+    stories: st.filter((s) => progress.stories[s.id]).length,
+    storiesOf: st.length,
+    sentences: ws.filter((s) => progress.warmups[s.id]).length,
+    sentencesOf: ws.length,
+  };
 }

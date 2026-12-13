@@ -659,6 +659,15 @@ Each stage is shippable on its own; the order is the plan.
       `refer` (words that point back). `session.ts` + tests.
       **Still to do by a grown-up:** check the new Chinese, and read
       each P4/P5 story in a few wrong orders.
+- [x] `done` — **No repeats (2026-12-13).** Your ask: 再来一轮 shouldn't
+      repeat, especially what she already got right. `progress.ts` keeps
+      what she got right (and whether first time) on the device; a round
+      picks never-right first, then needed-a-few-tries, then the oldest
+      got-right-first-time, never last round's while anything else is
+      left. The home screen shows 已经排对：故事 x / y · 句子 x / y, and
+      suggests the next level once a level is all done. With 3 stories
+      and 6–9 sentences per level, she'll see everything in about 3
+      rounds; more content is stage 6.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,
@@ -667,9 +676,10 @@ Each stage is shippable on its own; the order is the plan.
       of the two sentences is a 时间–人物–地点–事情 one; for those, 🔍
       labels each chunk 什么时候 / 谁 / 怎样 / 在哪里 / 做什么 and shows the
       pattern, and a time chunk placed first gets its ，.
-- [ ] `todo` — **5. Comic-strip finale + 连接词卡 + saving.** The strip
-      plays with read-aloud; collection on the intro; progress kept on
-      the device; story picker for return visits.
+- [ ] `todo` — **5. Comic-strip finale + 连接词卡.** The strip plays
+      with read-aloud (done in stage 2); the collection on the intro;
+      a story picker for return visits. (Saving what she got right was
+      done early, see "No repeats" above.)
 - [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels; the game picks the next level from her stamps.
 - [ ] `todo` — **7. Variety rounds**, one per session, rotating:
       *找不同* (one panel doesn't belong; she throws it out),
