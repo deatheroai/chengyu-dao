@@ -282,7 +282,11 @@ right is kept on the device (`progress.ts`; `?test` keeps a separate
 copy), so 再来一轮 picks what she hasn't got right yet, then what she
 needed a few tries for, then the oldest of what she got right first
 time; nothing repeats within a round. The home screen counts what
-she has done at the chosen level.
+she has done at the chosen level. Each round also earns up to 5 ⭐ (one per
+warm-up right on the first 检查, plus 3 / 2 / 1 for 优 / 良 / 加油),
+shown at the end with a comparison to her last round and her best at
+that level; 🏆 我的纪录 on the home screen lists each level's rounds,
+best stars and 优 count, and her last 10 rounds (the last 60 are kept).
 
 In the strip, every panel starts jumbled in the strip (at most one pair already
 right). The child drags a panel up or down and the others slide aside

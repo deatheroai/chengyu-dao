@@ -33,6 +33,9 @@
             <small id="start-sub"></small>
           </span>
         </button>
+        <div class="actions center">
+          <button class="btn" id="btn-records" type="button">🏆 我的纪录</button>
+        </div>
         <p class="other-game">
           <a href="/story-builder.html">🐼 去和团团一起编故事 →</a><br />
           <a href="/sharp-eyes.html">🔍 去帮团团找错字 →</a>
@@ -86,6 +89,11 @@
         <div class="turn-card end-card" id="end" hidden>
           <div class="stamp" id="stamp" aria-live="polite"></div>
           <p class="end-line" id="end-line"></p>
+          <div class="round-score" id="round-score" hidden>
+            <p class="round-stars" id="round-stars" aria-live="polite"></p>
+            <p class="hint" id="round-detail"></p>
+            <p class="end-line" id="round-compare"></p>
+          </div>
           <div class="actions center">
             <button class="btn" id="btn-read" type="button">🔊 听团团读故事</button>
           </div>
@@ -94,6 +102,18 @@
             <button class="btn btn-primary" id="btn-next" type="button">再来一轮 🖼️</button>
           </div>
         </div>
+      </section>
+
+      <!-- 🏆 我的纪录 -->
+      <section id="view-records" class="view" hidden>
+        <div class="order-top">
+          <h2 class="play-title">🏆 我的纪录</h2>
+        </div>
+        <p class="hint">每一轮最多 5 颗星：热身句子一次就排对，每句 1 颗；故事得“优”3 颗、“良”2 颗、“加油”1 颗。</p>
+        <ul class="record-levels" id="record-levels"></ul>
+        <h3 class="record-head">最近玩的</h3>
+        <ol class="record-list" id="record-list"></ol>
+        <p class="hint center" id="record-empty" hidden>还没有纪录，快去排一轮吧！</p>
       </section>
     </main>
     <script type="module" src="/src/story-order/main.ts"></script>

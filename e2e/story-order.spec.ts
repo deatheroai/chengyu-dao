@@ -139,9 +139,53 @@ test("再来一轮 doesn't repeat what she got right; the home screen counts it"
     await tapStrip(page, [...Array(n).keys()]);
     await page.locator("#btn-check").click();
     await expect(page.locator("#stamp")).toHaveText("优");
+    await expect(page.locator("#round-stars")).toHaveText("⭐⭐⭐⭐⭐");
+    await expect(page.locator("#round-compare")).toContainText(round === 0 ? "第一轮" : "满分");
   }
   await page.locator("#btn-end-home").click();
   await expect(page.locator("#level-progress")).toContainText("都排对过了");
+
+  await page.locator("#btn-records").click();
+  await expect(page.locator("#record-levels li").nth(1)).toContainText("玩了 3 轮 · 最多 5 ⭐ · 得“优” 3 次");
+  await expect(page.locator("#record-list li")).toHaveCount(3);
+  await expect(page.locator("#record-empty")).toBeHidden();
+});
+
+test("stars: a warm-up needing two tries and a 良 story make 3 ⭐, and beat nothing yet", async ({ page }) => {
+  await page.goto("/story-order.html?test");
+  await page.evaluate(() => localStorage.clear());
+  await page.locator("#btn-records").click();
+  await expect(page.locator("#record-empty")).toBeVisible();
+  await page.locator("#btn-home").click();
+  await page.locator('.level-btn[data-level="1"]').click();
+  await page.locator("#btn-start").click();
+  // First warm-up: one wrong 检查, then right.
+  const id = await page.locator("#chunks").getAttribute("data-sentence");
+  const s = chunkSentences.find((c) => c.id === id)!;
+  const right = acceptedOrders(s)[0];
+  const n = right.length;
+  await tapInto(page, "#chunks .chunk", "chunk", [...right.slice(0, n - 2), right[n - 1], right[n - 2]]);
+  await page.locator("#btn-chunk-check").click();
+  await solveWarmup(page);
+  await page.locator("#btn-chunk-next").click();
+  await solveWarmup(page);
+  await page.locator("#btn-chunk-next").click();
+  // Story: wrong once, then right → 良.
+  await tapStrip(page, [1, 0, 2, 3]);
+  await page.locator("#btn-check").click();
+  await tapStrip(page, [0, 1, 2, 3]);
+  await page.locator("#btn-check").click();
+  await expect(page.locator("#stamp")).toHaveText("良");
+  await expect(page.locator("#round-stars")).toHaveText("⭐⭐⭐☆☆");
+  await expect(page.locator("#round-detail")).toHaveText("热身一次就对 1 / 2 句 · 故事“良”");
+});
+
+test("a story opened on its own shows no round stars", async ({ page }) => {
+  await page.goto("/story-order.html?story=pasar-shopping");
+  await tapStrip(page, [0, 1, 2, 3]);
+  await page.locator("#btn-check").click();
+  await expect(page.locator("#stamp")).toHaveText("优");
+  await expect(page.locator("#round-score")).toBeHidden();
 });
 
 test("a story starts with every panel jumbled", async ({ page }) => {

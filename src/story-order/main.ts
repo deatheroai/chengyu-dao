@@ -28,7 +28,17 @@ import {
   type ChunkPlay,
   type PlayState,
 } from "./play";
-import { loadProgress, saveProgress, withStory, withWarmup } from "./progress";
+import {
+  MAX_STARS,
+  compareLine,
+  levelSummary,
+  loadProgress,
+  saveProgress,
+  withRound,
+  withStory,
+  withWarmup,
+  type RoundRecord,
+} from "./progress";
 import {
   LEVEL_NAMES,
   WARMUPS,
@@ -52,6 +62,8 @@ let level: Level = readLevel();
 let progress = loadProgress();
 let warmups: ChunkSentence[] = [];
 let warmIndex = 0;
+/** Warm-ups this round right on the first 检查. */
+let warmupsFirstTry = 0;
 let chunkPlay: ChunkPlay | null = null;
 let chunkDone = false;
 let state: PlayState | null = null;
@@ -70,9 +82,10 @@ function applyPinyin(): void {
 }
 
 // ---- views ----
-type View = "home" | "warmup" | "play";
+type View = "home" | "warmup" | "play" | "records";
 function show(view: View): void {
   $("view-home").hidden = view !== "home";
+  $("view-records").hidden = view !== "records";
   $("view-warmup").hidden = view !== "warmup";
   $("view-play").hidden = view !== "play";
   $("btn-home").style.visibility = view === "home" ? "hidden" : "visible";
@@ -140,6 +153,7 @@ function startRound(): void {
   warmups = pickWarmups(level, { progress, recent: recentWarmups });
   recentWarmups = warmups.map((s) => s.id);
   warmIndex = 0;
+  warmupsFirstTry = 0;
   startWarmup();
 }
 
@@ -242,6 +256,7 @@ function onChunkCheck(): void {
   if (chunksSolved(chunkPlay)) {
     chunkDone = true;
     progress = withWarmup(progress, chunkPlay.sentence.id, chunkPlay.checks);
+    if (chunkPlay.checks === 1) warmupsFirstTry++;
     saveProgress(progress);
     renderChunks();
     const also = alsoSay(chunkPlay);
@@ -387,7 +402,15 @@ function finish(s: PlayState): void {
   $("strip").classList.add("done");
   const stamp = stampFor(s.checks);
   progress = withStory(progress, s.story.id, stamp);
+  progress = withRound(progress, {
+    level: s.story.level,
+    warmups: warmups.length,
+    warmupsFirstTry,
+    storyId: s.story.id,
+    stamp,
+  });
   saveProgress(progress);
+  showRoundScore(progress.history.at(-1)!);
   const el = $("stamp");
   el.className = `stamp ${STAMP_CLASS[stamp]}`;
   el.textContent = stamp;
@@ -398,6 +421,55 @@ function finish(s: PlayState): void {
   $("tuan-line").textContent = "我的连环画又完整了！我们一起从头读一遍吧。";
   renderStages(warmups.length + 1);
   playStrip(s.story);
+}
+
+function starsText(n: number): string {
+  return "⭐".repeat(n) + "☆".repeat(Math.max(0, MAX_STARS - n));
+}
+
+/** Stars for the round just finished (only for a round with warm-ups). */
+function showRoundScore(r: RoundRecord): void {
+  const box = $("round-score");
+  box.hidden = r.warmups === 0;
+  if (box.hidden) return;
+  $("round-stars").textContent = starsText(r.stars);
+  $("round-stars").setAttribute("aria-label", `${r.stars} 颗星，满分 ${MAX_STARS} 颗`);
+  $("round-detail").textContent = `热身一次就对 ${r.warmupsFirstTry} / ${r.warmups} 句 · 故事“${r.stamp}”`;
+  $("round-compare").textContent = compareLine(progress);
+}
+
+// ---- 🏆 我的纪录 ----
+function dateText(at: number): string {
+  const d = new Date(at);
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function showRecords(): void {
+  $("record-levels").replaceChildren(
+    ...([1, 2, 3] as const).map((l) => {
+      const sum = levelSummary(progress, l);
+      const li = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = LEVEL_NAMES[l];
+      const text = document.createElement("span");
+      text.textContent = sum.rounds
+        ? `玩了 ${sum.rounds} 轮 · 最多 ${sum.bestStars} ⭐ · 得“优” ${sum.best} 次`
+        : "还没玩过";
+      li.append(name, text);
+      return li;
+    }),
+  );
+  const recent = progress.history.filter((r) => r.warmups > 0).slice(-10).reverse();
+  $("record-list").replaceChildren(
+    ...recent.map((r) => {
+      const li = document.createElement("li");
+      const title = getStory(r.storyId)?.title ?? "";
+      li.textContent = `${dateText(r.at)} · ${LEVEL_NAMES[r.level]} · ${starsText(r.stars)} · ${title}“${r.stamp}”`;
+      return li;
+    }),
+  );
+  $("record-empty").hidden = recent.length > 0;
+  show("records");
 }
 
 /** The strip "plays": each panel lights up in turn while 团团 reads. */
@@ -421,6 +493,7 @@ function init(): void {
   $("btn-home").addEventListener("click", goHome);
   $("btn-end-home").addEventListener("click", goHome);
   $("btn-start").addEventListener("click", startRound);
+  $("btn-records").addEventListener("click", showRecords);
   $("btn-next").addEventListener("click", startRound);
   $("btn-check").addEventListener("click", onCheck);
   $("btn-chunk-check").addEventListener("click", onChunkCheck);
@@ -448,6 +521,7 @@ function init(): void {
   const direct = id ? getStory(id) : undefined;
   if (direct) {
     level = direct.level;
+    warmups = [];
     start(direct);
   } else goHome();
 }

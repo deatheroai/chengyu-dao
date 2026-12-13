@@ -668,6 +668,15 @@ Each stage is shippable on its own; the order is the plan.
       suggests the next level once a level is all done. With 3 stories
       and 6–9 sentences per level, she'll see everything in about 3
       rounds; more content is stage 6.
+- [x] `done` — **Scores (2026-12-13).** Your ask: track scores. Each
+      round earns up to 5 ⭐ (a ⭐ per warm-up right on the first 检查,
+      plus 3 / 2 / 1 for 优 / 良 / 加油). The end card shows the stars,
+      the breakdown and a comparison (新纪录 / 比上一轮多… / 追平最高
+      纪录), per level. 🏆 我的纪录 from home: per level rounds played,
+      most ⭐ and 优 count; the last 10 rounds with date, level, ⭐,
+      story and stamp. `progress.ts` keeps the last 60 rounds. No timer
+      on purpose: it would push her to guess instead of reading the
+      clues. A story opened with `?story=` isn't a round: no stars.
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
 - [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,

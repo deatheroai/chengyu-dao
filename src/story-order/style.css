@@ -416,3 +416,52 @@
 .chunk-preview .speak-btn {
   position: static;
 }
+
+/* ---- scores ---- */
+.round-score {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--line);
+}
+
+.round-stars {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: 2px;
+  color: var(--star);
+}
+
+.record-levels,
+.record-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.record-levels li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.record-levels strong {
+  min-width: 2.5rem;
+}
+
+.record-head {
+  margin: 18px 0 4px;
+  font-size: 1.05rem;
+}
+
+.record-list li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 0.95rem;
+}
