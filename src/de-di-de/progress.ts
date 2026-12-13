@@ -1,6 +1,7 @@
 import { isTestMode } from "../story-builder/library";
 import { DES, LEVELS, NOTES, PHRASES, type De, type Level } from "./content";
 import type { Stamp } from "./note";
+import { HISTORY_MAX } from "./records";
 
 /**
  * 的地得 progress, kept in this browser only. `?test` keeps a separate
@@ -23,6 +24,21 @@ export interface Progress {
   again: string[];
   /** Most right-first-try in one round, for the report card. */
   bestRound?: number;
+  /** 📖 lessons she has had (see lesson.ts). */
+  lessons: string[];
+  /** Every round played, oldest first, the last HISTORY_MAX (see records.ts). */
+  history: RoundRecord[];
+}
+
+/** One ⚡ round, for 🏆 我的纪录. */
+export interface RoundRecord {
+  /** When it ended (ms since 1970). */
+  at: number;
+  level: Level;
+  /** Only for timed full rounds. */
+  seconds?: number;
+  firstTry: number;
+  size: number;
 }
 
 export const RECENT = 12;
@@ -40,6 +56,8 @@ export const emptyProgress = (): Progress => ({
   stamps: {},
   recent: { 的: [], 地: [], 得: [] },
   again: [],
+  lessons: [],
+  history: [],
 });
 
 export function readProgress(raw: unknown): Progress {
@@ -68,6 +86,8 @@ export function readProgress(raw: unknown): Progress {
   }
   if (Array.isArray(r.again)) out.again = r.again.filter((t): t is string => PHRASES.some((p) => p.text === t)).slice(-20);
   if (count(r.bestRound)) out.bestRound = count(r.bestRound);
+  if (Array.isArray(r.lessons)) out.lessons = [...new Set(r.lessons.filter((x): x is string => typeof x === "string"))];
+  if (Array.isArray(r.history)) out.history = r.history.filter(isRecord).slice(-HISTORY_MAX);
   return out;
 }
 
@@ -85,6 +105,20 @@ export function saveProgress(p: Progress): void {
   } catch {
     /* storage full or blocked: progress just isn't kept */
   }
+}
+
+function isRecord(x: unknown): x is RoundRecord {
+  const r = x as RoundRecord;
+  return (
+    !!r &&
+    typeof r.at === "number" &&
+    LEVELS.includes(r.level) &&
+    (r.seconds === undefined || (typeof r.seconds === "number" && r.seconds > 0 && r.seconds < 3600)) &&
+    Number.isInteger(r.firstTry) &&
+    Number.isInteger(r.size) &&
+    r.firstTry >= 0 &&
+    r.firstTry <= r.size
+  );
 }
 
 const RANK: Record<Stamp, number> = { 加油: 0, 良: 1, 优: 2 };

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { answer, current, isDone, newBasket, nextHint, shuffled, tallies } from "./basket";
 import { NOTES, type Phrase } from "./content";
 import { checkStamp, fill, fillDone, fillHint, fillStamp, finish, fix, missed, newCheck, newFill, parseNote, tap } from "./note";
-import { hintFor, whyLine } from "./rules";
-import { comboLine, praise, wrongLine } from "./lines";
+import { explain, hintFor, whyLine } from "./rules";
+import { comboLine, oopsLine, praise } from "./lines";
 import { parse } from "./parse";
 
 const ph = (text: string): Phrase => ({ level: 3, text });
@@ -125,18 +125,19 @@ describe("📒 作文", () => {
 });
 
 describe("rules and lines", () => {
-  it("explain with the deciding word", () => {
-    expect(whyLine(parse("慢慢{地:爬}上树").gaps[0])).toContain("「爬」是动作");
-    expect(whyLine(parse("团团{的:竹子}").gaps[0])).toContain("「竹子」是东西");
+  it("explain with the deciding word and the character's part, the same shape every time", () => {
+    expect(whyLine(parse("慢慢{地:爬}上树").gaps[0])).toBe("「爬」= 🏃 动作 → 土也「地」");
+    expect(whyLine(parse("团团{的:竹子}").gaps[0])).toBe("「竹子」= 🥄 东西 → 白勺「的」");
+    expect(whyLine(parse("跑{得:跑}很快").gaps[0])).toBe("「跑」= 🏁 后面说怎么样 → 双人「得」");
     expect(whyLine(parse("这是我{的:<我}。").gaps[0])).toContain("后面没有词了");
+    expect(explain(parse("急{得:急}团团转").gaps[0]).rule).toBe("→ 双人「得」");
     expect(hintFor(parse("跑{得:跑}很快").gaps[0], 1).line).toContain("前面");
   });
 
   it("use a phrase's funny line when it has one for that pick", () => {
     const phrase: Phrase = { level: 3, text: "跳{得:跳}很高", oops: { 地: "跳到地上去了吗？" } };
-    const g = parse(phrase.text).gaps[0];
-    expect(wrongLine(phrase, g, "地")).toContain("跳到地上去了吗？");
-    expect(wrongLine(phrase, g, "的")).toContain("不是「的」");
+    expect(oopsLine(phrase, "地")).toBe("跳到地上去了吗？");
+    expect(oopsLine(phrase, "的")).toContain("差一点");
   });
 
   it("vary the praise and cheer combos", () => {

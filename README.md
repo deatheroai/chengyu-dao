@@ -187,19 +187,33 @@ level or a note directly.
 
 的地得分篮子: 团团's “de” are all mixed up and the child sorts them
 into three baskets, using one rule: look at the word next to the gap.
-的 + a thing 📦, 地 + an action 🏃, an action (or feeling) + 得 + how it
-went 📏. There is no handwriting: every answer is a tap. Every gap reads
-"de" in pinyin and 🔊, so neither gives the answer away.
+Each character carries its own picture in the part that tells its job,
+drawn in colour from its strokes (`glyph.ts`, data from
+`scripts/gen-dedide-glyphs.mjs`): 白勺「的」+ a thing 🥄, 土也「地」+ an
+action 🏃 (running on the ground), 双人「得」after an action (or feeling)
+says how it went 🏁. There is no handwriting: every answer is a tap.
+Every gap reads "de" in pinyin and 🔊, so neither gives the answer away.
+
+Before the first round of each level (and 得's first round at P3) a 📖
+lesson (`lesson.ts`) shows one card per basket with two examples close
+to that level, then 3 untimed practice phrases with the deciding word
+lit; 📖 复习三个篮子 on the home screen replays it.
 
 A session (`src/de-di-de/session.ts`) is ⚡ 📝 🏅: a ⚡ 分篮子 round of 8
 short phrases against the clock (🏆 fastest time per level; a wrong
-basket pauses the clock while 团团 explains and sends the phrase to the
-back, so every round ends all right), then one 📝 diary note with every
+basket pauses the clock and shows a small card in the same shape every
+time, 「爬」= 🏃 动作 → 土也「地」, and only the right basket stays open,
+glowing, for her to tap herself; the phrase comes back at the end, so
+every round ends all right), then one 📝 diary note with every
 “de” blank, then the 🏅 report card split by 的 / 地 / 得. Her weakest
 kind and last round's misses come up more next round. The first round
 is 4 untimed 的/地 phrases; P3 adds 得 after 2 rounds. 3 rounds with at
 most one slip open the next level (P3 → P4 → P5); the baskets show
-📦🏃📏 at P3 only, and 🔍 提示's last step brings them back. 团团's 📒
+🥄🏃🏁 at P3 only, and 🔍 提示's last step brings them back. 🏆 我的纪录
+(home screen and report card; `records.ts`) keeps the last 60 rounds:
+per level the fastest time, the most right first time and rounds played,
+a chart of her times (higher is faster) and a list of recent rounds; the
+report card compares with last time and with her fastest. 团团's 📒
 作文 (he filled the “de” and some are wrong; tap them, red ink for right
 ones, 改好了 when done) opens on the home screen after 3 sessions.
 `?level=4` plays P4; `?note=p4-hawker` opens one note.

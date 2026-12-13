@@ -1,7 +1,5 @@
 import type { De, NoteKind, Phrase } from "./content";
 import type { Stamp } from "./note";
-import type { Gap } from "./parse";
-import { whyLine } from "./rules";
 
 /** What 团团 says on the 的地得 page. No DOM, so it can be tested. */
 
@@ -9,12 +7,6 @@ export function homeLine(rounds: number): string {
   if (rounds === 0) return "糟糕！老师说我的“de”全乱了……你能帮我把它们分进三个篮子吗？🙏";
   if (rounds < 3) return `你已经帮我分了 ${rounds} 篮！今天再帮我分一篮，好吗？`;
   return `你已经帮我分了 ${rounds} 篮，我的“de”越来越整齐了！再来一篮吗？`;
-}
-
-/** After a wrong basket: a funny line if the phrase has one for this pick, then why. Never "wrong". */
-export function wrongLine(phrase: Phrase | undefined, gap: Gap, picked: De): string {
-  const funny = phrase?.oops?.[picked];
-  return funny ? `${funny} ${whyLine(gap)}` : `不是「${picked}」哦～${whyLine(gap)}`;
 }
 
 const PRAISE = ["对了！", "好快！", "分得好！", "就是它！", "没错！", "厉害！"];
@@ -68,3 +60,10 @@ export function reportLine(weak: De | undefined): string {
   };
   return `「${weak}」还有点难，${tip[weak]}。下一轮会多来几个！`;
 }
+
+/** 团团's bubble after a wrong basket: the phrase's funny line if it has one for this pick. The card says why. */
+export function oopsLine(phrase: Phrase | undefined, picked: De): string {
+  return phrase?.oops?.[picked] ?? "差一点！看看下面的小卡片：";
+}
+
+export const practiceLine = "先练三个，不计时。看看亮起来的词！";
