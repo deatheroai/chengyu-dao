@@ -5,8 +5,10 @@
  * Writing a story: each panel is one short sentence, in the right order.
  * Only one order should make sense, and the clues that fix it should be
  * words she can point at: time words (早上, 后来), connectors (先, 然后,
- * 因为…所以) and words that point back (它 → 小猫). Read a new story
- * aloud in a few wrong orders before adding it: `stories.test.ts`
+ * 因为…所以) and words that point back (它 → 小猫). A background panel
+ * (我从小就怕水) can float anywhere as a flashback, so tie the next panel
+ * to it (为了让我不再怕水…). Read a new story aloud in a few wrong
+ * orders before adding it: `stories.test.ts`
  * checks the data, not that the story has only one sensible order.
  */
 
@@ -305,9 +307,12 @@ export const stories: OrderStory[] = [
         clues: [{ word: "从小", kind: "time" }],
       },
       {
-        text: "今年学校假期，妈妈给我报了游泳班。教练是一位很有耐心的叔叔。",
+        text: "为了让我不再怕水，今年学校假期，妈妈给我报了游泳班。",
         picture: "📅👩📝",
-        clues: [{ word: "今年学校假期", kind: "time" }],
+        clues: [
+          { word: "不再怕水", kind: "refer" },
+          { word: "今年学校假期", kind: "time" },
+        ],
       },
       {
         text: "第一堂课，我紧张得手脚发抖，一下水就喝了好几口水。",
@@ -315,7 +320,7 @@ export const stories: OrderStory[] = [
         clues: [{ word: "第一堂课", kind: "time" }],
       },
       {
-        text: "虽然很害怕，但是在教练的鼓励下，我每个星期都坚持去上课。",
+        text: "虽然很害怕，但是在耐心的教练鼓励下，我每个星期都坚持去上课。",
         picture: "💪👨‍🏫",
         clues: [
           { word: "虽然", kind: "connector" },
@@ -335,6 +340,8 @@ export const stories: OrderStory[] = [
       { first: 2, then: 1, line: "还没报游泳班，怎么就上“第一堂课”了？" },
       { first: 4, then: 3, line: "都游完二十五米了，还那么害怕吗？" },
       { first: 3, then: 2, line: "还没上第一堂课，怎么就“坚持”去上课了？" },
+      { first: 2, then: 0, line: "妈妈说“为了让我不再怕水”——可是前面还没说我怕水呀！要先说清楚才行。" },
+      { first: 1, then: 0, line: "“不再怕水”？我还没说自己怕水呢！" },
     ],
   },
   // ---- P5 (level 3): 6 panels, clues in the meaning more than in time words ----
@@ -350,15 +357,18 @@ export const stories: OrderStory[] = [
         clues: [{ word: "新铅笔盒", kind: "refer" }],
       },
       {
-        text: "同桌阿明很羡慕，还说自己也想要一个一模一样的。",
+        text: "小华把它带到学校，同桌阿明看了很羡慕，还说自己也想要一个一模一样的。",
         picture: "👦😍",
-        clues: [{ word: "一模一样的", kind: "refer" }],
+        clues: [
+          { word: "它", kind: "refer" },
+          { word: "一模一样的", kind: "refer" },
+        ],
       },
       {
-        text: "星期一上数学课时，小华打开书包，却怎么也找不到那个铅笔盒。",
+        text: "几天后的数学课上，小华打开书包，却怎么也找不到那个铅笔盒。",
         picture: "🎒❓",
         clues: [
-          { word: "星期一", kind: "time" },
+          { word: "几天后", kind: "time" },
           { word: "却", kind: "connector" },
           { word: "那个铅笔盒", kind: "refer" },
         ],
