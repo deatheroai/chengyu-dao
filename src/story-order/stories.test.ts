@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PANELS_PER_LEVEL,
+  ROLE_ORDER,
   acceptedOrders,
   chunkSentences,
   lockedPanels,
@@ -68,6 +69,10 @@ describe("story-order 组句 sentences", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("have plenty of 时间–人物–地点–事情 practice", () => {
+    expect(chunkSentences.filter((s) => s.roles).length).toBeGreaterThanOrEqual(6);
+  });
+
   for (const s of chunkSentences) {
     describe(s.id, () => {
       it("has 3–5 chunks of more than one character, mostly, and no punctuation", () => {
@@ -89,6 +94,14 @@ describe("story-order 组句 sentences", () => {
       it("has a picture", () => {
         expect(s.picture.trim().length).toBeGreaterThan(0);
       });
+
+      if (s.roles) {
+        it("follows 时间–人物–地点–事情, with that as the only order", () => {
+          expect(s.roles).toEqual(ROLE_ORDER);
+          expect(s.chunks.length).toBe(ROLE_ORDER.length);
+          expect(s.alsoAccept ?? []).toEqual([]);
+        });
+      }
     });
   }
 });

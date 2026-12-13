@@ -41,6 +41,15 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-13 — 故事排排队: teach 时间–人物–地点–事情 for 组句.** Your
+  call, after a sentence with both a time and a place came out
+  unnatural (我和姐姐星期六下午在厨房里…): sentences with both teach
+  the time first (星期六下午，我和姐姐在厨房里做蛋糕。), with plenty of
+  them to practise, since it tripped us up too. For those sentences
+  only that order counts. Content fixes the same day: a vet clinic
+  (兽医诊所) for the kitten, kites at 滨海堤坝, the bus to the zoo, no
+  curry puffs at the market.
+
 - **2026-12-11 — 故事排排队 (jumbled story game): design calls.** Your
   answers: **new stories** written for ordering (Singapore everyday
   life, one sensible order, clear clue words), not the story-writer

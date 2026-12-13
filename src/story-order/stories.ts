@@ -48,12 +48,26 @@ export interface OrderStory {
   wrongReadings?: WrongReading[];
 }
 
+/** What a chunk says, in a 时间–人物–地点–事情 sentence. */
+export type ChunkRole = "when" | "who" | "where" | "what";
+
+export const ROLE_LABELS: Record<ChunkRole, string> = {
+  when: "什么时候",
+  who: "谁",
+  where: "在哪里",
+  what: "做什么",
+};
+
 export interface ChunkSentence {
   id: string;
-  /** In the first right order. No punctuation: the page adds 。 */
+  /** In the first right order. No punctuation: the page adds ，and 。 */
   chunks: string[];
   /** Other natural orders, as chunk indices, e.g. [1, 0, 2, 3]. */
   alsoAccept?: number[][];
+  /** For 时间–人物–地点–事情 sentences: each chunk's role, so 🔍 can
+   * show the pattern. A sentence with roles is in that order, and only
+   * that order counts: it's the way to fit a time and a place in. */
+  roles?: ChunkRole[];
   picture: string;
 }
 
@@ -174,14 +188,56 @@ export const stories: OrderStory[] = [
   },
 ];
 
+/** The 时间–人物–地点–事情 order every sentence with roles follows. */
+export const ROLE_ORDER: ChunkRole[] = ["when", "who", "where", "what"];
+
+const W: ChunkRole[] = ROLE_ORDER;
+
 export const chunkSentences: ChunkSentence[] = [
+  // 时间–人物–地点–事情: the time goes first, then who, where, and what.
   {
     id: "baking",
-    chunks: ["我和姐姐", "一起", "在厨房里", "做蛋糕"],
-    // 我和姐姐在厨房里一起做蛋糕 is also right.
-    alsoAccept: [[0, 2, 1, 3]],
+    chunks: ["星期六下午", "我和姐姐", "在厨房里", "做蛋糕"],
+    roles: W,
     picture: "👧👧🎂",
   },
+  {
+    id: "taichi",
+    chunks: ["每天早上", "外婆", "都在楼下", "打太极"],
+    roles: W,
+    picture: "👵🌅🏢",
+  },
+  {
+    id: "basketball",
+    chunks: ["放学后", "哥哥", "在篮球场上", "打篮球"],
+    roles: W,
+    picture: "🏫👦🏀",
+  },
+  {
+    id: "hawker-breakfast",
+    chunks: ["星期天早上", "爸爸", "在小贩中心", "吃早餐"],
+    roles: W,
+    picture: "👨🍳☕",
+  },
+  {
+    id: "homework",
+    chunks: ["昨天晚上", "我", "在房间里", "做功课"],
+    roles: W,
+    picture: "🌙📚✏️",
+  },
+  {
+    id: "sentosa",
+    chunks: ["假期里", "我们一家人", "在圣淘沙", "玩了一整天"],
+    roles: W,
+    picture: "🏖️👨‍👩‍👧",
+  },
+  {
+    id: "canteen",
+    chunks: ["下课的时候", "同学们", "在食堂里", "排队买食物"],
+    roles: W,
+    picture: "🔔🧑‍🤝‍🧑🍜",
+  },
+  // Other sentences.
   {
     id: "kite",
     chunks: ["妹妹", "开心地", "在滨海堤坝", "放风筝"],
@@ -192,12 +248,6 @@ export const chunkSentences: ChunkSentence[] = [
     id: "bus-zoo",
     chunks: ["我们", "一起", "坐巴士", "去动物园"],
     picture: "🚌🦒",
-  },
-  {
-    id: "taichi",
-    chunks: ["外婆", "每天早上", "都", "在楼下", "打太极"],
-    alsoAccept: [[1, 0, 2, 3, 4]],
-    picture: "👵🌅🏢",
   },
 ];
 

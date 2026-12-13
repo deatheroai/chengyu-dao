@@ -598,8 +598,9 @@ Each stage is shippable on its own; the order is the plan.
 
 - [x] `done` — **1. Content + logic (2026-12-13).** `stories.ts`: 3
       level-1 stories (去巴刹, 生日蛋糕, 受伤的小猫), each with 3 of
-      团团's wrong-order lines, and 4 组句 sentences (two with a second
-      accepted order). `order.ts`: shuffling (locked panels stay put;
+      团团's wrong-order lines, and 9 组句 sentences: 7 in the
+      时间–人物–地点–事情 pattern (only that order counts; each chunk
+      tagged with its role) and 2 others with a second accepted order. `order.ts`: shuffling (locked panels stay put;
       never the right order or last time's), per-pair 检查, chunk-order
       acceptance, the wrong-pair line, the stamp. Tested in
       `order.test.ts` and `stories.test.ts` (integrity). No UI yet.
@@ -612,7 +613,10 @@ Each stage is shippable on its own; the order is the plan.
       (finish a story with the right order).
 - [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
       reactions for each story and the colour-coded clue hunt.
-- [ ] `todo` — **4. 热身 · 组句 round** before the story.
+- [ ] `todo` — **4. 热身 · 组句 round** before the story. At least one
+      of the two sentences is a 时间–人物–地点–事情 one; for those, 🔍
+      labels each chunk 什么时候 / 谁 / 在哪里 / 做什么 and shows the
+      pattern, and a time chunk placed first gets its ，.
 - [ ] `todo` — **5. Comic-strip finale + 连接词卡 + saving.** The strip
       plays with read-aloud; collection on the intro; progress kept on
       the device; story picker for return visits.

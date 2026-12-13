@@ -141,7 +141,13 @@ export function stampFor(checks: number): Stamp {
   return "加油";
 }
 
-/** The chunk sentence as it reads in a placement, with 。 at the end. */
+/** The chunk sentence as it reads in a placement: a ，after a time
+ * chunk placed first, and 。 at the end. */
 export function chunkSentenceText(s: ChunkSentence, placement: Placement): string {
-  return placement.map((i) => (i === null ? "＿" : s.chunks[i])).join("") + "。";
+  const text = placement.map((i, slot) => {
+    if (i === null) return "＿";
+    const comma = slot === 0 && placement.length > 1 && s.roles?.[i] === "when";
+    return s.chunks[i] + (comma ? "，" : "");
+  });
+  return text.join("") + "。";
 }
