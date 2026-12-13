@@ -647,7 +647,8 @@ Each stage is shippable on its own; the order is the plan.
 - [x] `done` — **P4/P5 levels + the warm-up round (2026-12-13).**
       She found level 1 easy. Now three levels picked on the home
       screen (小三 / 小四 / 小五, saved; 小四 by default): 3 stories each
-      (P4: 失物招领, 小黑不见了, 学游泳, 5 panels; P5: 冤枉, 义卖会,
+      (P4: 失物招领, 让座, 学游泳, 5 panels — 让座 replaced
+      小黑不见了 the same day, which had little to work out; P5: 冤枉, 义卖会,
       停电的晚上, 6 panels, with clues more in the meaning: 原来, 只好,
       不但…而且, words that point back) and 6+ 组句 sentences each (P4
       adds 把/被 and 因为…所以 / 虽然…但是; P5 adds 不但…而且, 即使…也,
