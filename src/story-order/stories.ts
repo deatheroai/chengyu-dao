@@ -177,9 +177,9 @@ export const stories: OrderStory[] = [
 export const chunkSentences: ChunkSentence[] = [
   {
     id: "baking",
-    chunks: ["我和姐姐", "星期六下午", "在厨房里", "做蛋糕"],
-    // 星期六下午，我和姐姐… is also right.
-    alsoAccept: [[1, 0, 2, 3]],
+    chunks: ["我和姐姐", "一起", "在厨房里", "做蛋糕"],
+    // 我和姐姐在厨房里一起做蛋糕 is also right.
+    alsoAccept: [[0, 2, 1, 3]],
     picture: "👧👧🎂",
   },
   {

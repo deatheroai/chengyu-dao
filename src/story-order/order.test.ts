@@ -102,16 +102,16 @@ describe("storySolved", () => {
 describe("chunks", () => {
   it("accept every natural order", () => {
     for (const o of acceptedOrders(baking)) expect(chunkSolved(baking, o)).toBe(true);
-    expect(chunkSolved(baking, [0, 2, 1, 3])).toBe(false);
+    expect(chunkSolved(baking, [1, 0, 2, 3])).toBe(false);
   });
 
   it("count a pair right if it's right in any accepted order", () => {
-    // 星期六下午 → 我和姐姐 is right in 星期六下午，我和姐姐在厨房里…
-    expect(chunkGaps(baking, [1, 0, 3, 2])).toEqual(["right", "wrong", "wrong"]);
+    // 我和姐姐 → 在厨房里 is right in 我和姐姐在厨房里一起做蛋糕.
+    expect(chunkGaps(baking, [0, 2, 3, 1])).toEqual(["right", "right", "wrong"]);
   });
 
   it("read as a sentence with blanks for empty slots", () => {
-    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("我和姐姐星期六下午在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("我和姐姐一起在厨房里做蛋糕。");
     expect(chunkSentenceText(baking, [0, null, 2, 3])).toBe("我和姐姐＿在厨房里做蛋糕。");
   });
 });
