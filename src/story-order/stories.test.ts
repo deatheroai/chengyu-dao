@@ -96,10 +96,20 @@ describe("story-order 组句 sentences", () => {
       });
 
       if (s.roles) {
-        it("follows 时间–人物–地点–事情, with that as the only order", () => {
-          expect(s.roles).toEqual(ROLE_ORDER);
-          expect(s.chunks.length).toBe(ROLE_ORDER.length);
-          expect(s.alsoAccept ?? []).toEqual([]);
+        const roles = s.roles;
+        it("follows 时间–人物–地点–事情 in every accepted order", () => {
+          expect(roles.length).toBe(s.chunks.length);
+          for (const order of acceptedOrders(s)) {
+            const inOrder = order.map((i) => roles[i]);
+            expect(inOrder.filter((r) => r !== "how")).toEqual(ROLE_ORDER);
+            expect(inOrder[0]).toBe("when");
+            expect(inOrder[1]).toBe("who");
+          }
+        });
+        it("accepts the how chunk on both sides of the place, else one order", () => {
+          const hows = roles.filter((r) => r === "how").length;
+          expect(hows).toBeLessThanOrEqual(1);
+          expect(acceptedOrders(s).length).toBe(hows + 1);
         });
       }
     });

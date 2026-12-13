@@ -49,11 +49,12 @@ export interface OrderStory {
 }
 
 /** What a chunk says, in a 时间–人物–地点–事情 sentence. */
-export type ChunkRole = "when" | "who" | "where" | "what";
+export type ChunkRole = "when" | "who" | "how" | "where" | "what";
 
 export const ROLE_LABELS: Record<ChunkRole, string> = {
   when: "什么时候",
   who: "谁",
+  how: "怎样",
   where: "在哪里",
   what: "做什么",
 };
@@ -65,8 +66,9 @@ export interface ChunkSentence {
   /** Other natural orders, as chunk indices, e.g. [1, 0, 2, 3]. */
   alsoAccept?: number[][];
   /** For 时间–人物–地点–事情 sentences: each chunk's role, so 🔍 can
-   * show the pattern. A sentence with roles is in that order, and only
-   * that order counts: it's the way to fit a time and a place in. */
+   * show the pattern. The time comes first, then who, and the 事情 last;
+   * an optional "how" chunk (一起) goes before or after the place, and
+   * `alsoAccept` lists the other spot. */
   roles?: ChunkRole[];
   picture: string;
 }
@@ -188,7 +190,8 @@ export const stories: OrderStory[] = [
   },
 ];
 
-/** The 时间–人物–地点–事情 order every sentence with roles follows. */
+/** The 时间–人物–地点–事情 order every sentence with roles follows
+ * (a "how" chunk, if any, can sit on either side of "where"). */
 export const ROLE_ORDER: ChunkRole[] = ["when", "who", "where", "what"];
 
 const W: ChunkRole[] = ROLE_ORDER;
@@ -197,8 +200,10 @@ export const chunkSentences: ChunkSentence[] = [
   // 时间–人物–地点–事情: the time goes first, then who, where, and what.
   {
     id: "baking",
-    chunks: ["星期六下午", "我和姐姐", "在厨房里", "做蛋糕"],
-    roles: W,
+    chunks: ["星期六下午", "我和姐姐", "一起", "在厨房里", "做蛋糕"],
+    roles: ["when", "who", "how", "where", "what"],
+    // …我和姐姐在厨房里一起做蛋糕 is also right.
+    alsoAccept: [[0, 1, 3, 2, 4]],
     picture: "👧👧🎂",
   },
   {

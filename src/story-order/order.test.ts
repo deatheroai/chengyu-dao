@@ -105,7 +105,10 @@ describe("chunks", () => {
     const kite = chunkSentences.find((s) => s.id === "kite")!;
     for (const o of acceptedOrders(kite)) expect(chunkSolved(kite, o)).toBe(true);
     // 时间–人物–地点–事情 sentences have one right order only.
-    expect(chunkSolved(baking, [1, 0, 2, 3])).toBe(false);
+    expect(chunkSolved(baking, [0, 1, 2, 3, 4])).toBe(true);
+    expect(chunkSolved(baking, [0, 1, 3, 2, 4])).toBe(true);
+    // Time after the person doesn't count.
+    expect(chunkSolved(baking, [1, 0, 2, 3, 4])).toBe(false);
   });
 
   it("count a pair right if it's right in any accepted order", () => {
@@ -115,10 +118,14 @@ describe("chunks", () => {
   });
 
   it("read as a sentence with blanks for empty slots", () => {
-    expect(chunkSentenceText(baking, [0, 1, 2, 3])).toBe("星期六下午，我和姐姐在厨房里做蛋糕。");
-    expect(chunkSentenceText(baking, [0, null, 2, 3])).toBe("星期六下午，＿在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [0, 1, 2, 3, 4])).toBe(
+      "星期六下午，我和姐姐一起在厨房里做蛋糕。",
+    );
+    expect(chunkSentenceText(baking, [0, null, 2, 3, 4])).toBe("星期六下午，＿一起在厨房里做蛋糕。");
     // No comma when the time chunk isn't first.
-    expect(chunkSentenceText(baking, [1, 0, 2, 3])).toBe("我和姐姐星期六下午在厨房里做蛋糕。");
+    expect(chunkSentenceText(baking, [1, 0, 2, 3, 4])).toBe(
+      "我和姐姐星期六下午一起在厨房里做蛋糕。",
+    );
   });
 });
 
