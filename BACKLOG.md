@@ -524,12 +524,25 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
 - [x] `done` — **Second mission: 美食 vs 动物 (2026-11-30).** Mission
       picker on the intro (`MISSIONS` in `words.ts`), 12 food + 12
       animal words with pictures, per-mission saves in `progress.ts`.
-- [ ] `todo` — **Check the 美食 / 动物 words.** Drafted by Claude, not
-      from the school's lists. Food: 香喷喷, 热气腾腾, 酸甜可口,
-      色香味俱全, 美味可口, 脆生生, 甜丝丝, 外酥里嫩, 鲜美, 鲜嫩多汁,
-      金黄酥脆, 油而不腻. Animals: 毛茸茸, 摇头摆尾, 张牙舞爪,
-      展翅高飞, 憨态可掬, 膘肥体壮, 羽毛丰满, 毛色光亮, 鳞光闪闪,
-      尾巴蓬松, 爪子锋利, 威风凛凛. Swap any in `BANK`, then run
+- [x] `done` — **Stronger 美食 / 动物 words (2026-12-13).** The first
+      draft was too easy next to 心情 vs 景色: five animal "words" were
+      plain phrases (毛色光亮, 尾巴蓬松, 爪子锋利, 羽毛丰满, 鳞光闪闪),
+      the food side was near-synonyms for "tasty" (美味可口, 鲜美,
+      甜丝丝…), and each side could be sorted by one character (香/甜 vs
+      毛/尾/爪). Swapped 12 words for 成语 and 好词 used in compositions,
+      with pictures. Food now also covers how people eat it (狼吞虎咽,
+      津津有味, 垂涎三尺, 回味无穷, 入口即化, 香气扑鼻, 唇齿留香);
+      animals add movement and sound (活蹦乱跳, 上蹿下跳, 一摇一摆,
+      油光水滑, 叽叽喳喳). Two look-alikes are in the first session:
+      狼吞虎咽 (animal characters, about eating) and 油光水滑 (油, about
+      fur).
+- [ ] `todo` — **Check the 美食 / 动物 words.** Still drafted by
+      Claude, not from the school's lists. Food: 香喷喷, 热气腾腾,
+      酸甜可口, 色香味俱全, 外酥里嫩, 狼吞虎咽, 津津有味, 垂涎三尺,
+      回味无穷, 入口即化, 香气扑鼻, 唇齿留香. Animals: 毛茸茸, 摇头摆尾,
+      张牙舞爪, 展翅高飞, 憨态可掬, 膘肥体壮, 威风凛凛, 活蹦乱跳,
+      上蹿下跳, 一摇一摆, 油光水滑, 叽叽喳喳. Borderline: 活蹦乱跳 and
+      叽叽喳喳 can describe children too. Swap any in `BANK`, then run
       `npm run gen:feelings-pinyin` and give each new word a picture.
 - [x] `done` — **Only taught words in the battle (2026-11-30).** The
       3 extra scenery decoys are now dealt as cards: 13 cards per

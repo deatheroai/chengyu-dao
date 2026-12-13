@@ -232,8 +232,10 @@ fly a ship that catches one kind of word and dodges the other:
 - **心情 vs 景色:** catch words that describe feelings (乐陶陶,
   七窍生烟…), dodge words that describe scenery (波光粼粼…).
 - **美食 vs 动物:** the ship is hungry: catch words that describe food
-  (香喷喷, 外酥里嫩…), dodge words that describe animals (毛茸茸,
-  摇头摆尾…).
+  and eating (香喷喷, 垂涎三尺…), dodge words that describe animals
+  (张牙舞爪, 上蹿下跳…). Like 心花怒放 in the first mission, some words
+  look like the other side: 狼吞虎咽 has a wolf and a tiger but is about
+  eating, 油光水滑 has 油 but is about fur.
 
 Missions are set up in `MISSIONS` in `src/feelings-star/words.ts`. The
 chosen mission is remembered; `?mission=food` opens one directly.
