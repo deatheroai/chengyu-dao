@@ -41,6 +41,16 @@ None open right now.
 
 ## Resolved
 
+- **2026-12-15 — 心情星际巡逻队: third mission, 人物 vs 物品.** You
+  asked for a mission comparing words that describe people (like tall,
+  lanky) with words that describe objects (like shiny, fragile). Claude's
+  calls, easy to change: **catch the people words, dodge the object
+  words** ("飞船要去接宇航员回家"); the people words are about **how a
+  person looks** (外貌: build, hair, face, clothes), not personality, so
+  the two sides stay clearly apart. 12 + 12 成语 and 好词, the same shape
+  as the other missions, with look-alikes like 骨瘦如柴 and 光可鉴人.
+  Word list in `BACKLOG.md`.
+
 - **2026-12-13 — 故事排排队: harder strips at P4/P5.** Your call after
   trying it: most stories were too straightforward for the grade. Go
   for dialogues mixed with topic/explanatory paragraphs with cause and

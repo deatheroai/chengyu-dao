@@ -23,11 +23,14 @@ describe("saving progress", () => {
   it("keeps each mission's progress apart, and the first mission keeps its old save", () => {
     const feel = markSeen(emptyProgress(), ["悲伤"]);
     const food = markSeen(emptyProgress(), ["香喷喷", "毛茸茸"]);
+    const people = markSeen(emptyProgress(), ["高高瘦瘦", "金光闪闪"]);
     saveProgress(feel, "feelings");
     saveProgress(food, "food");
+    saveProgress(people, "people");
     expect(JSON.parse(localStorage.getItem(KEY)!).seen).toEqual(["悲伤"]);
     expect(loadProgress("feelings")).toEqual(feel);
     expect(loadProgress("food")).toEqual(food);
+    expect(loadProgress("people")).toEqual(people);
     clearProgress("food");
     expect(loadProgress("food")).toEqual(emptyProgress());
     expect(loadProgress("feelings")).toEqual(feel);

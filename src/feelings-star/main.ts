@@ -1,8 +1,8 @@
 /**
  * 心情星际巡逻队 (feelings-star.html): pick a mission, learn today's 好词
  * on animated cards (pinyin, 意思, 好句, optional English), then fly a
- * ship that catches one kind of word (feeling / food words) and dodges
- * the other (scenery / animal words) and bombs, with power-ups.
+ * ship that catches one kind of word (feeling / food / people words) and
+ * dodges the other (scenery / animal / thing words) and bombs, with power-ups.
  * Word data and pure helpers live in words.ts; pictures in pictures.ts.
  */
 import "./style.css";

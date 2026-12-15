@@ -94,3 +94,23 @@ test("the 美食 vs 动物 mission teaches food and animal words, remembered apa
   await page.getByRole("button", { name: "心情 vs 景色" }).click();
   await expect(page.locator("#recordText")).toContainText("已认识 24 / 25 个好词");
 });
+
+test("the 人物 vs 物品 mission catches words about how people look and dodges words about things", async ({ page }) => {
+  await page.goto("/feelings-star.html?mission=people");
+  await expect(page.getByRole("button", { name: "人物 vs 物品" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lede")).toContainText("人物外貌");
+  const today = await page.locator("#todayChips .chip").allTextContents();
+  expect(today).toHaveLength(13);
+  for (const t of ["高高瘦瘦", "骨瘦如柴", "金光闪闪", "光可鉴人"]) expect(today).toContain(t);
+
+  await page.getByRole("button", { name: "开始学习" }).click();
+  const card = page.locator("#learnCard");
+  expect(await textOf(card.locator(".term"))).toBe("高高瘦瘦");
+  await expect(card.locator(".chip")).toHaveText("人物词 · 接住它");
+  await page.locator("#learnNext").click();
+  await expect(card.locator(".chip")).toHaveText("物品词 · 躲开它");
+  for (let i = 0; i < 11; i++) await page.locator("#learnNext").click();
+  await page.locator("#learnNext").click();
+  await expect(page.locator("#legend")).toContainText("把人物词吸过来");
+  await expect(page.locator("#legend")).toContainText("物品词");
+});

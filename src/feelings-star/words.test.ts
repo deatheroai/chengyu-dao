@@ -19,6 +19,11 @@ describe("word bank", () => {
     expect(BANK.filter((w) => w.kind === m.dodgeKind).length).toBeGreaterThanOrEqual(SESSION_DODGE);
   });
 
+  it("uses every word in some mission", () => {
+    const kinds = new Set(Object.values(MISSIONS).flatMap((m) => [m.catchKind, m.dodgeKind]));
+    expect(BANK.filter((w) => !kinds.has(w.kind)).map((w) => w.t)).toEqual([]);
+  });
+
   it("has no duplicate words", () => {
     expect(new Set(BANK.map((w) => w.t)).size).toBe(BANK.length);
   });

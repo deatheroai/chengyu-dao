@@ -35,6 +35,7 @@ export interface GameResult {
 const KEYS: Record<MissionId, string> = {
   feelings: "chengyu-dao:feelings-star:v1",
   food: "chengyu-dao:feelings-star:food:v1",
+  people: "chengyu-dao:feelings-star:people:v1",
 };
 const progressKey = (m: MissionId) => (isTestMode() ? `${KEYS[m]}:test` : KEYS[m]);
 

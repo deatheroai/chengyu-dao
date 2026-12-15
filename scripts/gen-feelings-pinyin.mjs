@@ -33,13 +33,17 @@ const WORD_FIXES = {
   饺子: [null, "zi"],
   热闹: [null, "nao"],
   叽叽: [null, "jī"],
+  下子: [null, "zi"],
+  肚子: [null, "zi"],
+  箱子: [null, "zi"],
+  甸甸: ["diān", "diān"],
 };
 
 function convert(html) {
   const chars = [...html.replace(/<[^>]+>/g, "")];
   const py = pinyin(chars.join(""), { type: "all" }).map((p) => (p.isZh ? p.pinyin : ""));
   chars.forEach((c, i) => {
-    if (c === "地" && chars[i - 1] !== "草") py[i] = "de"; // particle 地, except 草地
+    if (c === "地" && chars[i - 1] !== "草" && !"板方".includes(chars[i + 1])) py[i] = "de"; // particle 地, except 草地, 地板, 地方
     if (c === "得") py[i] = "de"; // complement 得 in every sentence so far
     if (c === "一") py[i] = "yī"; // original tones, to match the term cards
     if (c === "不") py[i] = "bù"; //   (see DECISIONS.md: pending 一/不 question)

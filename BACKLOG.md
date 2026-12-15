@@ -544,6 +544,21 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
       上蹿下跳, 一摇一摆, 油光水滑, 叽叽喳喳. Borderline: 活蹦乱跳 and
       叽叽喳喳 can describe children too. Swap any in `BANK`, then run
       `npm run gen:feelings-pinyin` and give each new word a picture.
+- [x] `done` — **Third mission: 人物 vs 物品 (2026-12-15).** Catch
+      words for how a person looks, dodge words for how a thing looks.
+      12 + 12 words with pictures (a new `person()` figure in
+      `pictures.ts`), per-mission save, `?mission=people`. Look-alikes in
+      the first session: 骨瘦如柴 (柴, a person), 光可鉴人 (人, a floor),
+      弱不禁风 / 薄如蝉翼 and 衣衫褴褛 / 破破烂烂.
+- [ ] `todo` — **Check the 人物 / 物品 words.** Drafted by Claude, not
+      from the school's lists. People: 高高瘦瘦, 身材魁梧, 虎背熊腰,
+      骨瘦如柴, 眉清目秀, 浓眉大眼, 白发苍苍, 鹤发童颜, 大腹便便,
+      弱不禁风, 慈眉善目, 衣衫褴褛. Things: 金光闪闪, 晶莹剔透, 光可鉴人,
+      栩栩如生, 薄如蝉翼, 坚固耐用, 方方正正, 沉甸甸, 硬邦邦, 破破烂烂,
+      古色古香, 琳琅满目. Borderline: 方方正正 can describe a face (国字脸)
+      and 高高瘦瘦 a tree; 大腹便便 is a little unkind about a real person,
+      so its 好句 uses 圣诞老人. Swap any in `BANK`, then run
+      `npm run gen:feelings-pinyin` and give each new word a picture.
 - [x] `done` — **Only taught words in the battle (2026-11-30).** The
       3 extra scenery decoys are now dealt as cards: 13 cards per
       session (7 feeling + 6 scenery), and the battle's word pools are

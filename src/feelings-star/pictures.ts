@@ -1,9 +1,10 @@
 /**
  * Animated pictures for 心情星际巡逻队's word cards: one round character
  * (face() with eyes/brows/mouth parts) acting out each feeling word, and a
- * small scene for each scenery word, a dish for each food word and an
- * animal for each animal word. Animations are CSS classes (a-*) in
- * style.css. Pure strings, no DOM, so words.test.ts can check every word
+ * small scene for each scenery word, a dish for each food word, an
+ * animal for each animal word, a person (person()) for each word about
+ * how people look and an object for each word about how things look.
+ * Animations are CSS classes (a-*) in style.css. Pure strings, no DOM, so words.test.ts can check every word
  * has a picture.
  */
 export const INK = '#3b2a1d';
@@ -72,6 +73,51 @@ const eye = (x: number, y: number, r = 3.6) => `<circle cx="${x}" cy="${y}" r="$
 /** A fluffy edge: circles around an ellipse. */
 function fluff(cx: number, cy: number, rx: number, ry: number, r: number, col: string, n = 14): string {
   return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return `<circle cx="${(cx + Math.cos(a) * rx).toFixed(1)}" cy="${(cy + Math.sin(a) * ry).toFixed(1)}" r="${r}" fill="${col}"/>`; }).join('') + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}"/>`;
+}
+
+/* ---- people: a head, and a whole standing figure ---- */
+interface HeadParts { skin?: string; hair?: string; style?: 'short' | 'bun' | 'long' | 'sides' | 'none'; eyes?: 'dot' | 'big' | 'kind'; brows?: '' | 'thin' | 'thick' | 'kind'; browCls?: string; mouth?: 'smile' | 'flat' | 'open' | 'small'; blush?: boolean; beard?: string }
+function head(x: number, y: number, r: number, { skin = '#f6c9a0', hair = INK, style = 'short', eyes = 'dot', brows = 'thin', browCls = '', mouth = 'smile', blush = false, beard = '' }: HeadParts = {}): string {
+  const sw = Math.max(1.6, r * .09);
+  const ln = (w: number) => `stroke="${INK}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" fill="none"`;
+  const ey = y + r * .08, ex = r * .38;
+  let s = style === 'long' ? `<path d="M${x - r * 1.05} ${y} V${y + r * 1.4} H${x + r * 1.05} V${y}Z" fill="${hair}"/>` : '';
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>`;
+  if (style !== 'none' && style !== 'sides') s += `<path d="M${x - r} ${y - r * .05} A${r} ${r} 0 0 1 ${x + r} ${y - r * .05} Q${x + r * .2} ${y - r * .55} ${x - r} ${y - r * .05}Z" fill="${hair}"/>`;
+  if (style === 'bun') s += `<circle cx="${x}" cy="${y - r * 1.05}" r="${r * .42}" fill="${hair}"/>`;
+  if (style === 'sides') s += [-1, 1].map(d => `<circle cx="${x + d * r * .88}" cy="${y - r * .2}" r="${r * .32}" fill="${hair}"/><circle cx="${x + d * r * .7}" cy="${y - r * .55}" r="${r * .26}" fill="${hair}"/>`).join('');
+  if (eyes === 'dot') s += [-1, 1].map(d => `<circle cx="${x + d * ex}" cy="${ey}" r="${(r * .1).toFixed(1)}" fill="${INK}"/>`).join('');
+  if (eyes === 'big') s += [-1, 1].map(d => `<circle cx="${x + d * ex}" cy="${ey}" r="${(r * .2).toFixed(1)}" fill="#fff"/>` + eye(x + d * ex, ey + r * .02, r * .12)).join('');
+  if (eyes === 'kind') s += [-1, 1].map(d => `<path d="M${x + d * ex - r * .14} ${ey} Q${x + d * ex} ${ey - r * .16} ${x + d * ex + r * .14} ${ey}" ${ln(sw)}/>`).join('');
+  const by = ey - r * .3;
+  if (brows === 'thin') s += `<g class="${browCls}">${[-1, 1].map(d => `<path d="M${x + d * ex - r * .16} ${by + 1} Q${x + d * ex} ${by - r * .08} ${x + d * ex + r * .16} ${by + 1}" ${ln(sw * .75)}/>`).join('')}</g>`;
+  if (brows === 'thick') s += `<g class="${browCls}">${[-1, 1].map(d => `<path d="M${x + d * ex - r * .2} ${by} L${x + d * ex + r * .2} ${by - d * 0}" ${ln(r * .14)}/>`).join('')}</g>`;
+  if (brows === 'kind') s += `<g class="${browCls}">${[-1, 1].map(d => `<path d="M${x + d * (ex - r * .16)} ${by - r * .04} Q${x + d * ex} ${by - r * .1} ${x + d * (ex + r * .18)} ${by + r * .08}" ${ln(sw)}/>`).join('')}</g>`;
+  if (beard) s += `<path d="M${x - r * .75} ${y + r * .35} Q${x} ${y + r * 1.7} ${x + r * .75} ${y + r * .35} Q${x} ${y + r * .8} ${x - r * .75} ${y + r * .35}Z" fill="${beard}"/>`;
+  const my = y + r * .48;
+  if (mouth === 'smile') s += `<path d="M${x - r * .26} ${my} Q${x} ${my + r * .26} ${x + r * .26} ${my}" ${ln(sw)}/>`;
+  if (mouth === 'small') s += `<path d="M${x - r * .14} ${my} Q${x} ${my + r * .14} ${x + r * .14} ${my}" ${ln(sw)}/>`;
+  if (mouth === 'flat') s += `<path d="M${x - r * .16} ${my + r * .06} H${x + r * .16}" ${ln(sw)}/>`;
+  if (mouth === 'open') s += `<path d="M${x - r * .26} ${my - r * .04} Q${x} ${my + r * .44} ${x + r * .26} ${my - r * .04}Z" fill="${INK}"/>`;
+  if (blush) s += [-1, 1].map(d => `<ellipse cx="${x + d * r * .6}" cy="${y + r * .35}" rx="${r * .17}" ry="${r * .1}" fill="#ff8fa3" opacity=".7"/>`).join('');
+  return s;
+}
+interface PersonParts extends HeadParts { x?: number; foot?: number; h?: number; w?: number; r?: number; shirt?: string; pants?: string; arms?: 'down' | 'up' | 'out' | 'hips'; belly?: number; ragged?: boolean; dress?: boolean }
+/** A standing person, feet at `foot`, `h` tall in all, torso `w` wide. */
+function person({ x = 100, foot = 134, h = 96, w = 28, r = 14, shirt = '#4f8ef7', pants = '#3d4a6b', arms = 'down', belly = 0, ragged = false, dress = false, ...hp }: PersonParts = {}): string {
+  const legL = (h - 2 * r) * .48, torsoH = (h - 2 * r) * .52;
+  const hip = foot - legL, sh = hip - torsoH, hy = sh - r + 2;
+  const lw = Math.max(5, w * .3), aw = Math.max(4.5, w * .2);
+  const skin = hp.skin ?? '#f6c9a0';
+  let s = [-1, 1].map(d => `<rect x="${x + d * w * .24 - lw / 2}" y="${hip - 4}" width="${lw}" height="${legL + 2}" rx="${lw / 2}" fill="${dress ? skin : pants}"/><ellipse cx="${x + d * w * .24 + d * 2}" cy="${foot}" rx="${lw * .75}" ry="3.5" fill="${INK}"/>`).join('');
+  const end = (d: number): [number, number] => arms === 'up' ? [x + d * (w / 2 + 8), sh - torsoH * .75] : arms === 'out' ? [x + d * (w / 2 + torsoH * .85), sh + 4] : arms === 'hips' ? [x + d * (w / 2 + 2), hip - 6] : [x + d * (w / 2 + 3), sh + torsoH * .92];
+  s += [-1, 1].map(d => { const [ax, ay] = end(d); const mid = arms === 'hips' ? ` Q${x + d * (w / 2 + 12)} ${sh + torsoH * .4} ` : ' L'; return `<path d="M${x + d * (w / 2 - aw / 2)} ${sh + aw / 2}${mid}${ax} ${ay}" stroke="${shirt}" stroke-width="${aw}" stroke-linecap="round" fill="none"/><circle cx="${ax}" cy="${ay}" r="${aw * .55}" fill="${skin}"/>`; }).join('');
+  const bottom = dress ? hip + legL * .35 : hip;
+  s += `<path d="M${x - w / 2} ${sh + 6} q0 -6 6 -6 h${w - 12} q6 0 6 6 V${bottom} H${x - w / 2}Z" fill="${shirt}"/>`;
+  if (ragged) s += `<path d="M${x - w / 2} ${bottom - 1} ${Array.from({ length: 6 }, (_, i) => `l${(w / 6).toFixed(1)} ${i % 2 ? -7 : 7}`).join(' ')} V${bottom - 1}Z" fill="${shirt}"/>`;
+  if (dress) s += `<path d="M${x - w / 2} ${hip - torsoH * .3} L${x - w / 2 - 8} ${bottom} H${x + w / 2 + 8} L${x + w / 2} ${hip - torsoH * .3}Z" fill="${shirt}"/>`;
+  if (belly) s += `<ellipse cx="${x + 2}" cy="${sh + torsoH * .62}" rx="${w / 2 + belly}" ry="${torsoH * .5}" fill="${shirt}"/>`;
+  return s + `<rect x="${x - r * .28}" y="${sh - 5}" width="${r * .56}" height="7" fill="${skin}"/>` + head(x, hy, r, hp);
 }
 
 /** Animated SVG scene for each word, keyed by `Word.pic` (viewBox 0 0 200 150). */
@@ -310,4 +356,131 @@ export const PICS: Record<string, () => string> = {
       `<path d="M${x - 14} ${y + 2} l-10 6 10 2z" fill="#7a4e2d"/><ellipse cx="${x}" cy="${y}" rx="16" ry="12" fill="#a0673a"/><ellipse cx="${x + 2}" cy="${y + 4}" rx="9" ry="7" fill="#f3e0c4"/>` +
       `<circle cx="${x + 11}" cy="${y - 9}" r="9" fill="#a0673a"/>${eye(x + 13, y - 11, 2.4)}<path d="M${x + 19} ${y - 11} l8 -3 -6 4 6 3z" fill="#ffb020"/></g>`).join('') +
     note(40, 50, 0, '#c0573f', '叽') + note(96, 40, .8, '#d06b2e', '喳') + note(150, 52, 1.5, '#c0573f', '叽'),
+  // ---- people (how a person looks) ----
+  gaoshou: () => bg('gs', '#e8f4ff', '#c4e2ff') + `<path d="M0 134 H200 V150 H0Z" fill="#c9b48a"/>` +
+    `<rect x="14" y="14" width="8" height="120" fill="#fff" stroke="#9fb6d1" stroke-width="2"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M14 ${20 + i * 20} h5" stroke="#6f86a6" stroke-width="2"/>`).join('') +
+    `<g class="a-sway" ${vb(68, 134)}>${person({ x: 68, h: 118, w: 15, r: 10, shirt: '#4f8ef7', brows: 'thin', mouth: 'smile' })}</g>` +
+    person({ x: 128, h: 62, w: 22, r: 12, shirt: '#ff8c5a', pants: '#5a6b8c', eyes: 'big', mouth: 'open', style: 'bun', hair: '#5b3a1e' }) +
+    `<path d="M170 134 V10" stroke="#7cbf5a" stroke-width="7"/>` + [30, 62, 94].map(y => `<path d="M166 ${y} h8" stroke="#5a9a3c" stroke-width="3"/>`).join(''),
+  kuiwu: () => bg('kw', '#ffe7d6', '#ffb99a') + `<path d="M0 134 H200 V150 H0Z" fill="#9aa3b5"/>` +
+    `<g class="a-hover">${person({ x: 92, h: 112, w: 50, r: 15, shirt: '#e5483a', pants: '#2f3a52', arms: 'hips', brows: 'thick', mouth: 'smile' })}` +
+    `<path d="M80 26 q12 -14 24 0 h6 v4 h-36 v-4z" fill="#ffc83d"/>` +
+    `<path d="M70 52 h44" stroke="#ffd166" stroke-width="4"/><path d="M70 74 h44" stroke="#ffd166" stroke-width="4"/>` +
+    `<circle cx="130" cy="56" r="20" fill="none" stroke="#6f7f96" stroke-width="8"/><circle cx="130" cy="56" r="11" fill="none" stroke="#8c9bb0" stroke-width="5"/></g>` +
+    spark(166, 30, 8, '#fff', 0) + spark(30, 44, 6, '#fff', .6),
+  hubei: () => bg('hb2', '#fff1d6', '#ffcf8a') + `<path d="M0 134 H200 V150 H0Z" fill="#b98a5a"/>` +
+    `<g class="a-hover">${person({ x: 100, h: 98, w: 58, r: 14, shirt: '#f08c24', pants: '#3b2a1d', arms: 'up', brows: 'thick', mouth: 'flat' })}` +
+    [[-18, 62], [0, 58], [18, 62]].map(([dx, y]) => `<path d="M${100 + dx - 6} ${y} l6 10 6 -10" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('') +
+    `<path d="M30 24 H170" stroke="#5b6478" stroke-width="6" stroke-linecap="round"/>` +
+    [24, 40, 160, 176].map(x => `<rect x="${x - 5}" y="${x < 100 ? 8 : 8}" width="10" height="32" rx="3" fill="#2b2b2b"/>`).join('') + `</g>` +
+    `<text class="a-twinkle" x="10" y="132" font-size="18" font-weight="700" fill="#c0573f">嘿！</text>`,
+  gushou: () => bg('gu', '#f1ecdf', '#d9cfb6') + `<path d="M0 134 H200 V150 H0Z" fill="#a8977a"/>` +
+    `<g class="a-sway" ${vb(76, 134)}>${person({ x: 76, h: 104, w: 11, r: 11, shirt: '#9aa3b5', pants: '#6b7285', skin: '#efd2b0', eyes: 'dot', brows: '', mouth: 'flat' })}</g>` +
+    `<text x="104" y="84" font-size="26" font-weight="900" fill="#7a5f3a">≈</text>` +
+    `<path d="M150 134 L146 32" stroke="#8a5a33" stroke-width="10" stroke-linecap="round"/><path d="M147 70 l-10 -12 M149 96 l10 -10" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/>` +
+    `<ellipse cx="146" cy="32" rx="5" ry="3" fill="#c79a6a"/><text x="160" y="56" font-size="20" font-weight="700" fill="#7a5f3a">柴</text>`,
+  meiqing: () => bg('mq', '#e9f7ff', '#bfe4ff') + `<path d="M48 150 Q100 112 152 150Z" fill="#7fc8a9"/>` +
+    head(100, 76, 40, { style: 'short', hair: '#2b2230', eyes: 'dot', brows: 'thin', mouth: 'small', blush: true }) +
+    `<path d="M80 84 q4 3 8 0 M112 84 q4 3 8 0" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+    spark(34, 40, 8, '#fff', 0) + spark(168, 34, 7, '#fff', .5) + spark(164, 112, 6, '#fff', .9) + spark(36, 108, 5, '#fff', 1.3),
+  nongmei: () => bg('nm', '#fff4d6', '#ffd99a') + `<path d="M44 150 Q100 108 156 150Z" fill="#4f8ef7"/>` +
+    head(100, 76, 42, { style: 'short', hair: INK, eyes: 'big', brows: 'thick', browCls: 'a-brow', mouth: 'smile' }) +
+    `<text class="a-twinkle" x="16" y="40" font-size="20" font-weight="700" fill="#c0573f">浓眉</text><text class="a-twinkle" ${delay(.6)} x="148" y="40" font-size="20" font-weight="700" fill="#c0573f">大眼</text>`,
+  baifa: () => bg('bf2', '#e4f6e0', '#bfe3b0') + `<path d="M0 132 H200 V150 H0Z" fill="#8fc77e"/>` +
+    `<rect x="164" y="60" width="10" height="72" fill="#8a5a33"/><circle cx="169" cy="50" r="26" fill="#5aa64a"/>` +
+    `<g class="a-pace" style="animation-duration:3.2s">${person({ x: 92, h: 100, w: 30, r: 14, shirt: '#fff', pants: '#2f3a52', arms: 'out', style: 'sides', hair: '#f2f2f2', skin: '#f1c9a5', eyes: 'kind', brows: 'kind', mouth: 'smile', beard: '#f2f2f2' })}</g>` +
+    `<path d="M82 22 q4 -4 8 0 M96 20 q4 -4 8 0" stroke="#d6d6d6" stroke-width="2" fill="none"/>`,
+  hefa: () => bg('hf', '#d9f1ff', '#a6dcff') +
+    `<g class="a-fly" style="animation-duration:9s"><path d="M10 30 q14 -14 28 0 q-14 -4 -28 0z M38 30 q14 -14 28 0 q-14 -4 -28 0z" fill="#fff"/><ellipse cx="38" cy="32" rx="10" ry="5" fill="#fff"/><path d="M48 31 l12 -2" stroke="#e53935" stroke-width="3" stroke-linecap="round"/><path d="M28 33 l-10 4" stroke="${INK}" stroke-width="2"/></g>` +
+    person({ x: 100, foot: 150, h: 112, w: 40, r: 18, shirt: '#f1c9a5', pants: '#f1c9a5', arms: 'up', style: 'sides', hair: '#fff', skin: '#f1c9a5', eyes: 'kind', brows: 'kind', mouth: 'open', blush: true }) +
+    `<rect y="104" width="200" height="46" fill="#3fa0e6" opacity=".85"/>` +
+    `<g class="a-waves"><path d="M0 104 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="3" fill="none"/></g>`,
+  dafu: () => bg('df', '#ffe9e9', '#ffc2c2') + `<path d="M0 134 H200 V150 H0Z" fill="#fff"/>` +
+    `<g class="a-beat" style="animation-duration:1.2s;transform-box:view-box;transform-origin:100px 100px">${person({ x: 100, h: 104, w: 40, r: 16, shirt: '#e53935', pants: '#b71c1c', arms: 'hips', belly: 18, style: 'none', eyes: 'kind', mouth: 'open', blush: true, beard: '#fff' })}</g>` +
+    `<rect x="70" y="98" width="62" height="8" fill="#2b2b2b"/><rect x="94" y="96" width="12" height="12" fill="#ffc83d"/>` +
+    `<path d="M84 34 Q100 6 122 20 L116 34Z" fill="#e53935"/><circle cx="124" cy="20" r="5" fill="#fff"/><rect x="82" y="32" width="36" height="7" rx="3.5" fill="#fff"/>` +
+    `<text class="a-twinkle" x="20" y="44" font-size="20" font-weight="700" fill="#c0573f">哈哈</text>`,
+  ruobu: () => bg('rb', '#eef3f8', '#c9d6e4') + `<path d="M0 134 H200 V150 H0Z" fill="#b5c4a3"/>` +
+    [[24, 50, 0], [14, 80, .6], [30, 106, 1.2]].map(([x, y, d]) => `<path class="a-drift" ${delay(d)} d="M${x} ${y} q20 -8 40 0 t30 -4" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('') +
+    `<g class="a-sway" style="animation-duration:1.6s;transform-box:view-box;transform-origin:122px 134px"><g transform="rotate(10 122 134)">${person({ x: 122, h: 100, w: 14, r: 12, shirt: '#c7b8ea', pants: '#8a7fb0', dress: true, style: 'long', hair: '#3b2a1d', skin: '#f3d6bf', eyes: 'dot', brows: 'thin', mouth: 'flat' })}</g></g>` +
+    [[60, 30, 0], [96, 20, .7]].map(([x, y, d]) => `<ellipse class="a-fall" ${delay(d)} cx="${x}" cy="${y}" rx="6" ry="3" fill="#e0a465"/>`).join(''),
+  cimei: () => bg('cm', '#fff0e6', '#ffd2b8') + `<path d="M46 150 Q100 110 154 150Z" fill="#9c6fc9"/>` +
+    head(100, 78, 40, { style: 'bun', hair: '#c9c9cf', skin: '#f1c9a5', eyes: 'kind', brows: 'kind', mouth: 'smile', blush: true }) +
+    `<g class="a-hover"><path d="M140 122 l-10 -6 v12z M172 122 l10 -6 v12z" fill="#ff6f91"/><rect x="140" y="114" width="32" height="16" rx="8" fill="#ffd166"/></g>` +
+    heartAt(36, 60, .9, '#ff6f91', 'a-up') + `<g ${delay(1.1)}>${heartAt(166, 50, .7, '#ff9f43', 'a-up')}</g>`,
+  yishan: () => bg('ys', '#efe6d6', '#d4c2a2') + `<path d="M0 134 H200 V150 H0Z" fill="#a8916a"/>` +
+    `<path d="M130 134 L136 34" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/>` +
+    `<g class="a-sway" style="animation-duration:3s;transform-box:view-box;transform-origin:100px 134px">${person({ x: 100, h: 104, w: 34, r: 14, shirt: '#9b7b55', pants: '#6e5a40', ragged: true, style: 'sides', hair: '#d6d6d6', skin: '#e9c39b', eyes: 'dot', brows: 'kind', mouth: 'smile', beard: '#e6e6e6' })}` +
+    `<rect x="88" y="66" width="9" height="8" fill="#c7a77a" transform="rotate(-12 92 70)" style="transform-box:view-box"/><rect x="104" y="80" width="10" height="9" fill="#7a6248" transform="rotate(10 109 84)" style="transform-box:view-box"/>` +
+    `<path d="M86 60 l4 6 M110 92 l-3 5" stroke="${INK}" stroke-width="1.6"/></g>` +
+    spark(152, 30, 6, '#fff', 0) + spark(40, 46, 5, '#fff', .8),
+  // ---- things (how a thing looks) ----
+  jinguang: () => bg('jg', '#3a2a6b', '#6b4fb5') +
+    `<g class="a-spin" ${vb(100, 66)}>${Array.from({ length: 12 }, (_, i) => `<rect x="97" y="0" width="6" height="30" rx="3" fill="#ffe27a" opacity=".55" transform="rotate(${i * 30} 100 66)"/>`).join('')}</g>` +
+    `<path d="M70 34 h60 v12 a30 30 0 0 1 -60 0z" fill="#ffc83d"/><path d="M70 40 q-18 0 -16 16 q2 12 18 12 M130 40 q18 0 16 16 q-2 12 -18 12" stroke="#ffc83d" stroke-width="6" fill="none"/>` +
+    `<rect x="94" y="74" width="12" height="20" fill="#e9a91f"/><rect x="78" y="94" width="44" height="10" rx="3" fill="#ffc83d"/><rect x="70" y="104" width="60" height="14" rx="3" fill="#e9a91f"/>` +
+    `<path d="M82 40 q2 20 14 28" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+    spark(46, 30, 9, '#fff6c9', 0) + spark(156, 40, 8, '#fff6c9', .4) + spark(140, 116, 7, '#fff6c9', .8) + spark(54, 108, 6, '#fff6c9', 1.2) + spark(100, 20, 6, '#fff', .6),
+  jingying: () => bg('jy', '#eaf7ff', '#c2e6ff') + `<path d="M0 128 H200 V150 H0Z" fill="#d9c7a8"/>` +
+    `<g class="a-hover"><path d="M84 30 h32 v10 q-4 6 -2 12 q22 18 22 46 q0 30 -36 30 q-36 0 -36 -30 q0 -28 22 -46 q2 -6 -2 -12z" fill="#bfe8ff" opacity=".7" stroke="#fff" stroke-width="3"/>` +
+    `<path d="M76 92 q0 -14 10 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M118 104 q4 8 0 16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` +
+    `<path d="M100 30 V8 M100 16 q-12 -8 -18 0" stroke="#5aa64a" stroke-width="3" fill="none"/>${flower(100, 8, 6, '#ff6f91')}</g>` +
+    spark(48, 50, 8, '#fff', 0) + spark(150, 60, 9, '#fff', .5) + spark(140, 110, 6, '#fff', 1) + spark(56, 108, 6, '#fff', .3),
+  guangke: () => bg('gk', '#fff7e6', '#ffe6bf') +
+    `<path d="M0 90 H200 V150 H0Z" fill="#e7cfa4"/>` + [0, 40, 80, 120, 160, 200].map(x => `<path d="M${x} 90 L${x * 1.6 - 60} 150" stroke="#d1b585" stroke-width="2"/>`).join('') + `<path d="M0 116 H200" stroke="#d1b585" stroke-width="2"/>` +
+    person({ x: 70, foot: 90, h: 64, w: 20, r: 11, shirt: '#ff8c5a', eyes: 'big', mouth: 'open' }) +
+    `<g opacity=".32" transform="translate(0 180) scale(1 -1)">${person({ x: 70, foot: 90, h: 64, w: 20, r: 11, shirt: '#ff8c5a', eyes: 'big', mouth: 'open' })}</g>` +
+    `<path d="M150 20 L132 112" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><path d="M118 110 h28 l4 10 h-36z" fill="#5ec8ff"/>` +
+    spark(110, 104, 9, '#fff', 0) + spark(170, 128, 7, '#fff', .5) + spark(30, 136, 6, '#fff', 1),
+  xuxu: () => bg('xx', '#efe9df', '#d8ccb8') + `<rect x="40" y="118" width="120" height="16" fill="#8a7860"/><rect x="60" y="134" width="80" height="16" fill="#6e5f4b"/>` +
+    `<rect x="122" y="122" width="30" height="9" rx="2" fill="#fff6dc"/>` +
+    `<path d="M60 100 q-30 -2 -46 -20 q24 8 50 6z" fill="#5aa64a"/><ellipse cx="90" cy="96" rx="34" ry="20" fill="#5aa64a"/>` +
+    [70, 84, 100, 112].map(x => `<rect x="${x - 5}" y="104" width="10" height="16" rx="4" fill="#4a8f3c"/>`).join('') +
+    [72, 86, 100].map(x => `<path d="M${x - 5} 78 l5 -9 5 9z" fill="#ffc83d"/>`).join('') +
+    `<g class="a-sway" ${vb(116, 88)}><path d="M112 88 q14 -14 18 -46" stroke="#5aa64a" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="138" cy="38" rx="16" ry="10" fill="#5aa64a"/>${eye(142, 34, 3)}<path d="M144 44 q6 1 9 -2" stroke="${INK}" stroke-width="2" fill="none"/></g>` +
+    `<path d="M14 134 V96 M186 134 V96 M14 98 Q100 114 186 98" stroke="#b33a3a" stroke-width="3" fill="none"/>`,
+  boru: () => bg('br', '#f4fbe9', '#d8efbf') +
+    `<g transform="translate(18 18)"><ellipse cx="30" cy="30" rx="8" ry="16" fill="#6b5a3a"/><circle cx="30" cy="14" r="6" fill="#6b5a3a"/>` +
+    `<path class="a-flap" ${vb(30, 26)} d="M30 26 q-30 -6 -28 18 q14 -2 28 -12z M30 26 q30 -6 28 18 q-14 -2 -28 -12z" fill="#e6f6ff" opacity=".75" stroke="#9fc3d6" stroke-width="1.4"/></g>` +
+    `<text x="90" y="56" font-size="26" font-weight="900" fill="#6b8f5a">≈</text>` +
+    `<g class="a-drift"><g class="a-hover"><path d="M120 50 L182 44 L186 112 L124 118Z" fill="#ffb3c7" opacity=".55" stroke="#fff" stroke-width="2"/><path d="M160 46 l-6 16 8 8 -6 14" stroke="#fff" stroke-width="2.5" fill="none"/></g></g>`,
+  jiangu: () => bg('jgu', '#e6f2ff', '#bcd9ff') + `<path d="M0 134 H200 V150 H0Z" fill="#9fb3cc"/><ellipse cx="100" cy="134" rx="36" ry="5" fill="#7d90a8"/>` +
+    `<g class="a-bounce"><path d="M84 30 q16 -18 32 0" stroke="#2c5fb8" stroke-width="7" fill="none"/><rect x="64" y="30" width="72" height="92" rx="16" fill="#3f7fe0"/>` +
+    `<rect x="74" y="78" width="52" height="34" rx="8" fill="#2c5fb8"/><path d="M74 90 h52" stroke="#ffd166" stroke-width="3"/>` +
+    `<rect x="69" y="35" width="62" height="82" rx="13" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/></g>` +
+    `<g class="a-twinkle"><path d="M158 34 l16 6 v12 q0 12 -16 18 q-16 -6 -16 -18 v-12z" fill="#5ec8a0"/><path d="M151 50 l5 5 9 -10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`,
+  fangfang: () => bg('ff', '#fff4e0', '#ffdcae') +
+    `<g class="a-hover"><rect x="34" y="56" width="132" height="54" rx="4" fill="#4fb3a6"/><rect x="34" y="56" width="132" height="14" rx="4" fill="#3a978b"/>` +
+    [[60, '#ffd166'], [82, '#ff6f91'], [104, '#7a5fd1']].map(([x, c]) => `<rect x="${x}" y="40" width="10" height="22" fill="${c}"/><path d="M${x} 40 l5 -9 5 9z" fill="#f3d9b0"/>`).join('') +
+    `<path d="M34 44 v-10 h10 M166 44 v-10 h-10 M34 122 v10 h10 M166 122 v10 h-10" stroke="#c0573f" stroke-width="3" fill="none"/></g>`,
+  chendian: () => bg('cd', '#fff6e0', '#ffe0a8') + `<path d="M0 134 H200 V150 H0Z" fill="#c9b48a"/>` +
+    `<rect x="50" y="118" width="100" height="16" rx="3" fill="#8c9bb0"/><circle cx="100" cy="126" r="5" fill="#fff"/>` +
+    `<g class="a-swing" ${vb(100, 126)}><path d="M100 126 L88 120" stroke="#e53935" stroke-width="2.5"/></g>` +
+    `<path d="M62 118 Q56 70 76 52 L84 40 h32 l8 12 Q144 70 138 118Z" fill="#f3e3bf"/><path d="M84 40 l-4 -8 M116 40 l4 -8 M84 40 q16 8 32 0" stroke="#b08a5a" stroke-width="3" fill="none"/>` +
+    `<text x="100" y="100" font-size="30" font-weight="900" fill="#c0573f" text-anchor="middle">米</text>` +
+    [[36, 0], [164, .5]].map(([x, d]) => `<path class="a-fall" ${delay(d)} d="M${x} 50 v20 m-6 -6 l6 6 6 -6" stroke="#b08a5a" stroke-width="3" fill="none" stroke-linecap="round"/>`).join(''),
+  yingbang: () => bg('yb', '#e6f7ff', '#b8e6ff') +
+    `<rect x="54" y="52" width="76" height="76" rx="10" fill="#9fd8f5" opacity=".9"/><path d="M54 62 q0 -10 10 -10 h56 q10 0 10 10 v8 H54z" fill="#c9ecff"/>` +
+    `<path d="M66 70 v34 M78 66 v12" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>` +
+    `<g class="a-wave" ${vb(178, 30)}><path d="M178 30 L138 62" stroke="#b8c0d4" stroke-width="6" stroke-linecap="round"/><ellipse cx="136" cy="64" rx="9" ry="6" fill="#dfe4ef"/></g>` +
+    `<text class="a-twinkle" x="140" y="110" font-size="20" font-weight="700" fill="#1f6fb2">咚咚</text>` + spark(40, 40, 7, '#fff', 0) + spark(30, 110, 6, '#fff', .6),
+  polan: () => bg('pl', '#ece8e0', '#c9c2b4') +
+    `<g class="a-sway" ${vb(100, 138)}><path d="M40 70 Q100 10 160 70 L148 64 L136 72 L124 62 L112 72 L100 62 L88 72 L76 62 L64 72 L52 64Z" fill="#6b7fa8"/>` +
+    `<circle cx="80" cy="50" r="7" fill="#d9d3c6"/><circle cx="124" cy="42" r="5" fill="#d9d3c6"/><path d="M108 56 l8 -14 4 10z" fill="#d9d3c6"/>` +
+    `<path d="M100 26 V128 q0 10 -10 10 q-8 0 -8 -8" stroke="#8a5a33" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 66 L172 88" stroke="#3d4a6b" stroke-width="3"/></g>` +
+    `<path d="M0 0 L30 30 M0 18 Q14 14 18 0 M0 34 Q26 26 34 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>` +
+    [[60, 0], [140, .8]].map(([x, d]) => `<circle class="a-fall" ${delay(d)} cx="${x}" cy="80" r="2.5" fill="#9a8f7a"/>`).join(''),
+  guse: () => bg('gse', '#f6ead6', '#e2c9a0') + `<path d="M0 132 H200 V150 H0Z" fill="#a8835a"/>` +
+    `<rect x="44" y="70" width="112" height="62" rx="4" fill="#8a4f2a"/><path d="M44 70 q0 -26 56 -26 q56 0 56 26z" fill="#a0603a"/>` +
+    `<path d="M44 70 H156" stroke="#d9a441" stroke-width="5"/>` + [[44, 70], [156, 70], [44, 132], [156, 132]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#d9a441"/>`).join('') +
+    `<rect x="92" y="74" width="16" height="20" rx="3" fill="#d9a441"/><circle cx="100" cy="82" r="3" fill="#5a3418"/>` +
+    [62, 122].map(x => `<path d="M${x} 112 q8 -12 16 0 q-8 6 -8 -4" stroke="#c98a5a" stroke-width="3" fill="none"/>`).join('') +
+    spark(150, 30, 8, '#fff', 0) + spark(40, 40, 6, '#fff', .7) + spark(120, 104, 5, '#fff6c9', 1.1),
+  linlang: () => bg('lla', '#fff3f8', '#ffd2e4') +
+    [40, 80, 120].map(y => `<rect x="14" y="${y}" width="172" height="6" fill="#b07a46"/>`).join('') +
+    ([[24, 22, 14, 18, '#ff6f91'], [42, 18, 10, 22, '#ffd166'], [58, 24, 22, 16, '#4fb3a6'], [86, 20, 12, 20, '#7a5fd1'], [104, 26, 20, 14, '#ff9f43'], [130, 18, 14, 22, '#5ec8ff'], [150, 22, 26, 18, '#ff6f91'],
+      [22, 62, 26, 18, '#5ec8ff'], [54, 58, 12, 22, '#ff9f43'], [72, 64, 18, 16, '#ffd166'], [96, 60, 14, 20, '#4fb3a6'], [116, 62, 24, 18, '#7a5fd1'], [146, 58, 12, 22, '#ff6f91'], [164, 64, 16, 16, '#ffd166'],
+      [24, 102, 14, 18, '#7a5fd1'], [44, 98, 22, 22, '#ff6f91'], [72, 104, 16, 16, '#5ec8ff'], [94, 100, 12, 20, '#ffd166'], [112, 102, 26, 18, '#4fb3a6'], [144, 98, 16, 22, '#ff9f43'], [166, 104, 14, 16, '#5ec8ff']] as const)
+      .map(([x, y, w, h, c], i) => `<rect class="a-bounce" style="animation-duration:.9s;animation-delay:${(i % 7) * .13}s" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/>`).join('') +
+    `<path d="M0 126 H200 V150 H0Z" fill="#e7cfa4"/>` + spark(30, 138, 6, '#fff', 0) + spark(100, 140, 7, '#fff', .5) + spark(170, 136, 6, '#fff', 1),
 };

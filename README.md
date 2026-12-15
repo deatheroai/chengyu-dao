@@ -236,9 +236,17 @@ fly a ship that catches one kind of word and dodges the other:
   (张牙舞爪, 上蹿下跳…). Like 心花怒放 in the first mission, some words
   look like the other side: 狼吞虎咽 has a wolf and a tiger but is about
   eating, 油光水滑 has 油 but is about fur.
+- **人物 vs 物品:** the ship is picking up an astronaut: catch words that
+  describe how a person looks (高高瘦瘦, 身材魁梧, 白发苍苍…), dodge words
+  that describe things (金光闪闪, 薄如蝉翼, 沉甸甸…). 骨瘦如柴 has 柴 but
+  is about a person, 光可鉴人 has 人 but is about a shiny floor, and some
+  pairs only the meaning tells apart: 弱不禁风 (a frail person) vs
+  薄如蝉翼 (fragile paper), 衣衫褴褛 (a person in rags) vs 破破烂烂 (a
+  tattered umbrella).
 
 Missions are set up in `MISSIONS` in `src/feelings-star/words.ts`. The
-chosen mission is remembered; `?mission=food` opens one directly.
+chosen mission is remembered; `?mission=food` or `?mission=people` opens
+one directly.
 
 - **Learn:** one card per word, with an animated picture acting it out,
   pinyin over the term, its 意思 and a 好句 (pinyin over every
