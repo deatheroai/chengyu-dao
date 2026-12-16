@@ -1,6 +1,6 @@
 import type { IdiomContent } from "../idioms/types";
 import { idioms } from "../idioms/idioms";
-import { createRng, seedFromString, randRange } from "./seededRandom";
+import { createRng, seedFromString, randRange } from "../common/seededRandom";
 import { BALLOON_COLORWAYS } from "./balloonColors";
 import { sessionIdiomIds } from "./sessionIdioms";
 

@@ -9,7 +9,7 @@
  * Sourced from hanzi-writer-data 2.0.1
  * (https://github.com/chanind/hanzi-writer-data), itself derived from
  * the Make Me a Hanzi project. Distributed under the Arphic Public
- * License — see writingStrokeData.LICENSE.txt in this same directory
+ * License — see src/common/hanziStrokeData.LICENSE.txt
  * for the full license text, carried alongside this derived
  * (character-subset) copy per that license's redistribution terms.
  * `strokes` are SVG path `d` strings for each stroke in drawing
@@ -56,11 +56,8 @@
  * characters total.
  */
 
-export interface WritingCharacterData {
-  strokes: string[];
-  medians: number[][][];
-  radStrokes?: number[];
-}
+import type { WritingCharacterData } from "../../common/strokeData";
+export type { WritingCharacterData };
 
 export const writingStrokeData: Record<string, WritingCharacterData> = {
   "一": {"strokes":["M 518 382 Q 572 385 623 389 Q 758 399 900 383 Q 928 379 935 390 Q 944 405 930 419 Q 896 452 845 475 Q 829 482 798 473 Q 723 460 480 434 Q 180 409 137 408 Q 130 408 124 408 Q 108 408 106 395 Q 105 380 127 363 Q 146 348 183 334 Q 195 330 216 338 Q 232 344 306 354 Q 400 373 518 382 Z"],"medians":[[[121,393],[193,372],[417,402],[827,434],[920,401]]]},

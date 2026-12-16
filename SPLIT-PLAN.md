@@ -101,23 +101,36 @@ page offers only the backup file.
 
 Each phase lists what changes, how it's checked, and how to undo it.
 
-### Phase 0: prepare inside this repo (no visible change)
+### Phase 0: prepare inside this repo (no visible change) — built 2026-12-16
 
-- Cut the only two imports that cross groups:
-  - `src/reading/storyStrokeData.ts` imports a type from
-    `idiom-door/writingData/writingStrokeData`;
-  - `src/sharp-eyes/round.ts` and `src/de-di-de` import
-    `idiom-door/seededRandom`.
-  Move both into small shared files that each side will keep its own
-  copy of.
-- Add a test that fails if a writing-game file imports idiom-game code,
-  or the other way round.
-- Write and unit-test the move module (`src/move/`): payload format,
-  checksums, key rule, conflict handling, receipt. It isn't wired to any
-  page yet.
-- Clean up docs: move finished `BACKLOG.md` and `DECISIONS.md` history
-  into `docs/archive/`, and fix the README intro and the `package.json`
-  name.
+- `src/common/` holds what both repos keep a copy of. Nothing in it
+  imports either side.
+  - `seededRandom.ts`, moved from `idiom-door/` (used by the idiom
+    game, 火眼金睛 and 的地得);
+  - `strokeData.ts`, the stroke-data type, which `src/reading` used to
+    import from the idiom game;
+  - `hanziStrokeData.LICENSE.txt`, the Arphic license for the
+    stroke-order data. It used to sit in `idiom-door/writingData/`,
+    but four writing-game files depend on it, so it would have been
+    deleted from the new repo along with the idiom game.
+- `src/splitBoundary.test.ts`. It fails if:
+  - a folder or file isn't assigned to a side;
+  - either side imports the other;
+  - a writing-game storage key isn't listed, or isn't carried by the
+    move;
+  - an idiom-game key would be carried by the move.
+- `src/common/move/`: the move code, with unit tests. It covers:
+  - the payload format (gzip + base64url), checksums and the key rule;
+  - conflict handling with backups;
+  - the receipt;
+  - a readable summary.
+  It isn't wired to any page yet. In `?test` mode only the games' `:test`
+  copies move, so a dry run never touches real progress on either
+  site. A crafted link can only ever write writing-game keys, and only
+  after the person confirms on the page.
+- `package.json` is named `chengyu-dao` instead of `game`.
+- Archiving the old `BACKLOG.md`/`DECISIONS.md` history moved to Phase 1:
+  the two repos split those files anyway, so it's done once, there.
 
 Check: typecheck, unit tests, e2e and build all pass, and the live site
 looks the same. Undo: revert the PR.
@@ -129,6 +142,9 @@ looks the same. Undo: revert the PR.
 - **Me:** push this repo's full history into it, then trim the copy in
   one commit: delete the idiom game, `api/cloud-save.ts`, Phaser and the
   idiom-only docs; add a simple home page listing the writing games.
+- **Me:** split `BACKLOG.md`/`DECISIONS.md`. Each repo keeps the
+  sections for its own games, and the finished history goes to
+  `docs/archive/` in each.
 - **You:** create its Vercel project. Then:
   - add `ANTHROPIC_API_KEY`;
   - connect the **same** Upstash database (so the story partner's daily

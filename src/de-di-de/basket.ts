@@ -1,4 +1,4 @@
-import { createRng, seedFromString } from "../idiom-door/seededRandom";
+import { createRng, seedFromString } from "../common/seededRandom";
 import { DES, type De, type Phrase } from "./content";
 import { parse, type Parsed } from "./parse";
 
