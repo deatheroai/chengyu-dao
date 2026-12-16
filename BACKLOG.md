@@ -2156,7 +2156,19 @@ repo.
       Phase 0 done (PR #127). Phase 1 (`deatheroai/xiaozuojia`, a trimmed
       full-history copy) and Phase 2 (its `move.html`) done 2026-12-16.
       Phase 3, `move.html` and the moving strip here, built 2026-12-16.
-      Next: Phase 4, the move in Chrome on her iPhone.
+
+      Phase 3 and the main move done 2026-12-16. **Waiting:** her
+      的地得 progress is on the old preview address
+      `chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app`, not moved yet (see `SPLIT-PLAN.md`'s Phase 4 log).
+      Don't delete the branch `claude/de-di-de-game-design-07ziam` or
+      start Phase 6 until it's moved or given up.
+- [ ] `todo` — **Bring `src/common/move/page.ts` and `move.html` in step
+      with xiaozuojia's (2026-12-16).** xiaozuojia's copy gained
+      `move-also-from` and the named kept-records warning (its PR #3).
+      This site only sends, so nothing is broken here, but the page is
+      meant to be identical in both repos. Copy both files across (keep
+      this `move.html`'s partner meta, drop the also-from meta) and the
+      updated `e2e/move.spec.ts`.
 - [x] `done` — Live Vercel deployment (2026-08-25). `vercel.json`
       configures build/output; Root Directory is the repo root.
 - [x] `done` — Removed the old castle escape-room prototype and its
