@@ -2154,8 +2154,9 @@ repo.
 - [ ] `in-progress` — **Split the writing games into their own repo
       (2026-12-15).** Phased plan in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md).
       Phase 0 done (PR #127). Phase 1 (`deatheroai/xiaozuojia`, a trimmed
-      full-history copy) is waiting on its Vercel project. Phase 3, the
-      move-out page here, comes after Phase 2 in `xiaozuojia`.
+      full-history copy) and Phase 2 (its `move.html`) done 2026-12-16.
+      Phase 3, `move.html` and the moving strip here, built 2026-12-16.
+      Next: Phase 4, the move in Chrome on her iPhone.
 - [x] `done` — Live Vercel deployment (2026-08-25). `vercel.json`
       configures build/output; Root Directory is the repo root.
 - [x] `done` — Removed the old castle escape-room prototype and its

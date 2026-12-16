@@ -1,11 +1,11 @@
 # Split plan: writing games move to their own repo
 
-Status (2026-12-16): **Phase 0 done** (PR #127). **Phase 1 in
-progress**: `deatheroai/xiaozuojia` created with full history and
-trimmed; its Vercel project is still to be set up. Writing-game work is
-frozen here from Phase 1. New repo name: **`xiaozuojia`** (小作家). Each
-phase below is its own PR (or its own manual step) and is only started
-once the previous one is checked.
+Status (2026-12-16): **Phases 0–2 done**: `xiaozuojia.vercel.app` is live
+with its `move.html`. **Phase 3 built here**: `move.html` and the moving
+strip. Next: Phase 4, a practice run in test mode in Chrome on her
+iPhone, then the real move. Writing-game work is frozen here since
+Phase 1. Each phase below is its own PR (or its own manual step) and is
+only started once the previous one is checked.
 
 ## Goal
 
@@ -175,10 +175,19 @@ Nothing on the old site depends on them.
 Check: the e2e suite passes, plus a dry run on a real device in `?test`
 mode. Undo: revert the PR. The page isn't linked from anywhere yet.
 
-### Phase 3: move-out page on the old site
+### Phase 3: move-out page on the old site — built 2026-12-16
 
 - `move.html` on the old site, plus a small "我们要搬家啦" banner on the
   writing pages linking to it.
+  - The page uses the same `src/common/move/page.ts` as xiaozuojia's,
+    with its partner set to `https://xiaozuojia.vercel.app`.
+  - The strip is `src/move-banner/banner.ts`. It's on 6 of the 7
+    games, but not 心情星际巡逻队, whose battle fills the screen
+    exactly.
+  - ✕ hides the strip for that tab only.
+  - Once this browser's move is confirmed, the strip says
+    "已经搬到新网站" and links to the new site. This also covers the
+    "moved" notice for her phone in Phase 5.
 - **下载备份** button.
 - No change to how the games save or read anything.
 
