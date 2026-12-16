@@ -37,6 +37,7 @@ const WORD_FIXES = {
   肚子: [null, "zi"],
   箱子: [null, "zi"],
   甸甸: ["diān", "diān"],
+  干净: [null, "jing"],
 };
 
 function convert(html) {

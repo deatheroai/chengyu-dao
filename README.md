@@ -239,7 +239,7 @@ fly a ship that catches one kind of word and dodges the other:
 - **人物 vs 物品:** the ship is picking up an astronaut: catch words that
   describe how a person looks (高高瘦瘦, 身材魁梧, 白发苍苍…), dodge words
   that describe things (金光闪闪, 薄如蝉翼, 沉甸甸…). 骨瘦如柴 has 柴 but
-  is about a person, 光可鉴人 has 人 but is about a shiny floor, and some
+  is about a person, 琳琅满目 has 目 (eye) but is about a shop's shelves, and some
   pairs only the meaning tells apart: 弱不禁风 (a frail person) vs
   薄如蝉翼 (fragile paper), 衣衫褴褛 (a person in rags) vs 破破烂烂 (a
   tattered umbrella).

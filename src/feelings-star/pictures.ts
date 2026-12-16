@@ -426,12 +426,11 @@ export const PICS: Record<string, () => string> = {
     `<path d="M76 92 q0 -14 10 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M118 104 q4 8 0 16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` +
     `<path d="M100 30 V8 M100 16 q-12 -8 -18 0" stroke="#5aa64a" stroke-width="3" fill="none"/>${flower(100, 8, 6, '#ff6f91')}</g>` +
     spark(48, 50, 8, '#fff', 0) + spark(150, 60, 9, '#fff', .5) + spark(140, 110, 6, '#fff', 1) + spark(56, 108, 6, '#fff', .3),
-  guangke: () => bg('gk', '#fff7e6', '#ffe6bf') +
-    `<path d="M0 90 H200 V150 H0Z" fill="#e7cfa4"/>` + [0, 40, 80, 120, 160, 200].map(x => `<path d="M${x} 90 L${x * 1.6 - 60} 150" stroke="#d1b585" stroke-width="2"/>`).join('') + `<path d="M0 116 H200" stroke="#d1b585" stroke-width="2"/>` +
-    person({ x: 70, foot: 90, h: 64, w: 20, r: 11, shirt: '#ff8c5a', eyes: 'big', mouth: 'open' }) +
-    `<g opacity=".32" transform="translate(0 180) scale(1 -1)">${person({ x: 70, foot: 90, h: 64, w: 20, r: 11, shirt: '#ff8c5a', eyes: 'big', mouth: 'open' })}</g>` +
-    `<path d="M150 20 L132 112" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><path d="M118 110 h28 l4 10 h-36z" fill="#5ec8ff"/>` +
-    spark(110, 104, 9, '#fff', 0) + spark(170, 128, 7, '#fff', .5) + spark(30, 136, 6, '#fff', 1),
+  yichen: () => bg('yc', '#fff7e6', '#ffe6bf') +
+    `<path d="M0 80 H200 V150 H0Z" fill="#e7cfa4"/>` + [0, 40, 80, 120, 160, 200].map(x => `<path d="M${x} 80 L${x * 1.6 - 60} 150" stroke="#d1b585" stroke-width="2"/>`).join('') + `<path d="M0 110 H200" stroke="#d1b585" stroke-width="2"/>` +
+    `<path d="M40 30 h56 v8 h-56z M46 38 v42 M90 38 v42" stroke="#a0683f" stroke-width="5" fill="#a0683f"/>` +
+    `<g class="a-pace" style="animation-duration:1.4s"><path d="M150 16 L134 104" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><path d="M120 102 h28 l4 10 h-36z" fill="#5ec8ff"/></g>` +
+    spark(70, 96, 9, '#fff', 0) + spark(110, 130, 8, '#fff', .4) + spark(170, 124, 7, '#fff', .8) + spark(30, 128, 6, '#fff', 1.2) + spark(68, 22, 6, '#fff', .6),
   xuxu: () => bg('xx', '#efe9df', '#d8ccb8') + `<rect x="40" y="118" width="120" height="16" fill="#8a7860"/><rect x="60" y="134" width="80" height="16" fill="#6e5f4b"/>` +
     `<rect x="122" y="122" width="30" height="9" rx="2" fill="#fff6dc"/>` +
     `<path d="M60 100 q-30 -2 -46 -20 q24 8 50 6z" fill="#5aa64a"/><ellipse cx="90" cy="96" rx="34" ry="20" fill="#5aa64a"/>` +

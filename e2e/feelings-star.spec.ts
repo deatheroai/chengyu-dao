@@ -101,7 +101,7 @@ test("the 人物 vs 物品 mission catches words about how people look and dodge
   await expect(page.locator("#lede")).toContainText("人物外貌");
   const today = await page.locator("#todayChips .chip").allTextContents();
   expect(today).toHaveLength(13);
-  for (const t of ["高高瘦瘦", "骨瘦如柴", "金光闪闪", "光可鉴人"]) expect(today).toContain(t);
+  for (const t of ["高高瘦瘦", "骨瘦如柴", "金光闪闪", "一尘不染"]) expect(today).toContain(t);
 
   await page.getByRole("button", { name: "开始学习" }).click();
   const card = page.locator("#learnCard");

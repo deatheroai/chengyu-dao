@@ -48,7 +48,8 @@ None open right now.
   words** ("飞船要去接宇航员回家"); the people words are about **how a
   person looks** (外貌: build, hair, face, clothes), not personality, so
   the two sides stay clearly apart. 12 + 12 成语 and 好词, the same shape
-  as the other missions, with look-alikes like 骨瘦如柴 and 光可鉴人.
+  as the other missions, with look-alikes like 骨瘦如柴. (2026-12-16: 光可鉴人 swapped for the
+  more common 一尘不染, at your request.)
   Word list in `BACKLOG.md`.
 
 - **2026-12-13 — 故事排排队: harder strips at P4/P5.** Your call after
