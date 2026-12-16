@@ -21,7 +21,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { isMovedKey } from "./common/move/keys";
+import { isMovedKey, MOVE_META_PREFIX } from "./common/move/keys";
 
 type Side = "idiom" | "writing" | "common";
 
@@ -37,6 +37,7 @@ const SRC_FOLDERS: Record<string, Side> = {
   "story-order": "writing",
   "de-di-de": "writing",
   common: "common",
+  "move-banner": "writing",
 };
 
 const API_FILES: Record<string, Side> = {
@@ -45,6 +46,8 @@ const API_FILES: Record<string, Side> = {
 };
 
 const E2E_FILES: Record<string, Side> = {
+  move: "common",
+  "move-banner": "writing",
   "cloud-save": "idiom",
   "idiom-door": "idiom",
   "idiom-door-resurface": "idiom",
@@ -161,6 +164,8 @@ describe("storage keys", () => {
       for (const m of src.matchAll(/["'`]([a-z][a-z0-9-]*(?::[a-z0-9*.-]*)+|[a-z]+(?:-[a-z0-9]+){2,})["'`]/g)) {
         // Skip prefix fragments ("chengyu-dao:") and suffix templates (`*:test`).
         if (m[1].endsWith(":") || m[1].startsWith("*")) continue;
+        // The move's own bookkeeping (src/common/move/keys.ts), never moved.
+        if (m[1].startsWith(MOVE_META_PREFIX)) continue;
         found.add(m[1]);
       }
     }

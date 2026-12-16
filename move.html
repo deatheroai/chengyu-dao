@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#eef6ff" />
+    <meta name="robots" content="noindex" />
+    <!-- The other site in the move (SPLIT-PLAN.md). The only line that
+         differs between chengyu-dao's and xiaozuojia's move.html. -->
+    <meta name="move-partner" content="https://xiaozuojia.vercel.app" />
+    <title>搬家</title>
+    <link rel="stylesheet" href="/src/common/move/move.css" />
+  </head>
+  <body>
+    <main>
+      <h1>🐼 搬家</h1>
+      <p class="test-badge" id="test-badge" hidden>🧪 测试模式：只搬测试记录，孩子真正的记录不会动。<br /><small>Test mode: only test copies move.</small></p>
+
+      <section id="view-home" data-view hidden>
+        <p>这个网站 <b id="site-name"></b> 上的记录：</p>
+        <ul id="home-summary" class="summary"></ul>
+        <p id="home-empty" hidden>这里没有要搬的记录。<br /><small>No writing-game progress on this site, in this browser.</small></p>
+        <p id="home-done" class="note good" hidden>✓ <span id="home-done-text"></span></p>
+        <div class="buttons">
+          <button class="btn" id="btn-backup" type="button">💾 下载备份<small>Save a backup file first</small></button>
+          <button class="btn btn-primary" id="btn-send" type="button">🚚 搬家<small>Copy to <span id="partner-name"></span></small></button>
+        </div>
+        <p id="home-too-big" class="note" hidden>记录太多，不能用链接搬。请下载备份，再到另一个网站导入。<br /><small>Too large for a link: use the backup file.</small></p>
+        <details class="import">
+          <summary>📂 从备份文件导入 <small>Import a backup file</small></summary>
+          <input id="file-input" type="file" accept=".json,application/json" />
+        </details>
+        <p class="note"><small>搬家只是复制：这里的记录不会被删除。<br />Moving only copies; nothing is deleted on either site.</small></p>
+      </section>
+
+      <section id="view-receive" data-view hidden>
+        <p>从 <b id="recv-from"></b> 搬来的记录（<span id="recv-at"></span>）：</p>
+        <ul id="recv-summary" class="summary"></ul>
+        <p id="recv-counts" class="note"></p>
+        <div id="recv-conflicts" class="note warn" hidden>
+          <p>这些这里已经有，而且不一样。不勾选就保留这里原来的；勾选的会先备份再替换。<br /><small>Already here with different content. Unticked keeps this site's version; ticked replaces it, after a backup.</small></p>
+          <div id="recv-conflict-list"></div>
+        </div>
+        <div class="buttons">
+          <button class="btn" id="btn-home" type="button">取消<small>Cancel, write nothing</small></button>
+          <button class="btn btn-primary" id="btn-confirm" type="button">✓ 确认搬进来<small>Save on this site</small></button>
+        </div>
+      </section>
+
+      <section id="view-received" data-view hidden>
+        <h2>✓ 搬进来了</h2>
+        <ul id="done-summary" class="summary"></ul>
+        <button class="btn btn-primary" id="btn-back" type="button" hidden>回到旧网站，完成搬家<small>Back to the old site to confirm</small></button>
+        <p id="received-file-note" class="note" hidden>从备份文件导入的，不需要回去确认。<br /><small>Imported from a file: nothing to confirm on the other site.</small></p>
+      </section>
+
+      <section id="view-moved" data-view hidden>
+        <h2>✓ 已经搬到新网站</h2>
+        <p>新网站已经确认收到了所有记录。以后请打开：<br /><a id="moved-link" href="#"></a></p>
+        <p id="moved-kept" class="note" hidden>有些记录新网站保留了它自己的版本。<br /><small>Some records kept the new site's own version, as chosen.</small></p>
+        <p class="note"><small>这里的记录也还留着，没有删除。<br />The records here are kept too.</small></p>
+      </section>
+
+      <section id="view-incomplete" data-view hidden>
+        <h2>还没有搬完</h2>
+        <p>新网站没有收到这些记录，所以还没有标记为搬完。请再搬一次。<br /><small>The new site is missing these, so the move is not marked done. Run it again.</small></p>
+        <ul id="missing-list" class="summary mono"></ul>
+      </section>
+
+      <section id="view-fail" data-view hidden>
+        <h2 id="fail-title"></h2>
+        <p id="fail-detail" class="note warn"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/common/move/page.ts"></script>
+  </body>
+</html>

@@ -12,11 +12,19 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
-  webServer: {
-    command: "npm run dev -- --port 4173 --strictPort",
-    port: 4173,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "npm run dev -- --port 4173 --strictPort",
+      port: 4173,
+      reuseExistingServer: !process.env.CI,
+    },
+    // A second origin, playing "the other site" in e2e/move.spec.ts.
+    {
+      command: "npm run dev -- --port 4174 --strictPort",
+      port: 4174,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
   use: {
     baseURL: "http://localhost:4173",
     launchOptions: executablePath ? { executablePath } : {},
