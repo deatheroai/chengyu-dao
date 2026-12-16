@@ -1,167 +1,17 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-retired>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#eef6ff" />
-    <meta name="description" content="一起编故事：write a story together with 团团 the panda, spin a mission to make each sentence richer, then teach 团团 to write characters from your story." />
+    <meta name="robots" content="noindex" />
     <title>一起编故事</title>
-    <link rel="stylesheet" href="/src/story-builder/style.css" />
+    <!-- 一起编故事 moved to xiaozuojia.vercel.app (SPLIT-PLAN.md). This page
+         only forwards old bookmarks: see src/retired/stub.ts. -->
+    <script type="module" src="/src/retired/stub.ts"></script>
   </head>
-  <body>
-    <main class="app">
-      <header class="app-header">
-        <button class="icon-btn" id="btn-home" type="button" aria-label="回到首页" style="visibility: hidden">←</button>
-        <h1>🐼 一起编故事</h1>
-        <button class="pill-toggle" id="btn-pinyin" type="button" aria-pressed="true">拼音</button>
-      </header>
-      <p class="test-badge" id="test-badge" hidden>🧪 测试模式：这里写的故事放在测试故事书里，不会影响孩子的故事。</p>
-
-      <!-- Home: choose an adventure, or open a saved story -->
-      <section id="view-home" class="view">
-        <p class="intro">我是团团！我写一句，你写一句，我们一起编一个故事吧。<br />每写好一句，就转一转<b>任务转盘</b>，让句子变得更生动！</p>
-        <div class="adventure-grid" id="adventure-grid"></div>
-        <form class="idea-card" id="idea-card" hidden>
-          <label for="idea-input">✏️ 我自己的想法</label>
-          <div class="idea-row">
-            <input id="idea-input" maxlength="60" placeholder="我和好朋友在组屋楼下玩……" lang="zh-Hans" autocomplete="off" />
-            <button class="btn btn-primary" id="btn-idea" type="submit">开始！</button>
-          </div>
-          <p class="hint" id="idea-hint" aria-live="polite"></p>
-        </form>
-        <p class="other-game"><a id="link-grower" href="/sentence-grower.html">🌱 句子长大了：把一句话变得更生动 →</a><br /><a id="link-eyes" href="/sharp-eyes.html">🔍 火眼金睛：帮团团改错字 →</a><br /><a id="link-dedide" href="/de-di-de.html">🧺 的地得分篮子：帮团团分“de” →</a></p>
-        <div class="library" id="library" hidden>
-          <h2 id="library-title">📚 我的故事书</h2>
-          <ul class="library-list" id="library-list"></ul>
-        </div>
-      </section>
-
-      <!-- Play: the story so far, plus the current turn -->
-      <section id="view-play" class="view" hidden>
-        <h2 class="play-title" id="play-title"></h2>
-        <!-- 📖 故事小知识: what the story's place is, for a child who doesn't know it -->
-        <details class="topic-card" id="topic-card" hidden>
-          <summary>📖 故事小知识：这是什么地方？</summary>
-          <p class="topic-text" id="topic-text"></p>
-        </details>
-        <ol class="story-flow" id="story-flow" aria-live="polite"></ol>
-
-        <div class="turn-card" id="turn" hidden>
-          <p class="turn-label"><span id="turn-who">✏️ 轮到你了</span> <span class="turn-count" id="turn-count"></span></p>
-          <p class="turn-prompt" id="turn-prompt"></p>
-          <p class="turn-word" id="turn-word" hidden></p>
-          <button class="link-btn guide-btn" id="btn-guide" type="button" aria-expanded="false">🤔 不知道写什么？</button>
-          <div class="guide-card" id="guide" hidden>
-            <p class="guide-explain" id="guide-explain"></p>
-            <p class="guide-label" id="guide-starters-label">可以这样开头（点一点）：</p>
-            <p class="hint-words" id="guide-starters"></p>
-            <p class="guide-label">想一想：</p>
-            <ul class="guide-think" id="guide-think"></ul>
-            <button class="link-btn" id="btn-example" type="button">👀 看看团团的例句</button>
-            <p class="guide-example" id="guide-example" hidden></p>
-          </div>
-          <div class="input-wrap">
-            <textarea id="sentence" rows="2" placeholder="写一句话……" lang="zh-Hans" autocomplete="off"></textarea>
-            <button class="icon-btn mic" id="btn-mic" type="button" aria-label="说一说" hidden>🎤</button>
-          </div>
-          <p class="hint" id="turn-hint" aria-live="polite"></p>
-          <div class="write-actions">
-            <button class="btn btn-primary" id="btn-written" type="button">写好了 →</button>
-            <button class="link-btn parent-btn" id="btn-parent" type="button">🙋 请爸爸妈妈写这一句</button>
-          </div>
-          <p class="hint parent-note" id="parent-note">每个故事只能请爸爸妈妈帮忙一次哦！</p>
-
-          <div class="spin-area" id="spin-area" hidden>
-            <div class="wheel-wrap">
-              <div class="wheel-pointer" aria-hidden="true">▼</div>
-              <div class="wheel" id="wheel"></div>
-            </div>
-            <button class="btn btn-primary btn-spin" id="btn-spin" type="button">转一转 🎡</button>
-          </div>
-
-          <div class="mission" id="mission" hidden>
-            <p class="mission-title" id="mission-title"></p>
-            <p class="mission-question" id="mission-question"></p>
-            <button class="link-btn" id="btn-hint" type="button">💡 提示</button>
-            <p class="hint-words" id="hint-words" hidden></p>
-            <p class="partner-note" id="partner-note" hidden></p>
-            <p class="thinking" id="thinking" hidden>🐼 团团在读你的句子……</p>
-            <div class="actions" id="mission-actions">
-              <button class="btn" id="btn-skip" type="button">跳过</button>
-              <button class="btn btn-primary" id="btn-done" type="button">完成任务 ✓</button>
-            </div>
-            <!-- 错别字: 团团 found a wrong character; the child fixes it before the line goes into the story -->
-            <div class="fix-card" id="fix-card" hidden>
-              <p class="fix-title">🔍 团团发现了错别字！</p>
-              <ul class="fix-list" id="fix-list"></ul>
-              <p class="partner-note" id="fix-note" aria-live="polite">请你在上面的句子里改一改，再点“改好了”。</p>
-              <div class="actions">
-                <button class="btn" id="btn-fix-help" type="button">帮我改</button>
-                <button class="btn btn-primary" id="btn-fix-done" type="button">改好了 ✓</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 团团 offers three ways the story could go; the child picks one -->
-        <div class="turn-card choice-card" id="choice" hidden>
-          <p class="choice-note" id="choice-reaction"></p>
-          <p class="turn-label">🐼 团团想了三个点子，你选哪一个？</p>
-          <ul class="choice-list" id="choice-list"></ul>
-        </div>
-
-        <!-- The end -->
-        <div class="turn-card end-card" id="turn-end" hidden>
-          <p class="end-title">🎉 故事写完了！</p>
-          <p class="end-stars" id="end-stars"></p>
-          <div class="actions center">
-            <button class="btn" id="btn-read-all" type="button">🔊 读整个故事</button>
-            <button class="btn btn-primary" id="btn-again" type="button">再编一个</button>
-          </div>
-          <p class="hint" id="saved-hint">故事已经放进“我的故事书”里了。</p>
-          <div id="end-feedback"></div>
-
-          <div class="practise teach" id="practise">
-            <h3>✍️ 教团团写字</h3>
-            <div class="tuan-says">
-              <span class="tuan-face" aria-hidden="true">🐼</span>
-              <p class="tuan-bubble" id="teach-ask">你的故事里有几个字我还不会写，你能教教我吗？</p>
-            </div>
-            <ul class="teach-words" id="teach-words"></ul>
-            <div class="actions center">
-              <button class="btn btn-primary" id="btn-practise" type="button">好，我来教你！</button>
-            </div>
-            <div class="practise-pad" id="practise-pad-wrap" hidden>
-              <div class="char-tabs" id="char-tabs" role="tablist"></div>
-              <div class="tianzige" id="practise-pad"></div>
-              <div class="tuan-says">
-                <span class="tuan-face" aria-hidden="true">🐼</span>
-                <p class="tuan-bubble feedback" id="practise-feedback" aria-live="polite"></p>
-              </div>
-              <div class="actions center">
-                <button class="btn" id="btn-animate" type="button">👀 写给团团看</button>
-                <button class="btn" id="btn-trace" type="button">✏️ 描一描</button>
-                <button class="btn" id="btn-free" type="button">✍️ 自己写</button>
-              </div>
-            </div>
-            <p class="hint teach-count" id="teach-count" hidden></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Read a saved story -->
-      <section id="view-read" class="view" hidden>
-        <h2 class="play-title" id="read-title"></h2>
-        <ol class="story-flow" id="read-flow"></ol>
-        <div id="read-feedback"></div>
-        <div class="actions">
-          <button class="btn" id="btn-read-saved" type="button">🔊 读整个故事</button>
-          <button class="btn btn-danger" id="btn-delete-saved" type="button">删除</button>
-        </div>
-      </section>
-    </main>
-    <script type="module" src="/src/story-builder/main.ts"></script>
-    <script type="module" src="/src/move-banner/banner.ts"></script>
+  <body style="font-family: system-ui, sans-serif; padding: 24px">
+    <p>一起编故事搬到新网站「小作家」了：<a href="https://xiaozuojia.vercel.app/story-builder.html">xiaozuojia.vercel.app</a></p>
+    <p><small>Moved to xiaozuojia.vercel.app. If you still have progress here, open <a href="/move.html">the move page</a>.</small></p>
   </body>
 </html>

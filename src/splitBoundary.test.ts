@@ -1,21 +1,16 @@
 // @vitest-environment node
 /**
- * Keeps the idiom game and the writing games separable, ahead of the
- * writing games moving to their own repo (SPLIT-PLAN.md):
+ * Written before the writing games moved to xiaozuojia (SPLIT-PLAN.md),
+ * kept with their half removed:
  *
- * - every folder under src/ (and every api/ and e2e/ file) belongs to
- *   exactly one side, or to src/common/, which both sides keep;
- * - neither side imports the other, and src/common/ imports neither;
- * - every key the writing games save under is on the list below and
- *   matches the move rule (src/common/move/keys.ts), so the move
- *   carries it. The idiom game's keys must not match the rule.
+ * - every folder under src/ (and every api/ and e2e/ file) is listed,
+ *   as an idiom-game part or as src/common/ (kept in step with
+ *   xiaozuojia's copy, so it must not import the idiom game);
+ * - the idiom game's storage keys are listed and are never carried by
+ *   the move between sites.
  *
  * Typechecked by tsconfig.api.json (it needs Node types), not
  * tsconfig.json.
- *
- * If this fails because you added a folder, a file or a storage key,
- * add it to the right list below. A new writing-game key must start
- * with "chengyu-dao:" or "story-writer:".
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
@@ -23,31 +18,23 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { isMovedKey, MOVE_META_PREFIX } from "./common/move/keys";
 
-type Side = "idiom" | "writing" | "common";
+type Side = "idiom" | "common";
 
 const SRC_FOLDERS: Record<string, Side> = {
   "idiom-door": "idiom",
   idioms: "idiom",
   shared: "idiom",
-  "story-builder": "writing",
-  reading: "writing",
-  "sentence-grower": "writing",
-  "sharp-eyes": "writing",
-  "feelings-star": "writing",
-  "story-order": "writing",
-  "de-di-de": "writing",
+  retired: "idiom",
   common: "common",
-  "move-banner": "writing",
 };
 
 const API_FILES: Record<string, Side> = {
   "cloud-save": "idiom",
-  "story-partner": "writing",
 };
 
 const E2E_FILES: Record<string, Side> = {
   move: "common",
-  "move-banner": "writing",
+  retired: "idiom",
   "cloud-save": "idiom",
   "idiom-door": "idiom",
   "idiom-door-resurface": "idiom",
@@ -57,31 +44,7 @@ const E2E_FILES: Record<string, Side> = {
   "helpers/fullSession": "idiom",
   "helpers/idiomMatch": "idiom",
   "helpers/writingStage": "idiom",
-  "story-builder": "writing",
-  "story-writer": "writing",
-  "sentence-grower": "writing",
-  "sharp-eyes": "writing",
-  "feelings-star": "writing",
-  "story-order": "writing",
-  "de-di-de": "writing",
 };
-
-/** Every localStorage key the writing games use, `*` for a variable
- * part. Their `:test` copies are made by appending ":test". */
-const WRITING_KEYS = [
-  "chengyu-dao:de-di-de:progress:v1",
-  "chengyu-dao:feelings-star:food:v1",
-  "chengyu-dao:feelings-star:mission",
-  "chengyu-dao:feelings-star:v1",
-  "chengyu-dao:sentence-grower:garden:v1",
-  "chengyu-dao:sharp-eyes:progress:v1",
-  "chengyu-dao:story-builder:library:v1",
-  "chengyu-dao:story-builder:pinyin",
-  "chengyu-dao:story-builder:taught:v1",
-  "chengyu-dao:story-order:level:v1",
-  "chengyu-dao:story-order:progress:v1",
-  "story-writer:v1:*",
-];
 
 const IDIOM_KEYS = [
   "chengyu-dao-dev-idiom-seed-override",
@@ -136,7 +99,7 @@ describe("split boundary", () => {
     expect(codeFiles.filter((f) => !sideOf(f)).map(rel)).toEqual([]);
   });
 
-  it("neither side imports the other, and common imports neither", () => {
+  it("common imports nothing of the idiom game", () => {
     const crossings: string[] = [];
     for (const file of codeFiles) {
       const from = sideOf(file);
@@ -171,18 +134,6 @@ describe("storage keys", () => {
     }
     return [...found].sort();
   }
-
-  it("the writing games' keys are exactly the listed ones", () => {
-    expect(keyLiterals("writing")).toEqual([...WRITING_KEYS].sort());
-  });
-
-  it("every writing-game key, and its :test copy, is carried by the move", () => {
-    for (const k of WRITING_KEYS) {
-      const sample = k.replace("*", "some-story");
-      expect(isMovedKey(sample), k).toBe(true);
-      expect(isMovedKey(`${sample}:test`), k).toBe(true);
-    }
-  });
 
   it("the idiom game's keys are listed and never moved", () => {
     const found = keyLiterals("idiom").filter((k) => k.startsWith("idiom-") || k.startsWith("chengyu-dao"));

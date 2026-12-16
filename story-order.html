@@ -1,122 +1,17 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-retired>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#eef6ff" />
-    <meta name="description" content="故事排排队：团团的连环画掉在地上，乱了顺序，帮他排回去。" />
+    <meta name="robots" content="noindex" />
     <title>故事排排队</title>
-    <link rel="stylesheet" href="/src/story-builder/style.css" />
-    <link rel="stylesheet" href="/src/story-order/style.css" />
+    <!-- 故事排排队 moved to xiaozuojia.vercel.app (SPLIT-PLAN.md). This page
+         only forwards old bookmarks: see src/retired/stub.ts. -->
+    <script type="module" src="/src/retired/stub.ts"></script>
   </head>
-  <body>
-    <main class="app">
-      <header class="app-header">
-        <button class="icon-btn" id="btn-home" type="button" aria-label="回到首页" style="visibility: hidden">←</button>
-        <h1>🧩 故事排排队</h1>
-        <button class="pill-toggle" id="btn-pinyin" type="button" aria-pressed="true">拼音</button>
-      </header>
-
-      <!-- Home -->
-      <section id="view-home" class="view">
-        <div class="tuan-says big">
-          <span class="tuan-face" aria-hidden="true">🐼</span>
-          <p class="tuan-bubble" id="home-line"></p>
-        </div>
-        <div class="level-pick" id="level-pick" role="radiogroup" aria-label="选年级"></div>
-        <p class="hint center" id="level-progress"></p>
-        <button class="start-card" id="btn-start" type="button">
-          <span class="start-emoji" aria-hidden="true">🖼️</span>
-          <span class="start-text">
-            <strong>帮团团排好连环画</strong>
-            <small id="start-sub"></small>
-          </span>
-        </button>
-        <div class="actions center">
-          <button class="btn" id="btn-records" type="button">🏆 我的纪录</button>
-        </div>
-        <p class="other-game">
-          <a href="/story-builder.html">🐼 去和团团一起编故事 →</a><br />
-          <a href="/sharp-eyes.html">🔍 去帮团团找错字 →</a>
-        </p>
-      </section>
-
-      <ol class="stages" id="stages" aria-label="这一轮" hidden></ol>
-
-      <!-- Warm-up: put one sentence's chunks in order -->
-      <section id="view-warmup" class="view" hidden>
-        <div class="order-top">
-          <h2 class="play-title">组句热身</h2>
-          <span class="hint" id="chunk-count" aria-live="polite"></span>
-        </div>
-        <div class="tuan-says">
-          <span class="tuan-face" aria-hidden="true">🐼</span>
-          <p class="tuan-bubble" id="warm-line" aria-live="polite"></p>
-        </div>
-        <p class="hint" id="chunk-hint">按住一块，拖到对的位置；也可以先点一块，再点另一块，两块会换位置。</p>
-        <div class="chunk-card">
-          <span class="chunk-pic" id="chunk-pic" aria-hidden="true"></span>
-          <div class="chunks" id="chunks" role="group" aria-label="词语"></div>
-        </div>
-        <p class="chunk-preview" id="chunk-preview" aria-live="polite"></p>
-        <div class="actions center">
-          <button class="btn btn-primary" id="btn-chunk-check" type="button">检查 ✓</button>
-          <button class="btn btn-primary" id="btn-chunk-next" type="button" hidden>下一句 →</button>
-        </div>
-      </section>
-
-      <!-- Play: put the strip in order -->
-      <section id="view-play" class="view" hidden>
-        <div class="order-top">
-          <h2 class="play-title" id="story-title"></h2>
-          <span class="hint" id="check-count" aria-live="polite"></span>
-        </div>
-
-        <div class="tuan-says">
-          <span class="tuan-face" id="tuan-face" aria-hidden="true">🐼</span>
-          <p class="tuan-bubble" id="tuan-line" aria-live="polite"></p>
-        </div>
-
-        <p class="hint" id="strip-hint">按住一张图，拖到对的位置。也可以先点一张，再点另一张，两张就会换位置。</p>
-        <ol class="strip" id="strip" aria-label="连环画"></ol>
-
-        <div class="actions center" id="play-actions">
-          <button class="btn btn-primary" id="btn-check" type="button">检查 ✓</button>
-        </div>
-
-        <!-- The strip is right -->
-        <div class="turn-card end-card" id="end" hidden>
-          <div class="stamp" id="stamp" aria-live="polite"></div>
-          <p class="end-line" id="end-line"></p>
-          <div class="round-score" id="round-score" hidden>
-            <p class="round-stars" id="round-stars" aria-live="polite"></p>
-            <p class="hint" id="round-detail"></p>
-            <p class="end-line" id="round-compare"></p>
-          </div>
-          <div class="actions center">
-            <button class="btn" id="btn-read" type="button">🔊 听团团读故事</button>
-          </div>
-          <div class="actions center">
-            <button class="btn" id="btn-end-home" type="button">回首页</button>
-            <button class="btn btn-primary" id="btn-next" type="button">再来一轮 🖼️</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 🏆 我的纪录 -->
-      <section id="view-records" class="view" hidden>
-        <div class="order-top">
-          <h2 class="play-title">🏆 我的纪录</h2>
-        </div>
-        <p class="hint">每一轮最多 5 颗星：热身句子一次就排对，每句 1 颗；故事得“优”3 颗、“良”2 颗、“加油”1 颗。</p>
-        <ul class="record-levels" id="record-levels"></ul>
-        <h3 class="record-head">最近玩的</h3>
-        <ol class="record-list" id="record-list"></ol>
-        <p class="hint center" id="record-empty" hidden>还没有纪录，快去排一轮吧！</p>
-      </section>
-    </main>
-    <script type="module" src="/src/story-order/main.ts"></script>
-    <script type="module" src="/src/move-banner/banner.ts"></script>
+  <body style="font-family: system-ui, sans-serif; padding: 24px">
+    <p>故事排排队搬到新网站「小作家」了：<a href="https://xiaozuojia.vercel.app/story-order.html">xiaozuojia.vercel.app</a></p>
+    <p><small>Moved to xiaozuojia.vercel.app. If you still have progress here, open <a href="/move.html">the move page</a>.</small></p>
   </body>
 </html>

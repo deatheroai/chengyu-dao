@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
 // move.html (SPLIT-PLAN.md) moves the writing games' saved progress to
-// xiaozuojia.vercel.app.
+// xiaozuojia.vercel.app. The writing games' old pages (story-builder.html
+// and the rest) are stubs that forward old bookmarks: src/retired/.
 //
 // Two-page build: index.html is a static redirect to idiom-door.html,
 // the real root-URL game (2026-08-26 consolidation — see BACKLOG.md and
