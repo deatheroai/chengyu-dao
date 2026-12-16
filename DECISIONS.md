@@ -46,6 +46,12 @@ these.
   names. Either remove that connection, or connect the new database with
   a prefix and update science-snake's code to read it (in that repo).
 
+- **故事排排队: send a school worksheet, and check the Chinese
+  (2026-12-15).** A photo of a 重组句子 / 排列句子 worksheet or past paper
+  from her school, so the game can match the real format. And read
+  the P4/P5 strips in a couple of wrong orders, checking the Chinese
+  (details in `BACKLOG.md`'s 故事排排队 handover list).
+
 ## Resolved
 
 - **2026-12-13 — 故事排排队: harder strips at P4/P5.** Your call after

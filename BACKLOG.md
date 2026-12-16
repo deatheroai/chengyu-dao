@@ -553,7 +553,68 @@ power-ups were hard to read; pinyin added over the 意思 and 好句; the
 
 Designed with you on 2026-12-11 (see `DECISIONS.md`): new stories
 written for ordering, emoji scenes on the panels, comic-strip style
-(no exam-style round).
+(no exam-style round). Stages 1–2, 4 and the follow-ups below shipped
+in PR #124 (merged 2026-12-15, live at `/story-order.html`).
+
+### Where it stands (handover, 2026-12-15)
+
+What's live: home screen with 小三 / 小四 / 小五 (saved; 小四 by
+default), a round = 2 组句 warm-ups + 1 strip, drag or tap-to-swap,
+检查 with ✓/✗ per pair, 团团's wrong-pair lines, stamp + up to 5 ⭐ per
+round, no repeats of what she got right, 🏆 我的纪录. All saves are
+`localStorage` only (`chengyu-dao:story-order:*`), not in cloud sync.
+P3 has the 3 original easy narratives; P4/P5 have 6 strips each, mostly
+dialogues and explanatory paragraphs (she liked 节约用水 and 睡眠不足
+best). Retired, kept only for records: 失物招领, 学游泳, 冤枉, 外公的手.
+
+Open to-dos, roughly in order. Things only you can do are marked 🙋.
+
+- [ ] `blocked` — 🙋 **Her school's worksheet.** You'll send a photo
+      of a 重组句子 / 排列句子 worksheet or past paper. Then match its
+      format: how chunks are cut (e.g. whether 都 is its own card; for
+      now 都在楼下 is one chunk), how many cards, numbering, and the kind
+      of text (narrative vs dialogue vs explanation) at P4/P5.
+- [ ] `todo` — 🙋 **Check the Chinese.** Everything was written by
+      Claude, not from school material. Read each strip in a couple of
+      wrong orders (that's how you found 学游泳 and 冤枉 could be read as
+      flashbacks; both fixed). Flagged: 海里的塑料 (card 4 might seem to
+      follow card 2 straight after 流进了大海; the clue is 海里的塑料多了
+      needing card 3's 越来越多), 循环再造 (says 实马高岛 很快就会被填满,
+      no year given), P5 words (质问, 突如其来, 落汤鸡, 乐于助人).
+- [ ] `todo` — **Link the game from the other games' home screens**
+      (the `other-game` links in `sharp-eyes.html`, `story-builder.html`,
+      etc.). Nothing links to `/story-order.html` yet.
+- [ ] `todo` — 🙋 **Try the drag on her real device** (iPad/phone).
+      It was tested with simulated touch only.
+- [ ] `todo` — **Stage 3: 🔍 线索** (below). Also give every strip lines
+      for its likely wrong pairs; some fall back to the generic line.
+- [ ] `todo` — **More strips (stage 6).** Only 6 per level at P4/P5, so
+      she'll see them all in ~6 rounds. Write more in the 节约用水 /
+      睡眠不足 style (cause → effect → claim → 例如 → conclusion) and
+      dialogues. Ideas: P4 为什么要戴帽子防晒, 多吃蔬菜水果; P5 组屋邻里
+      守望相助, 为什么要学好母语. Also more P4/P5 组句 (6 each now).
+- [ ] `todo` — **Review the remaining narratives.** You found most
+      stories too straightforward. Still dealt: 让座 (P4), 义卖会 and
+      停电的晚上 (P5), and the 3 easy P3 ones (time-word chains). Decide
+      whether to keep, rework or retire them.
+- [ ] `todo` — **Stage 5:** 🃏 连接词卡 collection; a story picker on
+      the home screen for return visits.
+- [ ] `todo` — **Stage 7:** variety rounds (找不同 / 补中间 / 选结局).
+- [ ] `todo` — **Stage 8:** jumble her own 一起编故事 stories.
+- [ ] `todo` — *Maybe:* add the game to cloud sync (`src/shared/
+      cloudSync.ts`) so progress follows her between devices.
+
+How it's built (for picking it up): content in
+`src/story-order/stories.ts` (stories with `level`, `panels` with
+optional `speaker`, `clues`, `wrongReadings`, `retired`; 组句 sentences
+with `level`, `alsoAccept`, `roles`, `commaAfter`); rules in
+`order.ts`, `play.ts`, `session.ts` (picking), `progress.ts` (saves,
+stars, records), `drag.ts`; page in `main.ts` / `story-order.html`.
+`stories.test.ts` checks the data generically, not that a strip has
+only one sensible order. Content rules learned so far: only one order
+may make sense; a background card must be pointed back to by a later
+one; time-first 组句 (星期六下午，我和姐姐…) accept who-first only where
+it sounds natural, and 团团 then shows the time-first version.
 
 **Why:** 组句 (put word chunks into one sentence) and 排列句子 (number
 jumbled sentences into a paragraph) are standard P3–P4 exam formats.
@@ -716,8 +777,12 @@ Each stage is shippable on its own; the order is the plan.
       → 甚至 → 所以). 班级活动 now says 最近常常下雷雨 instead of 雨季.
       Dealt now: P4 让座, 迟到了, 节约用水, 蚂蚁搬家, 循环再造, 排队; P5
       义卖会, 停电的晚上, 班级活动去哪里, 睡眠不足, 海里的塑料, 网络游戏.
-- [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** The written
-      reactions for each story and the colour-coded clue hunt.
+- [ ] `todo` — **3. 团团's wrong-order reactions + 🔍 线索.** Written
+      reactions exist for most stories (`wrongReadings`), plus a
+      same-speaker nudge for dialogues; fill in the rest. 🔍 (free,
+      unlimited) colours each panel's `clues` by kind (time /
+      connector / refer) and, in 组句, labels chunks 什么时候 / 谁 / 怎样 /
+      在哪里 / 做什么 from `roles`. It never moves a card.
 - [x] `done` — **4. 热身 · 组句 round** before the story (2026-12-13,
       see the entry above; the 🔍 role labels on chunks come with
       stage 3). At least one
@@ -728,7 +793,10 @@ Each stage is shippable on its own; the order is the plan.
       with read-aloud (done in stage 2); the collection on the intro;
       a story picker for return visits. (Saving what she got right was
       done early, see "No repeats" above.)
-- [ ] `todo` — **6. More stories and levels 2–3.** 5–6 panels; the game picks the next level from her stamps.
+- [ ] `todo` — **6. More stories.** Levels 2–3 exist (picked by her on
+      the home screen); see "More strips" in the handover list above.
+      Maybe: suggest moving up a level from her stars (the home screen
+      already suggests it once a level is all done).
 - [ ] `todo` — **7. Variety rounds**, one per session, rotating:
       *找不同* (one panel doesn't belong; she throws it out),
       *补中间* (one blank panel; she picks, or writes, what happened),
