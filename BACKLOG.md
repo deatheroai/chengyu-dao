@@ -2145,6 +2145,12 @@ repo.
 
 ## Platform / infra
 
+- [ ] `blocked` — **Split the writing games into their own repo
+      (2026-12-15).** Phased plan in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md).
+      Phase 0 (prep inside this repo) can start once you OK the plan;
+      Phase 1 needs the open questions in `DECISIONS.md` answered.
+      Until the split, new writing games must keep their storage keys
+      under `chengyu-dao:` or `story-writer:` so the move picks them up.
 - [x] `done` — Live Vercel deployment (2026-08-25). `vercel.json`
       configures build/output; Root Directory is the repo root.
 - [x] `done` — Removed the old castle escape-room prototype and its

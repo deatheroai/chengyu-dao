@@ -29,7 +29,7 @@ writeFileSync(
  * Characters with ${MAX} strokes or fewer, by stroke count (index = strokes),
  * from hanzi-writer-data 2.0.1 (derived from Make Me a Hanzi), under the
  * Arphic Public License — see
- * src/idiom-door/writingData/writingStrokeData.LICENSE.txt.
+ * src/common/hanziStrokeData.LICENSE.txt.
  */
 const BY_STROKES: readonly string[] = [
 ${rows}

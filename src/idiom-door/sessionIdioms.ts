@@ -1,5 +1,5 @@
 import { idioms } from "../idioms/idioms";
-import { createRng, seedFromString, randInt } from "./seededRandom";
+import { createRng, seedFromString, randInt } from "../common/seededRandom";
 
 /**
  * Every approved idiom's id — the pool the door/balloon/match mechanics

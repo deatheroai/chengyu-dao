@@ -10,7 +10,14 @@ these.
 
 ## Pending Decisions
 
-None open right now.
+- **2026-12-15 — Split the writing games into their own repo.** Agreed
+  in principle: the writing games move to a new repo and Vercel site,
+  `chengyu-dao` keeps only the idiom game, and saved progress is moved
+  device by device before anything is removed. The full phased plan is
+  in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). New repo name: `xiaozuojia`
+  (小作家, decided 2026-12-16). She plays only in Chrome on
+  one iPhone (2026-12-16). Still needed before Phase 1: OK to freeze writing-game work in this repo
+  from Phase 1 until the move is done.
 
 ## Needs Your Action (not decisions — steps only you can take)
 

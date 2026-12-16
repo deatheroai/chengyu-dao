@@ -1,6 +1,6 @@
 import type { IdiomContent } from "../idioms/types";
 import { idioms } from "../idioms/idioms";
-import { createRng, seedFromString, randRange, randInt } from "./seededRandom";
+import { createRng, seedFromString, randRange, randInt } from "../common/seededRandom";
 import { sessionIdiomIds } from "./sessionIdioms";
 
 export interface LevelCharacterTile {

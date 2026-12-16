@@ -1,5 +1,5 @@
 import { idiomsById } from "../idioms/idioms";
-import { createRng, seedFromString } from "./seededRandom";
+import { createRng, seedFromString } from "../common/seededRandom";
 
 /**
  * One half-idiom tile: the first two hanzi of a 4-character idiom, or

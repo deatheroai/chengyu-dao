@@ -1,4 +1,4 @@
-import { createRng, seedFromString } from "../idiom-door/seededRandom";
+import { createRng, seedFromString } from "../common/seededRandom";
 import { familyOf, type Family } from "./families";
 import type { Note } from "./notes";
 

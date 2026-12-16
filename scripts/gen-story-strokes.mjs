@@ -23,9 +23,9 @@ writeFileSync(
  * Stroke-order data for the story target characters, from
  * hanzi-writer-data 2.0.1 (derived from Make Me a Hanzi), under the
  * Arphic Public License — see
- * src/idiom-door/writingData/writingStrokeData.LICENSE.txt.
+ * src/common/hanziStrokeData.LICENSE.txt.
  */
-import type { WritingCharacterData } from "../idiom-door/writingData/writingStrokeData";
+import type { WritingCharacterData } from "../common/strokeData";
 
 export const storyStrokeData: Record<string, WritingCharacterData> = {
 ${entries.join("\n")}
