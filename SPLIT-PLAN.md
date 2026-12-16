@@ -1,11 +1,12 @@
 # Split plan: writing games move to their own repo
 
-Status (2026-12-16): **Phases 0–2 done**: `xiaozuojia.vercel.app` is live
-with its `move.html`. **Phase 3 built here**: `move.html` and the moving
-strip. Next: Phase 4, a practice run in test mode in Chrome on her
-iPhone, then the real move. Writing-game work is frozen here since
-Phase 1. Each phase below is its own PR (or its own manual step) and is
-only started once the previous one is checked.
+Status (2026-12-16): **Phases 0–3 done, and the main move is done**:
+her progress in Chrome on `chengyu-dao.vercel.app` was copied to
+`xiaozuojia.vercel.app` and confirmed. **One piece is still waiting**:
+her 的地得分篮子 progress is on an old preview address, not on
+`chengyu-dao.vercel.app`, and is not moved yet (by choice, see Phase 4's
+log). Next after that: Phase 5. Each phase below is its own PR (or its
+own manual step) and is only started once the previous one is checked.
 
 ## Goal
 
@@ -194,7 +195,7 @@ mode. Undo: revert the PR. The page isn't linked from anywhere yet.
 Check: the same cross-origin e2e, run in this repo. Undo: revert the PR.
 The saved data was never touched.
 
-### Phase 4: move each device (you)
+### Phase 4: move each device (you) — main move done 2026-12-16
 
 She plays only in **Chrome on one iPhone** (confirmed 2026-12-16), so
 this is a single move. Do it in Chrome on that iPhone, not Safari: on
@@ -216,7 +217,36 @@ on her phone.
 Undo: keep using the old site. It still has everything. If she has
 already played on the new site, move back the same way.
 
-### Phase 5: soft retirement (after every device is moved)
+**Log**
+
+- **2026-12-16: main move done.** In Chrome on her iPhone, from
+  `chengyu-dao.vercel.app/move.html`: 一起编故事 (3 stories),
+  读一读 · 写一写 (5 records), 火眼金睛 (1) and 心情星际巡逻队 (3).
+  Her stories were checked on the new site. 故事排排队 and 句子长大了 had
+  no records on `chengyu-dao.vercel.app`.
+- **2026-12-16: 的地得 progress found on a preview address, not moved
+  yet.** She played 的地得分篮子 on
+  `https://chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app/de-di-de.html`. That's the Vercel preview of the
+  branch `claude/de-di-de-game-design-07ziam`, which has its own storage,
+  so it wasn't in the main move. To make it movable:
+  - that branch was fast-forwarded to `chengyu-dao`'s `main` (no history
+    rewritten), so its preview has `move.html` and the latest 的地得;
+  - xiaozuojia's `move.html` accepts links from that address
+    (`<meta name="move-also-from">`, xiaozuojia PR #3).
+  The move itself is deferred: she may simply play 的地得 again on the
+  new site. Until it's moved or given up:
+  - **don't delete that branch**: its preview address holds the
+    progress;
+  - **don't start Phase 6.**
+  To move it, open `https://chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app/move.html` in Chrome on her
+  iPhone. If the new site shows a conflict for 的地得分篮子, it was
+  already played there: tick it to use the old progress (the new
+  site's version is backed up first), or leave it unticked to keep the
+  new one.
+- 故事排排队 and 句子长大了 may be on preview addresses too, if she played
+  them from preview links. Not checked yet.
+
+### Phase 5: soft retirement (after every device is moved, and the 的地得 preview is moved or given up)
 
 - The old writing pages show "已经搬到新网站" with a link for everyone,
   not only on moved devices. The game code is still there.

@@ -14,6 +14,15 @@ None open right now.
 
 ## Needs Your Action (not decisions — steps only you can take)
 
+- **Move her 的地得 progress from the preview address, when you're
+  ready (2026-12-16).** It's on `https://chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app`,
+  not on `chengyu-dao.vercel.app`, so it wasn't in the main move. Open
+  `https://chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app/move.html` in Chrome on her iPhone and move as
+  before (details in `SPLIT-PLAN.md`'s Phase 4 log). Or decide she'll
+  just play it again on the new site; either way, tell the next session
+  so the split can finish. Until then the branch
+  `claude/de-di-de-game-design-07ziam` must stay.
+
 - **Confirm Vercel's Production Branch is `main`.** Free (Hobby) tier
   doesn't allow pointing Production at another branch — this repo's own
   daily-cycle/session convention (see `AUTONOMY.md`'s "Landing changes")
