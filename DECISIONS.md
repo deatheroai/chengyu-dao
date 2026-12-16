@@ -15,8 +15,8 @@ these.
   `chengyu-dao` keeps only the idiom game, and saved progress is moved
   device by device before anything is removed. The full phased plan is
   in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). New repo name: `xiaozuojia`
-  (小作家, decided 2026-12-16). Still needed before Phase 1: which devices/browsers she plays on (and any
-  home-screen icons); and OK to freeze writing-game work in this repo
+  (小作家, decided 2026-12-16). She plays only in Chrome on
+  one iPhone (2026-12-16). Still needed before Phase 1: OK to freeze writing-game work in this repo
   from Phase 1 until the move is done.
 
 ## Needs Your Action (not decisions — steps only you can take)

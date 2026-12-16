@@ -169,14 +169,22 @@ The saved data was never touched.
 
 ### Phase 4: move each device (you)
 
-For each device and browser the games are played on:
+She plays only in **Chrome on one iPhone** (confirmed 2026-12-16), so
+this is a single move. Do it in Chrome on that iPhone, not Safari: on
+iPhone, Chrome and Safari keep separate storage.
 
-1. Open the old site **in the same browser/app she normally uses**.
-   Storage is per browser, and a home-screen icon can have its own.
-2. Tap **下载备份** first, then **搬家**, then **确认** on the new site.
-3. Wait for "已经搬到新网站" on the old site, then open a story and one
+1. In Chrome, open the old site's `/move.html`.
+2. Tap **下载备份** first. On iPhone the file goes to Files (Chrome's
+   downloads), where the new site's import can pick it up if needed.
+3. Tap **搬家**. The new site opens in the same Chrome tab. Check its
+   summary, then tap **确认**.
+4. Wait for "已经搬到新网站" on the old site, then open a story and one
    game's progress on the new site to check.
-4. Bookmark the new site, or re-add it to the home screen.
+5. Bookmark the new site in Chrome, replacing the old bookmarks.
+
+Before the real move, the Phase 2 dry run uses this same iPhone's Chrome
+in `?test` mode, so the real move is not the first time the flow runs
+on her phone.
 
 Undo: keep using the old site. It still has everything. If she has
 already played on the new site, move back the same way.
@@ -215,7 +223,7 @@ deleted, so restoring the code brings everything back.
 ## Open questions (needed before Phase 1)
 
 1. ~~Name of the new repo~~: `xiaozuojia` (2026-12-16).
-2. **Which devices and browsers** she plays on, and whether any use a
-   home-screen icon. Each one needs its own move in Phase 4.
+2. ~~Which devices and browsers~~: only Chrome on one iPhone
+   (2026-12-16).
 3. OK to **freeze writing-game work in this repo** from Phase 1 until
    the move is done?
