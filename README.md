@@ -1,5 +1,11 @@
 # chengyu-dao
 
+> **The writing games are moving to
+> [`deatheroai/xiaozuojia`](https://github.com/deatheroai/xiaozuojia)**
+> (December 2026, see [`SPLIT-PLAN.md`](./SPLIT-PLAN.md)). Their pages
+> stay here, unchanged, until her saved progress has moved. New work on
+> them happens there.
+
 An exploration-based game that helps primary school children learn Chinese
 idioms (成语) — not through drills, but by discovering them in illustrated
 scenes and seeing how they apply to everyday life.

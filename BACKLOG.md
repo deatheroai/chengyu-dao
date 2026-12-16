@@ -13,6 +13,12 @@ they superseded. This file starts fresh from that split rather than
 importing the monorepo's full backlog history — see `README.md`'s History
 section and `TestAI`'s own `BACKLOG.md` for everything before this point.
 
+> **Writing games: frozen here since 2026-12-16.** They now live in
+> [`deatheroai/xiaozuojia`](https://github.com/deatheroai/xiaozuojia),
+> and their backlog continues there. The sections below (down to 故事排排队)
+> are kept only until the split is finished (`SPLIT-PLAN.md`): don't
+> build them here. Daily cycles skip them.
+
 ## Story builder (一起编故事)
 
 Vocabulary feedback after a story (decided 2026-11-17, see
@@ -2145,12 +2151,11 @@ repo.
 
 ## Platform / infra
 
-- [ ] `blocked` — **Split the writing games into their own repo
+- [ ] `in-progress` — **Split the writing games into their own repo
       (2026-12-15).** Phased plan in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md).
-      Phase 0 (prep inside this repo) can start once you OK the plan;
-      Phase 1 needs the open questions in `DECISIONS.md` answered.
-      Until the split, new writing games must keep their storage keys
-      under `chengyu-dao:` or `story-writer:` so the move picks them up.
+      Phase 0 done (PR #127). Phase 1 (`deatheroai/xiaozuojia`, a trimmed
+      full-history copy) is waiting on its Vercel project. Phase 3, the
+      move-out page here, comes after Phase 2 in `xiaozuojia`.
 - [x] `done` — Live Vercel deployment (2026-08-25). `vercel.json`
       configures build/output; Root Directory is the repo root.
 - [x] `done` — Removed the old castle escape-room prototype and its
