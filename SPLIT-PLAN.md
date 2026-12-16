@@ -1,12 +1,11 @@
 # Split plan: writing games move to their own repo
 
-Status (2026-12-16): **Phases 0–3 done, and the main move is done**:
-her progress in Chrome on `chengyu-dao.vercel.app` was copied to
-`xiaozuojia.vercel.app` and confirmed. **One piece is still waiting**:
-her 的地得分篮子 progress is on an old preview address, not on
-`chengyu-dao.vercel.app`, and is not moved yet (by choice, see Phase 4's
-log). Next after that: Phase 5. Each phase below is its own PR (or its
-own manual step) and is only started once the previous one is checked.
+Status (2026-12-16): **Phases 0–6 done.** `xiaozuojia.vercel.app` is live,
+her progress in Chrome on `chengyu-dao.vercel.app` was moved and checked,
+and the writing games are removed from `chengyu-dao`. Their old pages
+forward bookmarks. **Still open:** her 的地得分篮子 progress on an old
+preview address (Phase 4's log). Keep its branch until it's moved or
+given up; deleting the branch then finishes the split.
 
 ## Goal
 
@@ -246,7 +245,7 @@ already played on the new site, move back the same way.
 - 故事排排队 and 句子长大了 may be on preview addresses too, if she played
   them from preview links. Not checked yet.
 
-### Phase 5: soft retirement (after every device is moved, and the 的地得 preview is moved or given up)
+### Phase 5: soft retirement — folded into Phase 6, 2026-12-16
 
 - The old writing pages show "已经搬到新网站" with a link for everyone,
   not only on moved devices. The game code is still there.
@@ -255,7 +254,7 @@ already played on the new site, move back the same way.
 Check: you confirm that no device is still playing on the old site.
 Undo: revert the PR.
 
-### Phase 6: remove the writing games from this repo (after ~4 weeks quiet)
+### Phase 6: remove the writing games from this repo — done 2026-12-16 (your call: no 4-week wait)
 
 - Delete the writing-game code, `api/story-partner.ts` and its packages
   (`@anthropic-ai/sdk`, `pinyin-pro`).

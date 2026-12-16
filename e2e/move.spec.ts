@@ -102,6 +102,8 @@ test("a value the new site already has differently is kept unless ticked", async
   await expect(page.locator("#recv-conflict-list input")).not.toBeChecked();
   await page.locator("#btn-confirm").click();
   await expect(page.locator("#done-summary")).toContainText("保留这里原来的 1 项");
+  await expect(page.locator("#received-kept")).toBeVisible();
+  await expect(page.locator("#received-kept-names")).toHaveText("火眼金睛");
   expect((await storage(page, NEW))["chengyu-dao:sharp-eyes:progress:v1"]).toBe('{"level":5}');
 
   // Keeping the new site's version on purpose still completes the move.
@@ -111,6 +113,7 @@ test("a value the new site already has differently is kept unless ticked", async
   await page.locator("#btn-back").click();
   await expect(page.locator("#view-moved")).toBeVisible();
   await expect(page.locator("#moved-kept")).toBeVisible();
+  await expect(page.locator("#moved-kept-names")).toHaveText("火眼金睛");
 });
 
 test("ticking a conflict backs up the new site's value before replacing it", async ({ page }) => {
@@ -159,6 +162,28 @@ test("a link that didn't come from the partner site writes nothing", async ({ pa
   await page.goto(`${movePage(NEW, OLD)}#data=${await encodeJson(payload)}`);
   await expect(page.locator("#fail-title")).toHaveText("这个链接不是从旧网站来的");
   expect(await storage(page, NEW)).toEqual({});
+});
+
+test("a link from an extra accepted origin is taken, and the receipt goes back to it", async ({ page }) => {
+  // Plays the old 的地得 preview address: an origin that is neither site.
+  const PREVIEW = "http://127.0.0.1:4199";
+  await seed(page, NEW, {});
+  const payload = await makePayload(storeOf(HER_PROGRESS), { from: PREVIEW, testMode: false });
+  const data = await encodeJson(payload);
+
+  await page.goto(`${movePage(NEW, OLD)}#data=${data}`);
+  await expect(page.locator("#fail-title")).toHaveText("这个链接不是从旧网站来的");
+  expect(await storage(page, NEW)).toEqual({});
+
+  await page.goto(`${movePage(NEW, OLD, `&also=${encodeURIComponent(PREVIEW)}`)}#data=${data}`);
+  await expect(page.locator("#view-receive")).toBeVisible();
+  await page.locator("#btn-confirm").click();
+  await expect(page.locator("#btn-back")).toBeVisible();
+  await page.route(`${PREVIEW}/**`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>preview</p>" }));
+  await page.locator("#btn-back").click();
+  await page.waitForURL(`${PREVIEW}/**`);
+  expect(page.url()).toMatch(/^http:\/\/127\.0\.0\.1:4199\/move\.html\?.*#receipt=z/);
+  expect(await storage(page, NEW)).toEqual(HER_PROGRESS);
 });
 
 test("an incomplete receipt doesn't mark the move as done", async ({ page }) => {

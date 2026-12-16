@@ -1,92 +1,17 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-retired>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0f2e" />
-    <meta name="description" content="心情星际巡逻队：选一个任务，先认识今天的好词，再驾驶飞船接住心情词或美食词，躲开景色词或动物词和炸弹。" />
+    <meta name="robots" content="noindex" />
     <title>心情星际巡逻队</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans:wght@500;600&display=swap" />
+    <!-- 心情星际巡逻队 moved to xiaozuojia.vercel.app (SPLIT-PLAN.md). This page
+         only forwards old bookmarks: see src/retired/stub.ts. -->
+    <script type="module" src="/src/retired/stub.ts"></script>
   </head>
-  <body>
-<div id="stage">
-  <canvas id="stars" aria-hidden="true"></canvas>
-
-  <!-- INTRO -->
-  <section class="screen" id="intro">
-    <div class="en">Feelings Star Patrol</div>
-    <h1><span class="f">心情</span><span class="s">星际巡逻队</span></h1>
-    <div class="missions" id="missions" role="group" aria-label="选择任务"></div>
-    <p class="lede" id="lede"></p>
-    <div class="today">
-      <div class="k">今天的好词</div>
-      <div class="chips" id="todayChips"></div>
-    </div>
-    <div class="record" id="record" hidden>
-      <span id="recordText"></span>
-      <button class="link" id="clearAsk">清除记录</button>
-      <span id="clearConfirm" hidden>确定清除所有记录？ <button class="link danger" id="clearYes">清除</button> <button class="link" id="clearNo">不要</button></span>
-    </div>
-    <div class="row">
-      <button class="btn" id="startLearn">开始学习</button>
-      <button class="btn ghost" id="skipToBattle">直接出发</button>
-    </div>
-  </section>
-
-  <!-- LEARN -->
-  <section class="screen" id="learn" hidden>
-    <div class="eyebrow" id="learnLabel">好词 1 / 13</div>
-    <div class="card" id="learnCard"></div>
-    <div class="dots" id="learnDots"></div>
-    <div class="row">
-      <button class="btn ghost" id="learnBack">上一个</button>
-      <button class="btn" id="learnNext">下一个</button>
-    </div>
-  </section>
-
-  <!-- BATTLE -->
-  <section class="screen" id="battle" hidden>
-    <canvas id="game" aria-label="战场：左右移动飞船，接住心情词，躲开景色词和炸弹。"></canvas>
-    <div class="hud">
-      <div class="top">
-        <div class="score" id="hudScore">0</div>
-        <div class="timebar" aria-hidden="true"><i id="hudTime"></i></div>
-        <div class="lives" id="hudLives"></div>
-      </div>
-      <div class="sub" id="hudSub"></div>
-    </div>
-    <div class="pads">
-      <button class="pad" id="padLeft" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="pad" id="padRight" aria-label="向右"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
-    <div class="overlay" id="countdown">
-      <div id="briefing" style="display:grid;gap:14px;justify-items:center">
-        <h2 style="font-size:1.9rem">战场规则</h2>
-        <div class="legend" id="legend"></div>
-        <p class="keys">用方向键、圆形按钮，或手指拖动来驾驶飞船。</p>
-        <button class="btn" id="launch">发射！</button>
-      </div>
-      <div class="big" id="countNum" hidden>3</div>
-    </div>
-  </section>
-
-  <!-- RESULTS -->
-  <section class="screen" id="results" hidden>
-    <div class="eyebrow" id="resTitle">任务完成</div>
-    <div class="stars" id="resStars"></div>
-    <div class="scorebig" id="resScore">0</div>
-    <div class="statline" id="resStat"></div>
-    <div class="reslist" id="resList"></div>
-    <div class="row">
-      <button class="btn" id="again">再飞一次</button>
-      <button class="btn ghost" id="newSet">换一组新词</button>
-      <button class="btn ghost" id="relearn">复习好词</button>
-    </div>
-  </section>
-</div>
-    <script type="module" src="/src/feelings-star/main.ts"></script>
+  <body style="font-family: system-ui, sans-serif; padding: 24px">
+    <p>心情星际巡逻队搬到新网站「小作家」了：<a href="https://xiaozuojia.vercel.app/feelings-star.html">xiaozuojia.vercel.app</a></p>
+    <p><small>Moved to xiaozuojia.vercel.app. If you still have progress here, open <a href="/move.html">the move page</a>.</small></p>
   </body>
 </html>

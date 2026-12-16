@@ -51,6 +51,7 @@
       <section id="view-received" data-view hidden>
         <h2>✓ 搬进来了</h2>
         <ul id="done-summary" class="summary"></ul>
+        <p id="received-kept" class="note warn" hidden>⚠️ 这些<b>没有</b>用搬来的记录，保留了这里原来的：<b id="received-kept-names"></b><br /><small>These kept this site's own version, not the moved one. To use the moved one, run the move again and tick them.</small></p>
         <button class="btn btn-primary" id="btn-back" type="button" hidden>回到旧网站，完成搬家<small>Back to the old site to confirm</small></button>
         <p id="received-file-note" class="note" hidden>从备份文件导入的，不需要回去确认。<br /><small>Imported from a file: nothing to confirm on the other site.</small></p>
       </section>
@@ -58,7 +59,7 @@
       <section id="view-moved" data-view hidden>
         <h2>✓ 已经搬到新网站</h2>
         <p>新网站已经确认收到了所有记录。以后请打开：<br /><a id="moved-link" href="#"></a></p>
-        <p id="moved-kept" class="note" hidden>有些记录新网站保留了它自己的版本。<br /><small>Some records kept the new site's own version, as chosen.</small></p>
+        <p id="moved-kept" class="note warn" hidden>⚠️ 这些新网站保留了它自己的版本：<b id="moved-kept-names"></b><br /><small>These kept the new site's own version, as chosen.</small></p>
         <p class="note"><small>这里的记录也还留着，没有删除。<br />The records here are kept too.</small></p>
       </section>
 

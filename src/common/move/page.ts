@@ -14,9 +14,14 @@
  *
  * Nothing here deletes a saved key.
  *
- * On localhost (dev servers and the e2e tests) `?partner=<origin>`
- * stands in for the meta tag, so two local servers can play the two
- * sites. Anywhere else the partner is fixed by the page.
+ * <meta name="move-also-from"> can name more origins (space-separated)
+ * whose links are accepted too, e.g. an old preview address where
+ * progress was saved. The receipt goes back to whichever origin sent
+ * the payload.
+ *
+ * On localhost (dev servers and the e2e tests) `?partner=<origin>` and
+ * `?also=<origins>` stand in for the meta tags, so local servers can
+ * play the sites. Anywhere else they're fixed by the page.
  */
 import { doneKey } from "./keys";
 import {
@@ -52,15 +57,37 @@ function partnerOrigin(): string | null {
 const partner = partnerOrigin();
 const self = location.origin;
 
-/** The partner's move page, keeping ?test, and on localhost telling it
+/** Origins whose links this page accepts: the partner, plus any named
+ * in move-also-from. */
+function acceptedSources(): string[] {
+  const raw = (isLocal && params.get("also")) || document.querySelector<HTMLMetaElement>('meta[name="move-also-from"]')?.content || "";
+  const out = partner ? [partner] : [];
+  for (const item of raw.split(/\s+/).filter(Boolean)) {
+    try {
+      out.push(new URL(item).origin);
+    } catch {
+      /* ignore a malformed entry */
+    }
+  }
+  return out;
+}
+
+const sources = acceptedSources();
+
+/** Another site's move page, keeping ?test, and on localhost telling it
  * who its own partner is (this site). */
-function partnerUrl(hash: string): string {
+function moveUrl(origin: string | null, hash: string): string {
   const q = new URLSearchParams();
   if (testMode) q.set("test", "");
   if (isLocal) q.set("partner", self);
   const qs = q.toString().replace(/=(?=&|$)/g, "");
-  return `${partner}/move.html${qs ? `?${qs}` : ""}#${hash}`;
+  return `${origin}/move.html${qs ? `?${qs}` : ""}#${hash}`;
 }
+
+const partnerUrl = (hash: string) => moveUrl(partner, hash);
+
+/** Readable names for keys, e.g. "的地得分篮子". */
+const names = (keys: string[]) => [...new Set(summarize(keys.map((key) => ({ key, value: "" }))).map((l) => l.name))];
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -161,7 +188,7 @@ async function receive(text: string, source: "link" | "file"): Promise<void> {
     return;
   }
   const payload = read.value;
-  if (source === "link" && payload.from !== partner) {
+  if (source === "link" && !sources.includes(payload.from)) {
     fail("这个链接不是从旧网站来的", `Nothing was written: it came from ${payload.from}, not ${partner ?? "the partner site"}.`);
     return;
   }
@@ -219,13 +246,16 @@ async function confirmImport(payload: MovePayload, plan: ImportPlan, source: "li
       result.kept.length ? `保留这里原来的 ${result.kept.length} 项` : "",
     ].filter(Boolean),
   );
+  const keptBox = $("received-kept");
+  keptBox.hidden = result.kept.length === 0;
+  $("received-kept-names").textContent = names(result.kept).join("、");
   const back = $<HTMLButtonElement>("btn-back");
-  const canReturn = source === "link" && payload.from === partner;
+  const canReturn = source === "link" && sources.includes(payload.from);
   back.hidden = !canReturn;
   $("received-file-note").hidden = canReturn;
   const receipt = await encodeJson(result.receipt);
   back.onclick = () => {
-    location.href = partnerUrl(`receipt=${receipt}`);
+    location.href = moveUrl(payload.from, `receipt=${receipt}`);
   };
 }
 
@@ -260,6 +290,7 @@ async function checkMove(text: string): Promise<void> {
   link.href = `${partner}/${testMode ? "?test" : ""}`;
   link.textContent = partner ?? "";
   $("moved-kept").hidden = check.value.kept.length === 0;
+  $("moved-kept-names").textContent = names(check.value.kept).join("、");
 }
 
 // ---------- start ----------

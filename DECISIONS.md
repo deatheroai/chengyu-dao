@@ -19,9 +19,10 @@ None open right now.
   not on `chengyu-dao.vercel.app`, so it wasn't in the main move. Open
   `https://chengyu-dao-git-claude-de-di-de-game-design-07ziam-dai-fd9e.vercel.app/move.html` in Chrome on her iPhone and move as
   before (details in `SPLIT-PLAN.md`'s Phase 4 log). Or decide she'll
-  just play it again on the new site; either way, tell the next session
-  so the split can finish. Until then the branch
-  `claude/de-di-de-game-design-07ziam` must stay.
+  just play it again on the new site. Either way, tell the next session:
+  deleting the branch `claude/de-di-de-game-design-07ziam` then finishes
+  the split. Until then that branch must stay, because its preview
+  address holds the progress.
 
 - **Confirm Vercel's Production Branch is `main`.** Free (Hobby) tier
   doesn't allow pointing Production at another branch — this repo's own
@@ -30,12 +31,10 @@ None open right now.
   monorepo. Nothing to do if it's already the default; flag it if you've
   changed it.
 
-- **Add `ANTHROPIC_API_KEY` in Vercel to turn on the AI story partner.**
-  Get a key at platform.claude.com (Billing: add credits and set a
-  monthly spend limit, e.g. $5; then API Keys → Create Key). In Vercel:
-  Settings → Environment Variables → `ANTHROPIC_API_KEY` for Production
-  and Preview, then redeploy. Until then `story-builder.html` runs its
-  pre-written stories.
+- **Optional: remove `ANTHROPIC_API_KEY` from this Vercel project
+  (2026-12-16).** The AI story partner moved to xiaozuojia, so nothing
+  here uses the key any more. Remove it under Settings → Environment
+  Variables, so only xiaozuojia's project holds a copy.
 
 - **Fix science-snake's cloud-save database (2026-11-15).** The shared
   Upstash database (`upstash-kv-erin-candle`, endpoint
@@ -48,13 +47,15 @@ None open right now.
   names. Either remove that connection, or connect the new database with
   a prefix and update science-snake's code to read it (in that repo).
 
-- **故事排排队: send a school worksheet, and check the Chinese
-  (2026-12-15).** A photo of a 重组句子 / 排列句子 worksheet or past paper
-  from her school, so the game can match the real format. And read
-  the P4/P5 strips in a couple of wrong orders, checking the Chinese
-  (details in `BACKLOG.md`'s 故事排排队 handover list).
-
 ## Resolved
+
+- **2026-12-16 — Writing games removed from this repo the same day.**
+  Your call: finish the split now rather than waiting the planned ~4
+  weeks, since she plays on one device and its move is done and checked.
+  The writing games' old pages forward old bookmarks: a browser with
+  unmoved progress gets `move.html`, every other goes to the same game
+  on `xiaozuojia.vercel.app` (`src/retired/stub.ts`). Her 的地得 preview
+  progress is unaffected: it's on its own branch, kept until you decide.
 
 - **2026-12-16 — Split the writing games into their own repo.** Your
   calls (2026-12-15/16): `chengyu-dao` (the name means idioms) keeps
