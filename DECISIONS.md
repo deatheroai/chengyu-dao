@@ -14,8 +14,8 @@ these.
   in principle: the writing games move to a new repo and Vercel site,
   `chengyu-dao` keeps only the idiom game, and saved progress is moved
   device by device before anything is removed. The full phased plan is
-  in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). Still needed before Phase 1:
-  the new repo's name; which devices/browsers she plays on (and any
+  in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). New repo name: `xiaozuojia`
+  (小作家, decided 2026-12-16). Still needed before Phase 1: which devices/browsers she plays on (and any
   home-screen icons); and OK to freeze writing-game work in this repo
   from Phase 1 until the move is done.
 

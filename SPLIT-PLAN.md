@@ -1,15 +1,16 @@
 # Split plan: writing games move to their own repo
 
-Status: **planned, nothing started** (written 2026-12-15). Each phase
+Status: **planned, nothing started** (written 2026-12-15). New repo name:
+**`xiaozuojia`** (小作家, decided 2026-12-16). Each phase
 below is its own PR (or its own manual step) and is only started once
 the previous one is checked.
 
 ## Goal
 
 `chengyu-dao` ends up holding only the idiom game (`idiom-door.html`),
-which is what the name means. The 团团 writing games move to a new repo
-and a new Vercel site, **without losing any saved progress on any
-device**.
+which is what the name means. The 团团 writing games move to a new repo,
+`deatheroai/xiaozuojia`, and a new Vercel site, **without losing any
+saved progress on any device**.
 
 | Stays here (idiom game) | Moves (writing games) |
 |---|---|
@@ -123,7 +124,7 @@ looks the same. Undo: revert the PR.
 
 ### Phase 1: create the new repo as a full copy (old site untouched)
 
-- **You:** create an empty private repo (name to decide), or approve me
+- **You:** create the empty private repo `xiaozuojia`, or approve me
   creating it.
 - **Me:** push this repo's full history into it, then trim the copy in
   one commit: delete the idiom game, `api/cloud-save.ts`, Phaser and the
@@ -213,8 +214,7 @@ deleted, so restoring the code brings everything back.
 
 ## Open questions (needed before Phase 1)
 
-1. **Name of the new repo**, e.g. `tuantuan-writing`. The Vercel address
-   usually follows the project name.
+1. ~~Name of the new repo~~: `xiaozuojia` (2026-12-16).
 2. **Which devices and browsers** she plays on, and whether any use a
    home-screen icon. Each one needs its own move in Phase 4.
 3. OK to **freeze writing-game work in this repo** from Phase 1 until
