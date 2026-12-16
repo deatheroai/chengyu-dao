@@ -10,14 +10,7 @@ these.
 
 ## Pending Decisions
 
-- **2026-12-15 — Split the writing games into their own repo.** Agreed
-  in principle: the writing games move to a new repo and Vercel site,
-  `chengyu-dao` keeps only the idiom game, and saved progress is moved
-  device by device before anything is removed. The full phased plan is
-  in [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). New repo name: `xiaozuojia`
-  (小作家, decided 2026-12-16). She plays only in Chrome on
-  one iPhone (2026-12-16). Still needed before Phase 1: OK to freeze writing-game work in this repo
-  from Phase 1 until the move is done.
+None open right now.
 
 ## Needs Your Action (not decisions — steps only you can take)
 
@@ -53,6 +46,16 @@ these.
   (details in `BACKLOG.md`'s 故事排排队 handover list).
 
 ## Resolved
+
+- **2026-12-16 — Split the writing games into their own repo.** Your
+  calls (2026-12-15/16): `chengyu-dao` (the name means idioms) keeps
+  only the idiom game; the 团团 writing games move to a new repo,
+  `deatheroai/xiaozuojia` (小作家), copied with full history. Saved
+  progress moves from this site in Chrome on her iPhone (the only
+  device she plays on) before anything is removed here, per
+  [`SPLIT-PLAN.md`](./SPLIT-PLAN.md). **Writing-game work is frozen in
+  this repo from Phase 1 (2026-12-16)**: it continues in `xiaozuojia`.
+  Only the move page and fixes to it land here until the split is done.
 
 - **2026-12-13 — 故事排排队: harder strips at P4/P5.** Your call after
   trying it: most stories were too straightforward for the grade. Go

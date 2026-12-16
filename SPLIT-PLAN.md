@@ -1,9 +1,11 @@
 # Split plan: writing games move to their own repo
 
-Status: **planned, nothing started** (written 2026-12-15). New repo name:
-**`xiaozuojia`** (小作家, decided 2026-12-16). Each phase
-below is its own PR (or its own manual step) and is only started once
-the previous one is checked.
+Status (2026-12-16): **Phase 0 done** (PR #127). **Phase 1 in
+progress**: `deatheroai/xiaozuojia` created with full history and
+trimmed; its Vercel project is still to be set up. Writing-game work is
+frozen here from Phase 1. New repo name: **`xiaozuojia`** (小作家). Each
+phase below is its own PR (or its own manual step) and is only started
+once the previous one is checked.
 
 ## Goal
 
